@@ -6,14 +6,16 @@
     you open a bundle or a Parquet table and need to know where a record lives. For the ideas behind the data, start
     with [Key Concepts](../start/concepts.md).
 
-The ClinVar-GKM release file uses a **bundle format** — a single JSON object with named sections at the root level. A bundle is a dictionary-style approach to organizing a large amount of data across heterogeneous classes in a single file, where each section is a keyed collection of objects of the same class. The key is the object's unique identifier, and the value is the complete object.
+The ClinVar-GKM release file uses a **bundle format** — a single JSON object with named sections at the root level, after a few [root fields](#bundle-root) that say which release the file holds. A bundle is a dictionary-style approach to organizing a large amount of data across heterogeneous classes in a single file, where each section is a keyed collection of objects of the same class. The key is the object's unique identifier, and the value is the complete object.
 
 This design eliminates duplication (a sequence reference shared by thousands of locations appears once), keeps individual objects compact, and enables efficient lookups by ID.
 
 ## Orientation { #orientation }
 
-The 20 sections hold four kinds of record. Each record names the others it depends on with a `#/section/key`
-[pointer](#json-pointer-references), so a reader follows pointers from a statement down to the sequence:
+A bundle has up to 21 sections. Twenty hold four kinds of record, and the last, `changeEvent` (from 1.3.0),
+records what changed in the statement sections. Each record names the others it depends on with a
+`#/section/key` [pointer](#json-pointer-references), so a reader follows pointers from a statement down to the
+sequence:
 
 | Kind | Sections | What it holds | Points to |
 | --- | --- | --- | --- |
@@ -21,6 +23,7 @@ The 20 sections hold four kinds of record. Each record names the others it depen
 | **Evidence lines** | `evidenceLine` | The statements an aggregate counts (contributing) or sets aside (non-contributing), and an SCV's somatic evidence | The `scv`, `vcv` or `rcv` statements it cites; an SCV's line, the proposition it targets |
 | **Propositions** | `propositionPathogenicity`, `propositionOncogenicity`, `propositionSomaticClinicalImpact`, `propositionClinvarCustom` | What a statement claims: a variant (`subject`) related to a condition or therapy (`object`) — see [proposition](../reference/glossary.md#proposition) | `variation`; `condition`, `conditionSet`, `therapy` or `therapyGroup` |
 | **Variants and concepts** | `variation`, `allele`, `copyNumberCount`, `copyNumberChange`, `location`, `sequenceReference`, `gene`, `condition`, `conditionSet`, `therapy`, `therapyGroup`, `submitter` | The ClinVar variation as a [Cat-VRS](../reference/glossary.md#cat-vrs) categorical variant and its [VRS](../reference/glossary.md#vrs) alleles and locations; conditions and [condition sets](../reference/glossary.md#conditionset); therapies; submitters | `variation` → `allele`, `copyNumberCount`, `copyNumberChange` or `location`; those → `location` → `sequenceReference`; `variation` → `gene`; `conditionSet` → `condition` or `conditionSet` |
+| **Change events** | `changeEvent` | One record per `scv`, `vcv` or `rcv` record added, updated, deleted or given a new ClinVar version, since the line's checkpoint monthly ([Change Events](change-events.md)) | Nothing: it names keys as plain strings, because a deleted key no longer resolves |
 
 A typical path: an `scv` statement → its proposition → the `variation` it is about → that variation's `allele` →
 `location` → `sequenceReference`. A `vcv` or `rcv` statement reaches its SCVs through `evidenceLine` records.
@@ -29,12 +32,61 @@ changed, so some of its pointers name records in the full bundle.
 
 ---
 
+## Bundle Root { #bundle-root }
+
+From schema 1.3.0, a bundle says which release it holds. The root object starts with these fields, each on a line
+of its own, before the first section:
+
+| Field | Value | In |
+| --- | --- | --- |
+| `schema_version` | The schema the bundle conforms to, such as `1.3.0` | every bundle |
+| `release` | The release whose state the bundle holds, `YYYY-MM-DD` | every published bundle, from 1.3.0 |
+| `line` | The version line it was published in, such as `v1/1.3` | every published bundle, from 1.3.0 |
+| `kind` | `full` or `delta` | every published bundle, from 1.3.0 |
+| `baseline_release` | The release the delta was computed against, `YYYY-MM-DD` | every published delta, from 1.3.0; never in a full |
+
+A delta's first lines:
+
+```text
+{
+  "schema_version": "1.3.0",
+  "release": "2026-12-06",
+  "line": "v1/1.3",
+  "kind": "delta",
+  "baseline_release": "2026-11-29",
+  "scv": {
+```
+
+- **`release` is the release date, never a month.** It is the same value as a delta manifest's `release`, a
+  weekly full's `release` in `index.json`, and a monthly's `source_release`. An official monthly is a copy of the
+  weekly full it was built from, so `clinvar-gkm_2026-12` says `"release": "2026-11-29"`.
+- **`kind` is `full` or `delta`**, not monthly or weekly: a monthly and the weekly full it copies are the same
+  bytes. A tool that loads only full bundles can refuse a delta by this field.
+- **`baseline_release`** is the delta manifest's `baseline_release`: apply the delta only to a copy at that
+  release.
+- **In the schema the four fields are optional**, so a sub-bundle, an example fragment or a bundle of an older line
+  validates without them. A full has no `baseline_release`, and a delta must have one. Every published 1.3 bundle
+  is validated with all of them present ([Release Validation](../reference/release-validation.md#gates)).
+- **Bundles before 1.3.0 have only `schema_version`.** For their release, look the file up in its line's
+  `index.json` by its sha256.
+
+A program that reads the bundle line by line, as the published scripts do, finds a root field with
+`^  "([A-Za-z_]+)": ("[^"]*"),?$` and a section opening with `^  "([A-Za-z0-9_]+)": \{$`. It should ignore a root
+field it doesn't know, apart from the ones it checks, so a later field doesn't stop it.
+
+---
+
 ## Structure
 
-The root object, one key per section (a bundle carries only the sections it has records for):
+The root object, the [root fields](#bundle-root) and then one key per section (a bundle carries only the sections
+it has records for):
 
 ```json
 {
+  "schema_version": "1.3.0",
+  "release": "2026-12-06",
+  "line": "v1/1.3",
+  "kind": "full",
   "sequenceReference": { "<key>": { ... }, ... },
   "location":          { "<key>": { ... }, ... },
   "allele":            { "<key>": { ... }, ... },
@@ -54,7 +106,8 @@ The root object, one key per section (a bundle carries only the sections it has 
   "evidenceLine":         { "<key>": { ... }, ... },
   "scv":               { "<key>": { ... }, ... },
   "vcv":               { "<key>": { ... }, ... },
-  "rcv":               { "<key>": { ... }, ... }
+  "rcv":               { "<key>": { ... }, ... },
+  "changeEvent":       { "<key>": { ... }, ... }
 }
 ```
 
@@ -114,6 +167,12 @@ These sections contain the classification statements:
 **`vcv`** — Variation-level aggregate classification statements. VCVs aggregate SCVs across a variation by classification, priority (somatic tiers), and submission level contribution. Evidence line references point to records in `#/evidenceLine/`. Keyed by the VCV layer ID.
 
 **`rcv`** — Condition-level aggregate classification statements. RCVs follow the same aggregation structure as VCVs but are scoped to a specific RCV accession (variation + condition). Evidence line references point to records in `#/evidenceLine/`.
+
+From 1.3.0, VCV and RCV statements carry their accession and version in extensions (`clinvarVcvId`, `clinvarVcvVersion`, `clinvarRcvId`, `clinvarRcvVersion`) and their dates in `contributions`, as SCVs do; see [VCV Statements](vcv-statements.md#contributions) and [RCV Statements](rcv-statements.md#contributions).
+
+### Change Event Section
+
+**`changeEvent`** — From 1.3.0, written last. One [`ClinvarChangeEvent`](classes/ClinvarChangeEvent.md) per `scv`, `vcv` or `rcv` record that a release added, updated, deleted, or replaced with a new ClinVar version (`versioned`, which names both the old and the new key). A full bundle holds every event since its line's checkpoint monthly; a delta holds its own release's. Keyed `<release>/<section>/<key>` (e.g. `2026-12-06/scv/clinvar.submission:SCV000024262.160`). See [Change Events](change-events.md).
 
 ---
 
@@ -190,8 +249,9 @@ The bundle structure described above is formalized as a JSON Schema, authored to
 
 **JSON Schema:** [clinvar-gkm-bundle.schema.json](https://github.com/clingen-data-model/clinvar-gkm/blob/main/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json){ target=_blank }
 
-- **Draft 2020-12**, root `type: object` — each root property is one of the bundle sections, and
-  `additionalProperties: false` rejects unknown sections.
+- **Draft 2020-12**, root `type: object` — each root property is one of the bundle sections or one of the
+  [root fields](#bundle-root) (`schema_version` and, from 1.3.0, `release`, `line`, `kind` and
+  `baseline_release`), and `additionalProperties: false` rejects anything else.
 - Each section is a keyed map whose keys must match the **exact id format** the pipeline builds
   (`patternProperties` — for example `^ga4gh:VA\.[0-9A-Za-z_-]{32}$` for `allele` and
   `^clinvar\.submission:SCV[0-9]{9}\.[0-9]+$` for `scv`), and whose values `$ref` a **ClinVar profile**
@@ -228,7 +288,7 @@ shows the code. The toolkit's loader (`load_bundle`, `resolve`, `export`) needs
 
 ## Parquet Output
 
-In addition to the JSON bundle, the latest release is published as **typed Parquet files**, one per bundle section (20 tables). They are built from the published bundle by [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) 2.0.0, not by the assembler. Every property of a record is a typed column, named after the bundle property, with references as bare ids, which makes them suitable for analytical workloads, DuckDB, pandas, or Apache Spark. The tables hold the records without loss: the tool rebuilds the bundle's records from them.
+In addition to the JSON bundle, the latest release is published as **typed Parquet files**, one per bundle section (21 tables from 1.3.0, 20 before), plus a small `root_values` table holding the bundle's `release`, `line` and `kind`. They are built from the published bundle by [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) 2.0.0, not by the assembler. Every property of a record is a typed column, named after the bundle property, with references as bare ids, which makes them suitable for analytical workloads, DuckDB, pandas, or Apache Spark. The tables hold the records without loss: the tool rebuilds the bundle's records from them.
 
 See [Export & Distribute](../pipeline/export.md#step-5-build-and-publish-the-latest-parquet) for how the Parquet files are produced (derived from the bundle, latest release only). To query them — every table's columns, how the tables join, and runnable recipes — see [Query the Data](../parquet/index.md).
 
@@ -251,5 +311,6 @@ references for the bundles it can load; its loader does not yet read ClinVar-GKM
 - [Variations](cat-vrs.md) — the `variation` section and its VRS records
 - [SCV Statements](scv-statements.md), [VCV Statements](vcv-statements.md), [RCV Statements](rcv-statements.md) — the three statement sections
 - [ID References](id-references.md) — every identifier format and pointer pattern, with a resolver
+- [Change Events](change-events.md) — the `changeEvent` section: what changed in the statement sections, release by release
 - [Examples](../data-access/examples.md) — real records, with an annotated walk-through
 - [Where a Value Comes From](../pipeline/value-provenance.md) — each field traced back to ClinVar's XML

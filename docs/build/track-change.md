@@ -4,7 +4,8 @@ A bundle is the state of ClinVar at one release. To follow how a variant's class
 submissions, changed from week to week, combine the releases into a **history table**: one row for each version
 of each statement, with the releases it was current for. This page builds that table from a monthly full and the
 weekly deltas, queries it, and shows the cheaper alternative when two points in time are enough: comparing two
-monthlies.
+monthlies. From the 1.3 line, each bundle's `changeEvent` section already lists the version bumps and changes of the
+line, without building anything ([Use the change events](#use-the-change-events)).
 
 !!! note "Prerequisites"
     - **Python 3.9 or later** (tested with 3.14.5) and the **`duckdb`** Python package (tested with 1.5.4):
@@ -45,10 +46,22 @@ monthlies.
   ([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)). The history keeps ClinVar's
   label (`classification.name`), which is the same in every line, so it is unaffected. Code that reads the
   codings across the lines can recode the older bundles with `recode-1-3-0.py` first.
-- **Release dates come from `index.json`.** A bundle carries no release date. A row's `valid_from` is the
-  `release` of the delta that added it, or the monthly's `source_release` for rows loaded from the monthly
-  (current then, and possibly earlier). The dates inside records, such as an SCV's `submitted` contribution
-  date, are ClinVar's dates, not release dates.
+- **Release dates come from the bundle, or from `index.json`.** From 1.3.0 a bundle names its release in its
+  root (`release`; [Bundle Root](../output-reference/overview.md#bundle-root)), and `track-history.py` reads it
+  there: `base` takes a 1.3 full's release from its root and refuses a delta, and `update` checks each 1.3 delta's
+  root against its manifest and the chain. A bundle before 1.3.0 carries no release date, so the script finds it in `index.json` by the file's
+  sha256. A row's `valid_from` is the `release` of the delta that added it, or the monthly's `source_release` for
+  rows loaded from the monthly (current then, and possibly earlier). The dates inside records, such as an SCV's
+  `submitted` contribution date or, from 1.3.0, a VCV's `updated` date, are ClinVar's dates, not release dates.
+- **Crossing into the 1.3 line keeps the 1.2 codings of recoded records.** The first 1.3 delta, 2026-12-06, is
+  computed against the 1.3 checkpoint (the 2026-11-29 release rebuilt with the 1.3.0 recodes), so a record changed
+  only by the recode is in no delta. A history that starts in 1.1 or 1.2 keeps such a record's 1.2 coding until
+  ClinVar changes it. The history's columns are ClinVar's labels, which the recode doesn't change; for the codings,
+  start from the 1.3 checkpoint monthly, or recode the older bundles with `recode-1-3-0.py`
+  ([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)).
+- **Use the 1.3 version of the script.** A copy of `track-history.py` from the 1.2 docs stops on the root fields
+  of a 1.3 bundle, and `update` reads every line's deltas, so an older copy stops at the first 1.3 delta. Download
+  it again from the 1.3 docs; it reads the older lines' bundles too.
 - **A history from deltas only** sees every change from 2026-07-06 on, but not the state before a statement's
   first change: a statement that never changed has no row, and a statement's first row is its first new
   version. Start from a monthly to have both.
@@ -239,6 +252,47 @@ EOF
 
 From deltas only, a conflict is counted when the VCV's earlier version is in the history too; a history from a
 monthly counts every one.
+
+---
+
+## Use the change events { #use-the-change-events }
+
+From 1.3.0 every bundle has a `changeEvent` section ([Change Events](../output-reference/change-events.md)): one
+record for each `scv`, `vcv` and `rcv` record a release added, updated, deleted or gave a new ClinVar version, with
+the old and the new key of each new version. A full bundle holds the events of its whole line since the line's
+checkpoint, so the published `changeEvent.parquet` is this page's history without the classifications, for the
+current line.
+
+Use it in place of matching keys without their version:
+
+| Question | History table (above) | `changeEvent` |
+| --- | --- | --- |
+| Which statements got a new version this week? | rows whose `valid_from` is the release and whose `stable_id` had an earlier row | `event = 'versioned'` and `release` = the release |
+| What did a statement's key used to be? | the previous row of its `stable_id` | `previous_key` |
+| Did the content change without a new version? | a new row under the same `key` | `event = 'updated'` |
+| What was the classification before? | the previous row's `classification` | not carried: look `previous_key` up in the earlier release's table, or keep the history table |
+
+The first two, on the published table (download `changeEvent.parquet` from
+[Parquet Files](../data-access/parquet.md#download); DuckDB as in the Prerequisites above):
+
+```bash
+python3 - <<'EOF'
+import duckdb
+duckdb.sql("""
+  SELECT release, section, count(*) AS versioned
+  FROM 'changeEvent.parquet' WHERE event = 'versioned'
+  GROUP BY ALL ORDER BY release DESC, section
+""").show()
+duckdb.sql("""
+  SELECT release, event, previous_key, key
+  FROM 'changeEvent.parquet' WHERE stable_id = 'VCV000487338-G-PATH'
+  ORDER BY release
+""").show(max_width=200)
+EOF
+```
+
+The `stable_id` of a change event is the history table's: the same rule, so the two join on `(section, stable_id)`.
+The change events start at the line's checkpoint; the history table spans lines (see [Scope](#scope)).
 
 ---
 

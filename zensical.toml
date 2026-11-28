@@ -35,7 +35,7 @@ nav = [
     { "Query with SQL" = [
       "parquet/index.md",
       { "Anatomy of a Table" = "parquet/table-anatomy.md" },
-      { "The 20 Tables"      = "parquet/tables.md" },
+      { "The Tables"         = "parquet/tables.md" },
       { "Joining Tables"     = "parquet/joining.md" },
       { "Working at Scale"   = "parquet/performance.md" },
       { "Beyond DuckDB"      = "parquet/other-tools.md" },
@@ -62,6 +62,7 @@ nav = [
     { "SCV Statements" = "output-reference/scv-statements.md" },
     { "VCV Statements" = "output-reference/vcv-statements.md" },
     { "RCV Statements" = "output-reference/rcv-statements.md" },
+    { "Change Events" = "output-reference/change-events.md" },
     { "ID References" = "output-reference/id-references.md" },
     { Examples = "data-access/examples.md" },
     { "Mapping & Vocabularies" = [

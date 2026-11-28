@@ -25,7 +25,7 @@ ClinVar-GKM turns each ClinVar release into records in the GA4GH **GKM (Genomic 
 
     ---
 
-    20 Parquet tables (5 KB to 1.7 GB each, 4.6 GB in all), full JSON bundles (4.9 GB compressed), or weekly deltas (usually under 30 MB).
+    Parquet tables, one per bundle section (5 KB to 1.7 GB each, 4.6 GB in all), full JSON bundles (4.9 GB compressed), or weekly deltas (usually under 30 MB).
 
     [Choose your data](start/choose-your-data.md)
 

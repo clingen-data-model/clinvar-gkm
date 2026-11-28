@@ -11,7 +11,7 @@ Example files are maintained in the [examples/](https://github.com/clingen-data-
 
 ## File Format
 
-Each file is a **bundle fragment**: a small JSON object with the same shape as a published bundle, `{"schema_version": "1.2.0", "<section>": {"<key>": record}, ...}`. It holds the record the file is named for (the *top record*) exactly as the bundle has it, so its references are `#/<section>/<key>` [pointers](../output-reference/id-references.md), plus the records those pointers lead to.
+Each file is a **bundle fragment**: a small JSON object with the same shape as a published bundle, `{"schema_version": "1.2.0", "<section>": {"<key>": record}, ...}`. It holds the record the file is named for (the *top record*) exactly as the bundle has it, so its references are `#/<section>/<key>` [pointers](../output-reference/id-references.md), plus the records those pointers lead to. From 1.3.0 a fragment also keeps the [root fields](../output-reference/overview.md#bundle-root) (`release`, `line`, `kind`) of the full bundle it was cut from.
 
 Every pointer is followed, except pointers into the `scv` and `variation` sections, which stay pointers:
 

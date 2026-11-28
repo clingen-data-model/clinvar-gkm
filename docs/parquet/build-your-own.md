@@ -594,4 +594,4 @@ duckdb -c "COPY (SELECT id, classification.name AS classification, proposition F
 
 Such a file is yours to query; the tool's `verify` and `rebuild` don't read it.
 
-Next: the [20 tables](tables.md) the default gives, and [moving from the 1.1 tables](migrating-from-1.1.md).
+Next: the [tables](tables.md) the default gives, and [moving from the 1.1 tables](migrating-from-1.1.md).

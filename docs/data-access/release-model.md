@@ -12,6 +12,8 @@ Distribution follows a **full + delta** model:
 - A **weekly full bundle** is published for every ClinVar weekly release, and kept for the current month only.
 - A **weekly delta** is published for every ClinVar weekly release. Each delta carries only the records that were added or updated since the prior release, in the same section structure as the full bundle, alongside a manifest that lists per-section adds, updates, and deletes.
 
+From 1.3.0 every bundle also says which release it holds, in its root: `release`, `line`, `kind` (`full` or `delta`) and, in a delta, `baseline_release` ([Bundle Root](../output-reference/overview.md#bundle-root)). A monthly is a copy of a weekly full, so its `release` is its `source_release`.
+
 The monthlies and the deltas are the durable record. A consumer that wants the state at any week takes a monthly full and replays the deltas after it; see [Rebuild a past week](weekly-deltas.md#rebuild-a-past-week) and the [manifest field reference](weekly-deltas.md#manifestjson).
 
 !!! warning "The official monthly is a month-start baseline, not the current week"
@@ -53,6 +55,7 @@ v1/
         deltas/YYYY-MM/                       deltas from prior years
     parquet/
       {section}.parquet                       ONE Parquet dataset, the latest (built from the bundle; overwritten every release)
+      root_values.parquet                     the bundle's release, line and kind (from 1.3.0)
       manifest.json                           build date, source release, builder, per-file sha256
       table-spec.json                         every table's columns, types and derivations
   1.1/                                        frozen line: the 1.1.x releases (monthlies, deltas, MANIFEST.json; no weekly fulls, no Parquet)

@@ -186,7 +186,8 @@ page that already covers them.
 
     **Available now** · labs re-contacting patients, curators watching a gene panel
 
-    **Data:** a weekly delta and its manifest, your copy of last week's `vcv` table
+    **Data:** a weekly delta and its manifest (from 1.3.0, its `changeEvent` table), your copy of last week's
+    `vcv` table
 
     **Why it is hard with ClinVar XML:** each release is a new full file; finding what changed means diffing two
     of them yourself.
@@ -702,6 +703,31 @@ a usual week; its manifest is 71 MB, which is why `read_json` is given a larger 
 The query reads the root statement of each classification type (`-G-PATH`, `-G-RF`, `-S-ONCO`, …). The same
 pairing works for submissions: an SCV key is `clinvar.submission:SCV<n>.<version>`, so match `scv` rows on the
 key without its version, using `sections.scv.deleted` and the delta's `scv` table.
+
+**From the 1.3 line, the delta pairs the keys for you.** A 1.3 delta's `changeEvent` section has one `versioned`
+event for each new version, with the old key as `previous_key` and the new one as `key`, and one `updated` event
+for each statement that changed without a new version ([Change Events](../output-reference/change-events.md)).
+Build its table with the `vcv` table (`--tables vcv,changeEvent`, with the 1.3.0 bundle schema in `P`), and the
+query needs no key parsing; it also finds calls that changed without a new version:
+
+```sql
+WITH watch(accession) AS (       -- <- your variants' VCV accessions
+  VALUES ('VCV000000010'), ('VCV000051592'), ('VCV000066284'), ('VCV000546873')
+),
+changed AS (                     -- this week's root statements that changed, old key and new
+  SELECT split_part(stable_id, '-', 1) AS accession, previous_key, key
+  FROM 'delta/changeEvent.parquet'
+  WHERE section = 'vcv' AND event IN ('versioned', 'updated')
+    AND NOT regexp_matches(stable_id, '-(PG|EP|CP|NOCP|NOCL|FLAG)(-T[0-9])?$')
+)
+SELECT c.accession, c.key AS new_id, o.classification.name AS old_call, n.classification.name AS new_call
+FROM changed c
+JOIN 'last-week/vcv.parquet' o ON o.id = c.previous_key
+JOIN 'delta/vcv.parquet' n ON n.id = c.key
+WHERE c.accession IN (SELECT accession FROM watch)
+  AND o.classification.name IS DISTINCT FROM n.classification.name
+ORDER BY c.accession;
+```
 
 ### Compare classifications across releases { #compare-releases }
 

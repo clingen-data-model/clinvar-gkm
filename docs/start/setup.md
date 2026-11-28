@@ -126,7 +126,7 @@ command -v sha256sum >/dev/null && echo "sha256sum found" || echo "use: shasum -
 | --- | --- | --- | --- |
 | A query in the browser console | A few MB per query | None | The browser's |
 | One small Parquet table (`condition`, `gene`, `submitter`, …) | Under 6 MB each | Same | Little |
-| All 20 Parquet tables | 4.6 GB | 4.6 GB | Depends on the query; see [Working at Scale](../parquet/performance.md) |
+| All the Parquet tables | 4.6 GB | 4.6 GB | Depends on the query; see [Working at Scale](../parquet/performance.md) |
 | A weekly delta | Usually 2 to 30 MB | Same, compressed | Small enough to load whole with `json.load` |
 | A full bundle | 4.9 GB, a few minutes on a fast connection | 4.9 GB compressed; **68.5 GB** if decompressed | Too large to load whole: stream it |
 

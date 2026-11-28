@@ -12,7 +12,7 @@ Change the line marked `-- <-` to ask about your own variant, condition, gene or
 
 !!! note "Prerequisites"
     - **[DuckDB CLI](https://duckdb.org/docs/installation/)**, tested with **1.5.4**. No extension is needed.
-    - **All 20 tables in one folder**, about 4.6 GB: download them with the loop on
+    - **All the tables in one folder**, about 4.6 GB: download them with the loop on
       [Parquet Files → Download](../data-access/parquet.md#download), then start `duckdb` in that folder. The
       queries name each table by its file name (`'scv.parquet'`) and read the four proposition tables with the
       glob `proposition*.parquet`.
