@@ -59,3 +59,13 @@ def test_change_events_are_exported_last_as_key_value_ndjson(fake_bq, delta, tab
     assert f"FROM `{DATASET}.{table}` e" in last
     assert "SELECT e.id AS key," in last and "AS value" in last
     assert sum("changeEvent-" in c for c in calls) == 1
+
+
+def test_the_change_events_line_follows_the_schema_version():
+    """gkm_change_events carries events forward only within its line, named by a constant in the proc. It must
+    be the line of the assembler's SCHEMA_VERSION, or a new minor's checkpoint would inherit the old line's events."""
+    import re
+    major, minor = re.search(r'^SCHEMA_VERSION = "(\d+)\.(\d+)\.\d+"$',
+                             (SCRIPTS / "assemble-gkm-dicts.py").read_text(), re.M).groups()
+    proc = (SCRIPTS.parent / "procedures/gkm-change-events-proc.sql").read_text()
+    assert re.search(r"DECLARE line STRING DEFAULT '([^']+)';", proc).group(1) == f"v{major}/{major}.{minor}"
