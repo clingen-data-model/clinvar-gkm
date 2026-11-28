@@ -16,7 +16,7 @@ A change to a record of the scv, vcv or rcv section between a release and its ba
 | `baseline_release` | `string`<br>pattern `^\d{4}-\d{2}-\d{2}$` | 1..1 | The release (YYYY-MM-DD) the change is against. |
 | `section` | `string`<br>one of `scv`, `vcv`, `rcv` | 1..1 | The bundle section of the changed record. |
 | `event` | `string`<br>one of `added`, `updated`, `versioned`, `deleted` | 1..1 | What changed: a record added, a record updated in place (same key), a record replaced by a new version of itself, or a record deleted. |
-| `stable_id` | `string` | 1..1 | The record's key without its version (e.g. 'clinvar.submission:SCV000024262' for 'clinvar.submission:SCV000024262.158'). |
+| `stable_id` | `string` | 1..1 | The record's accession without its version or namespace, the rest of the key kept (e.g. 'SCV000024262' for 'clinvar.submission:SCV000024262.158'). |
 | `key` | `string` | 0..1 | The record's key in this release. Absent for a delete. |
 | `previous_key` | `string` | 0..1 | The record's key in the baseline release (the same as key for an update). Absent for an add. |
 | `version` | `integer` | 0..1 | The version in key. Absent for a delete. |

@@ -45,7 +45,7 @@ A change to a record of the scv, vcv or rcv section between a release and its ba
       -
       - string
       - 1..1
-      - The record's key without its version (e.g. 'clinvar.submission:SCV000024262' for 'clinvar.submission:SCV000024262.158').
+      - The record's accession without its version or namespace, the rest of the key kept (e.g. 'SCV000024262' for 'clinvar.submission:SCV000024262.158').
    *  - key
       -
       - string
