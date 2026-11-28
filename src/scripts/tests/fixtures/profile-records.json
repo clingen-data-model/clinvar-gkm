@@ -190,8 +190,28 @@
       },
       "type": "MappableConcept"
     },
+    "contributions": [
+      {
+        "activityType": "created",
+        "date": "2024-07-29",
+        "type": "Contribution"
+      },
+      {
+        "activityType": "updated",
+        "date": "2024-07-29",
+        "type": "Contribution"
+      }
+    ],
     "direction": "supports",
     "extensions": [
+      {
+        "name": "clinvarVcvId",
+        "value": "VCV003256118"
+      },
+      {
+        "name": "clinvarVcvVersion",
+        "value": "1"
+      },
       {
         "name": "clinvarReviewStatus",
         "value": "no classification provided"

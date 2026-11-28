@@ -189,7 +189,8 @@ def test_engines_name_the_same_failing_records(tmp_path, rs, toolkit):
 
 
 # One real record per layered profile (published 2026-11-08), where the ClinVar profile narrows a GKS class through
-# allOf/$ref and closes it with unevaluatedProperties: the keyword the two engines implement most differently.
+# allOf/$ref and closes it with unevaluatedProperties: the keyword the two engines implement most differently. The VCV
+# record also carries the 1.3.0 clinvarVcvId/clinvarVcvVersion extensions and contributions, which it didn't then.
 PROFILE_RECORDS = json.loads((Path(__file__).parent / "fixtures/profile-records.json").read_text())
 
 
@@ -223,7 +224,7 @@ PROFILE_CHANGES = {
         "5": at(["classification", "bogus"], 1),
         "6": at(["classification", "primaryCoding", "code"], 1),
         "7": at(["specifiedBy"], "x"),
-        "8": at(["contributions"], [{"type": "Contribution", "activityType": "created"}]),
+        "8": at(["contributions", 0, "contributor"], "#/submitter/clinvar.submitter:1"),  # no contributor here
     }, set()),
     "scv": ("clinvar.submission:SCV00009048{}.1", {
         "0": None,
@@ -329,6 +330,189 @@ def test_engines_agree_on_the_scv_statement_profiles(tmp_path, rs, toolkit):
               "scv": {SCV_KEY.format(tag): record for tag, (record, _) in STATEMENT_PROFILE_CASES.items()}}
     path = write(tmp_path, assembled(bundle))
     assert failing_keys(validate(path, "rs")[1]) == failing_keys(validate(path, "toolkit")[1])
+
+
+# ─── 1.3.0: the bundle root's release metadata (C1) ───
+
+ROOT_SCALARS = ("schema_version", "release", "line", "kind", "baseline_release")
+
+
+@pytest.fixture(scope="module")
+def root_validator():
+    """The bundle schema with its sections left out: only the root scalars and the root's own rules.
+
+    The root is checked here, against the schema, because validate-bundle-rs.py validates each section's records
+    with schema_version alone."""
+    jsonschema_rs = pytest.importorskip("jsonschema_rs")
+    schema = json.loads((SCRIPTS.parents[1] / "schema/clinvar-gkm/clinvar-gkm-bundle.schema.json").read_text())
+    schema["properties"] = {k: v for k, v in schema["properties"].items() if k in ROOT_SCALARS}
+    return jsonschema_rs.Draft202012Validator(schema)
+
+
+FULL_ROOT = {"schema_version": VERSION, "release": "2026-11-29", "line": "v1/1.3", "kind": "full"}
+DELTA_ROOT = dict(FULL_ROOT, release="2026-12-06", kind="delta", baseline_release="2026-11-29")
+
+
+@pytest.mark.parametrize("root, ok", [
+    (FULL_ROOT, True),
+    (DELTA_ROOT, True),
+    ({"schema_version": VERSION}, True),  # a sub-bundle or an example may leave them out
+    ({k: v for k, v in DELTA_ROOT.items() if k != "baseline_release"}, False),  # a delta needs its baseline
+    (dict(FULL_ROOT, baseline_release="2026-11-22"), False),  # a full has none
+    (dict(FULL_ROOT, line="v1/1.2"), False),
+    (dict(FULL_ROOT, line="1.3"), False),
+    (dict(FULL_ROOT, kind="monthly"), False),
+    (dict(FULL_ROOT, release="2026-11-29T00:00:00"), False),
+    (dict(DELTA_ROOT, baseline_release="20261129"), False),
+    (dict(FULL_ROOT, released="2026-11-29"), False),  # an unknown root property
+], ids=["full", "delta", "neither", "delta-without-baseline", "full-with-baseline", "old-line", "bare-line",
+        "unknown-kind", "datetime-release", "undashed-baseline", "unknown-property"])
+def test_bundle_root_release_metadata(root_validator, root, ok):
+    assert root_validator.is_valid(root) is ok
+
+
+# ─── 1.3.0: change events (C2) ───
+
+def change_event(event, n, section="scv", version=158, **change):
+    """A ClinvarChangeEvent with the fields its event takes (record n of its section), keyed as the bundle keys it."""
+    stable_id = {"scv": f"clinvar.submission:SCV{n:09d}", "vcv": f"VCV{n:09d}", "rcv": f"RCV{n:09d}"}.get(section, "x")
+    record = {"release": "2026-12-06", "baseline_release": "2026-11-29", "section": section, "event": event,
+              "stable_id": stable_id}
+    if event != "deleted":
+        record.update(key=f"{stable_id}.{version}", version=version)
+    if event != "added":
+        previous = version if event == "updated" else version - 1
+        record.update(previous_key=f"{stable_id}.{previous}", previous_version=previous)
+    record.update(change)
+    record = {k: v for k, v in record.items() if v is not None}
+    return f"2026-12-06/{section}/{record.get('key', record.get('previous_key'))}", record
+
+
+CHANGE_EVENT_CASES = {
+    # tag: ((key, record), passes)
+    "added": (change_event("added", 24262), True),
+    "updated": (change_event("updated", 12582, "vcv", 69), True),
+    "versioned": (change_event("versioned", 24263), True),
+    "deleted": (change_event("deleted", 13455, "rcv", 12), True),
+    "versioned-no-previous-key": (change_event("versioned", 1, previous_key=None), False),
+    "updated-no-previous-version": (change_event("updated", 2, previous_version=None), False),
+    "added-with-previous-key": (change_event("added", 3, previous_key="clinvar.submission:SCV000000003.157"), False),
+    "deleted-with-key": (change_event("deleted", 4, key="clinvar.submission:SCV000000004.158"), False),
+    "added-no-version": (change_event("added", 5, version=None), False),
+    "unknown-event": (change_event("moved", 6), False),
+    "unknown-section": (change_event("added", 7, section="evidenceLine"), False),  # outside the key pattern too
+    "extra-field": (change_event("added", 8, id="x"), False),
+    "string-version": (change_event("added", 9, version="158"), False),
+    "no-baseline": (change_event("added", 10, baseline_release=None), False),
+    "datetime-release": (change_event("added", 11, release="2026-12-06T00:00:00"), False),
+}
+
+
+def change_event_bundle():
+    bundle = {"schema_version": VERSION, "changeEvent": {}}
+    failing = []
+    for tag, ((key, record), ok) in CHANGE_EVENT_CASES.items():
+        assert key not in bundle["changeEvent"], tag
+        bundle["changeEvent"][key] = record
+        if not ok:
+            failing.append(f"changeEvent/{key}")
+    # a key outside the section's pattern, holding a valid record
+    _, record = change_event("added", 12)
+    bundle["changeEvent"][record["key"]] = record
+    failing.append(f"changeEvent/{record['key']}")
+    return bundle, sorted(failing)
+
+
+def test_change_events_are_held_to_their_event(tmp_path, rs):
+    bundle, failing = change_event_bundle()
+    code, out = validate(write(tmp_path, assembled(bundle)))
+    assert code == 1 and failing_keys(out) == failing, out
+
+
+# ─── 1.3.0: VCV and RCV versions and dates (C3) ───
+
+def vcv(tag, change=None):
+    record = copy.deepcopy(PROFILE_RECORDS["vcv"])
+    record["id"] = f"VCV00325611{tag}.1-G-NP-NOCL"
+    if change:
+        change(record)
+    return record["id"], record
+
+
+def rcv(tag, change=None):
+    """The fixture VCV made an RCV record: its id, proposition, evidence line, extensions and contribution."""
+    record = copy.deepcopy(PROFILE_RECORDS["vcv"])
+    record.update(
+        id=f"RCV00345678{tag}.2-G-NP-NOCL", proposition="#/propositionClinvarCustom/RCV003456780-G-NP-NOCL",
+        hasEvidenceLines=[f"#/evidenceLine/RCV00345678{tag}.2-G-NP-NOCL.contributing"],
+        extensions=[{"name": "clinvarRcvId", "value": f"RCV00345678{tag}"}, {"name": "clinvarRcvVersion", "value": "2"},
+                    {"name": "clinvarReviewStatus", "value": "no classification provided"}],
+        contributions=[{"activityType": "evaluated", "date": "2024-07-29", "type": "Contribution"}])
+    if change:
+        change(record)
+    return record["id"], record
+
+
+def drop_extension(name):
+    def change(record):
+        record["extensions"] = [e for e in record["extensions"] if e["name"] != name]
+    return change
+
+
+def drop_contribution_date(record):
+    del record["contributions"][0]["date"]
+
+
+def drop(field):
+    def change(record):
+        del record[field]
+    return change
+
+
+AGGREGATE_CASES = {
+    # tag: (section, record builder, change, passes)
+    "0": ("vcv", vcv, None, True),
+    "1": ("vcv", vcv, drop_extension("clinvarVcvVersion"), False),  # the version extension is required
+    "2": ("vcv", vcv, drop_extension("clinvarVcvId"), True),
+    "3": ("vcv", vcv, drop("contributions"), True),  # no dates, no contributions
+    "4": ("vcv", vcv, at(["contributions", 0, "activityType"], "submitted"), False),  # an SCV activity
+    "5": ("vcv", vcv, drop_contribution_date, False),
+    "6": ("vcv", vcv, at(["extensions", 0], {"name": "clinvarRcvId", "value": "RCV003456780"}), False),
+    "7": ("vcv", vcv, at(["extensions", 1, "value"], 1), False),  # a version is a string, as on the SCV
+    "8": ("vcv", vcv, drop("extensions"), False),
+    "0r": ("rcv", rcv, None, True),
+    "1r": ("rcv", rcv, drop_extension("clinvarRcvVersion"), False),
+    "2r": ("rcv", rcv, at(["contributions", 0, "activityType"], "created"), False),  # an RCV is only evaluated
+    "3r": ("rcv", rcv, at(["contributions", 0, "activityType"], "updated"), False),
+    "4r": ("rcv", rcv, at(["extensions", 0], {"name": "clinvarVcvId", "value": "VCV003256118"}), False),
+    "5r": ("rcv", rcv, drop_extension("clinvarReviewStatus"), True),  # a somatic priority layer has none
+}
+
+
+def aggregate_bundle():
+    bundle, failing = {"schema_version": VERSION, "vcv": {}, "rcv": {}}, []
+    for tag, (section, build, change, ok) in AGGREGATE_CASES.items():
+        key, record = build(tag[0], change)
+        assert key not in bundle[section], tag
+        bundle[section][key] = record
+        if not ok:
+            failing.append(f"{section}/{key}")
+    return bundle, sorted(failing)
+
+
+def test_vcv_and_rcv_carry_their_version_and_dates(tmp_path, rs):
+    bundle, failing = aggregate_bundle()
+    code, out = validate(write(tmp_path, assembled(bundle)))
+    assert code == 1 and failing_keys(out) == failing, out
+
+
+def test_engines_agree_on_the_1_3_0_additions(tmp_path, rs, toolkit):
+    events, failing_events = change_event_bundle()
+    bundle, failing = aggregate_bundle()
+    bundle["changeEvent"] = events["changeEvent"]
+    path = write(tmp_path, assembled(bundle))
+    rs_out, tk_out = validate(path, "rs")[1], validate(path, "toolkit")[1]
+    assert failing_keys(rs_out) == failing_keys(tk_out) == sorted(failing + failing_events), rs_out + tk_out
 
 
 @pytest.fixture
