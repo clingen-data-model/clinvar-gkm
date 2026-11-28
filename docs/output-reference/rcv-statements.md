@@ -158,7 +158,8 @@ Examples: `Tier I - Strong - diagnostic - supports diagnosis (1)`, `Tier II - Po
 
 From 1.3.0, an RCV statement's `contributions` carry one date, when the RCV's classification of the statement's
 type was last evaluated, from `rcv_accession_classification.date_last_evaluated` for the layer's statement type.
-ClinVar gives an RCV no created or updated date, so `evaluated` is the only `activityType`. There is no
+ClinVar gives an RCV no created or updated date, so `evaluated` is the only `activityType` of its
+[ClinvarAggregateContribution](classes/ClinvarAggregateContribution.md). There is no
 `contributor`. A statement whose RCV has no evaluated date has no `contributions`.
 
 ```json

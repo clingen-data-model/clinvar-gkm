@@ -117,6 +117,6 @@ From 1.3.0, the `changeEvent` section records what changed in the statement sect
 
 | Class | Bundle Section | Key Pattern | Description |
 | --- | --- | --- | --- |
-| `ClinvarChangeEvent` | `changeEvent` | `{release}/{section}/{key}` | One `scv`, `vcv` or `rcv` record added, updated, deleted or given a new ClinVar version in a release |
+| [ClinvarChangeEvent](ClinvarChangeEvent.md) | `changeEvent` | `{release}/{section}/{key}` | One `scv`, `vcv` or `rcv` record added, updated, deleted or given a new ClinVar version in a release |
 
 See [Change Events](../change-events.md) for its fields and how it accumulates over a version line.

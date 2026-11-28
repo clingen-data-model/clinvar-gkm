@@ -172,7 +172,7 @@ From 1.3.0, VCV and RCV statements carry their accession and version in extensio
 
 ### Change Event Section
 
-**`changeEvent`** — From 1.3.0, written last. One `ClinvarChangeEvent` per `scv`, `vcv` or `rcv` record that a release added, updated, deleted, or replaced with a new ClinVar version (`versioned`, which names both the old and the new key). A full bundle holds every event since its line's checkpoint monthly; a delta holds its own release's. Keyed `<release>/<section>/<key>` (e.g. `2026-12-06/scv/clinvar.submission:SCV000024262.160`). See [Change Events](change-events.md).
+**`changeEvent`** — From 1.3.0, written last. One [`ClinvarChangeEvent`](classes/ClinvarChangeEvent.md) per `scv`, `vcv` or `rcv` record that a release added, updated, deleted, or replaced with a new ClinVar version (`versioned`, which names both the old and the new key). A full bundle holds every event since its line's checkpoint monthly; a delta holds its own release's. Keyed `<release>/<section>/<key>` (e.g. `2026-12-06/scv/clinvar.submission:SCV000024262.160`). See [Change Events](change-events.md).
 
 ---
 

@@ -8,7 +8,7 @@
 ## Overview
 
 From schema 1.3.0, every bundle has a `changeEvent` section, written last. It holds one record, a
-`ClinvarChangeEvent`, for each record of the `scv`, `vcv` and `rcv` sections that a release added, updated,
+[`ClinvarChangeEvent`](classes/ClinvarChangeEvent.md), for each record of the `scv`, `vcv` and `rcv` sections that a release added, updated,
 deleted, or replaced with a new ClinVar version. A delta's manifest already counts these changes, but a new
 version is a delete of the old key and an add of the new one, and nothing paired them. A `versioned` change event
 names both keys, so a version bump no longer has to be found by parsing keys.
@@ -208,6 +208,7 @@ delete or more than one add of a `stable_id` in one release stops the build. The
 
 ## See Also { #see-also }
 
+- [ClinvarChangeEvent](classes/ClinvarChangeEvent.md) — the class's schema
 - [Output Format](overview.md#bundle-root) — the bundle root and its release fields
 - [Weekly Deltas](../data-access/weekly-deltas.md#manifestjson) — the delta manifest and its counts
 - [Track Change Over Time](../build/track-change.md) — a history table with each version's classification

@@ -227,7 +227,7 @@ Extensions on the `classification` MappableConcept within the Statement.
 ## Contributions { #contributions }
 
 From 1.3.0, a VCV statement's `contributions` carry ClinVar's dates for the VCV record, as an SCV's carry the
-submission's. Each is a `Contribution` with an `activityType` and a `date`, and no `contributor`: the aggregate is
+submission's. Each is a [ClinvarAggregateContribution](classes/ClinvarAggregateContribution.md), a `Contribution` with an `activityType` and a `date`, and no `contributor`: the aggregate is
 ClinVar's.
 
 ```json

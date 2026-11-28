@@ -92,6 +92,10 @@ which release a bundle holds and what changed in it.
   them): download the 1.3 checkpoint monthly and start again. A history built across the lines keeps the 1.2
   codings of recoded records; recode its older bundles with `recode-1-3-0.py`
   ([Known Issues](known-issues.md#guideline-codings-before-1-3-0)) or start from the 1.3 checkpoint.
+- **The examples change.** The files under
+  [`examples/`](https://github.com/clingen-data-model/clinvar-gkm/tree/main/examples) are regenerated from the 1.3
+  build: they gain the root fields `release`, `line` and `kind`, and the VCV and RCV examples their version
+  extensions and `contributions` ([Examples](../data-access/examples.md)).
 - **Delta counts.** From the first 1.3 delta, a manifest's `conditionSet` counts can be lower than they would have
   been under 1.2; no published file changes.
 
