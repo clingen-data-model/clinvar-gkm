@@ -80,16 +80,13 @@ from gkm_json_cleanup import collapse_ext_values, order_unordered_arrays, strip_
 SCHEMA_VERSION = "1.3.0"
 
 
-# value_field of a section whose record is its NDJSON row WITHOUT the key field (the key field is the bundle key only).
-WITHOUT_KEY = object()
-
-# Change events (P4, shared contract C2): export-gkm-dicts.sh exports {S}.gkm_change_event, whose `id` column is the
-# bundle key; the record is the other columns, with no id field. Always the last section.
-CHANGE_EVENT_SECTION = ("changeEvent", "changeEvent-*.ndjson.gz", "id", WITHOUT_KEY)
+# Change events (P4, shared contract C2): export-gkm-dicts.sh exports {S}.gkm_change_event (a full) or
+# {S}.delta_gkm_change_event (a delta) as key/value NDJSON: key = the event's bundle key (the table's id), value = the
+# record (no id field). Always the last section.
+CHANGE_EVENT_SECTION = ("changeEvent", "changeEvent-*.ndjson.gz", "key", "value")
 
 # Dictionary sections in output order.
-# Each tuple is (section_name, glob_pattern, key_field, value_field): value_field None = the record is the whole row
-# (key field included); WITHOUT_KEY = the row without its key field; a name = that field holds the record (key/value).
+# Each tuple is (section_name, glob_pattern, key_field, value_field).
 SECTIONS = [
     ("sequenceReference", "sequenceReference-*.ndjson.gz", "key", "value"),
     ("location", "location-*.ndjson.gz", "key", "value"),
@@ -177,17 +174,15 @@ def clean_record(section, rec):
     return order_unordered_arrays(section, collapse_ext_values(strip_empty(rec)))
 
 
-def stream_passthrough(filepath, section, key_field, drop_key=False):
-    """Yield (key_json, value_json) pairs; the value is the cleaned record (clean_record), without the key field when
-    drop_key."""
+def stream_passthrough(filepath, section, key_field):
+    """Yield (key_json, value_json) pairs; the value is the cleaned record (clean_record)."""
     with open_local_file(filepath) as f:
         for line in f:
             line = line.strip()
             if not line:
                 continue
             rec = json_loads(line)
-            key = rec.pop(key_field) if drop_key else rec[key_field]
-            yield json_dumps_key(key), json_dumps_record(clean_record(section, rec))
+            yield json_dumps_key(rec[key_field]), json_dumps_record(clean_record(section, rec))
 
 
 def stream_kv(filepath, section, key_field, value_field):
@@ -280,9 +275,8 @@ def assemble(source, output_path, is_gcs, root=()):
                 header_written = False
 
                 for filepath in local_files:
-                    if value_field is None or value_field is WITHOUT_KEY:
-                        pairs = stream_passthrough(filepath, section_name, key_field,
-                                                   drop_key=value_field is WITHOUT_KEY)
+                    if value_field is None:
+                        pairs = stream_passthrough(filepath, section_name, key_field)
                     else:
                         pairs = stream_kv(filepath, section_name, key_field, value_field)
                     for key_json, value_json in pairs:

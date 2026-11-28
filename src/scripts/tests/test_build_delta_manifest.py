@@ -50,7 +50,7 @@ def answers(events=3):
         ])],
         ["cl.change_type", 0, "[]"],
         ["gkm_pipeline_version", 0, json.dumps([{"a": "1.3.0"}])],
-        [f"`{DS}.gkm_change_event`", 0, json.dumps([{"n": str(events)}])],
+        [f"`{DS}.delta_gkm_change_event`", 0, json.dumps([{"n": str(events)}])],
     ]
 
 
@@ -104,7 +104,7 @@ def test_change_events_are_counted_as_adds(fake, tmp_path):
     assert man["sections"]["scv"] == {"added": 1, "updated": 0, "deleted": ["clinvar.submission:SCV1.1"]}
     assert man["counts"] == {"A": 4, "U": 1, "D": 1}
     (event_call,) = [c for c in calls if "gkm_change_event" in c]
-    assert f"CAST(release AS STRING) = '{DATE}'" in event_call  # this release's events only
+    assert f"`{DS}.delta_gkm_change_event`" in event_call  # this release's events only, as exported
 
 
 def test_a_release_without_change_events_lists_no_section(fake, tmp_path):

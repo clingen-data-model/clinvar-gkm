@@ -171,23 +171,30 @@ def test_root_values_refuse_a_bad_kind_or_baseline(args):
         assemble_gkm_dicts.root_values(*args)
 
 
+def as_exported(event):
+    """A change event as export-gkm-dicts.sh writes it: key = the table's id, value = the other columns."""
+    return {"key": event["id"], "value": {k: v for k, v in event.items() if k != "id"}}
+
+
 def test_change_events_are_the_last_section_and_carry_no_id(tmp_path):
     rcv = {"id": "RCV000000001.1", "type": "Statement"}
-    text = assemble_with_root(tmp_path, {"rcv-0.ndjson.gz": [rcv], "changeEvent-000000000000.ndjson.gz": [EVENT]},
+    text = assemble_with_root(tmp_path, {"rcv-0.ndjson.gz": [rcv],
+                                         "changeEvent-000000000000.ndjson.gz": [as_exported(EVENT)]},
                               "2026-12-06", "delta", "2026-11-29")
     bundle = json.loads(text)
     assert list(bundle)[-2:] == ["rcv", "changeEvent"]
     record = bundle["changeEvent"][EVENT["id"]]
     assert "id" not in record
     assert record == {k: v for k, v in EVENT.items() if k != "id"}
-    assert bundle["rcv"]["RCV000000001.1"]["id"] == "RCV000000001.1"  # other passthrough sections keep their id
+    assert isinstance(record["version"], int)
 
 
 def test_change_event_nulls_are_stripped(tmp_path):
     added = {"id": "2026-12-06/vcv/VCV000000001.1", "release": "2026-12-06", "baseline_release": "2026-11-29",
              "section": "vcv", "event": "added", "stable_id": "VCV000000001", "key": "VCV000000001.1",
              "previous_key": None, "version": 1, "previous_version": None}
-    text = assemble_with_root(tmp_path, {"changeEvent-0.ndjson.gz": [added]}, "2026-12-06", "delta", "2026-11-29")
+    text = assemble_with_root(tmp_path, {"changeEvent-0.ndjson.gz": [as_exported(added)]}, "2026-12-06", "delta",
+                              "2026-11-29")
     assert json.loads(text)["changeEvent"]["2026-12-06/vcv/VCV000000001.1"] == {
         "release": "2026-12-06", "baseline_release": "2026-11-29", "section": "vcv", "event": "added",
         "stable_id": "VCV000000001", "key": "VCV000000001.1", "version": 1}
@@ -196,7 +203,7 @@ def test_change_event_nulls_are_stripped(tmp_path):
 def test_change_event_section_constant():
     assert assemble_gkm_dicts.SECTIONS[-1] is assemble_gkm_dicts.CHANGE_EVENT_SECTION
     name, glob, key, value = assemble_gkm_dicts.CHANGE_EVENT_SECTION
-    assert (name, key, value) == ("changeEvent", "id", assemble_gkm_dicts.WITHOUT_KEY)
+    assert (name, glob, key, value) == ("changeEvent", "changeEvent-*.ndjson.gz", "key", "value")
 
 
 def test_section_order_matches_the_shared_layout_module():

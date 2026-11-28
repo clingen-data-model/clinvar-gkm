@@ -48,11 +48,11 @@ PROP_TABLES = ("gkm_dict_proposition", "gkm_dict_vcv_proposition", "gkm_dict_rcv
 PROP_SECTION_EXPR = "`clinvar_ingest.gkm_proposition_section`(JSON_VALUE(p.value,'$.type'))"
 PROJECT = os.environ.get("CLOUDSDK_CORE_PROJECT", "clingen-dev")
 
-# Change events (P4): the delta's changeEvent section is this release's rows of {S}.gkm_change_event (the table
-# accumulates over the line), all adds; export-gkm-dicts.sh exports the same rows. The change log can't count them: it
-# is built before the events are.
+# Change events (P4): the delta's changeEvent section is {S}.delta_gkm_change_event (gkm_delta_build: this release's
+# rows of gkm_change_event, which accumulates over the line), all adds; export-gkm-dicts.sh --delta exports that table.
+# gkm_change_event is not in the change log (the log is built before the events are), so it is counted here.
 CHANGE_EVENT_SECTION = "changeEvent"
-CHANGE_EVENT_COUNT_SQL = "SELECT COUNT(*) AS n FROM `{ds}.gkm_change_event` WHERE CAST(release AS STRING) = '{release}'"
+CHANGE_EVENT_COUNT_SQL = "SELECT COUNT(*) AS n FROM `{ds}.delta_gkm_change_event`"
 
 
 def bq_json(sql):
@@ -82,8 +82,8 @@ def release_pair(release):
     return compare, baseline
 
 
-def change_event_count(ds, release):
-    rows = bq_json(CHANGE_EVENT_COUNT_SQL.format(ds=ds, release=release))
+def change_event_count(ds):
+    rows = bq_json(CHANGE_EVENT_COUNT_SQL.format(ds=ds))
     return int(rows[0]["n"]) if rows else 0
 
 
@@ -152,7 +152,7 @@ def main():
             s["deleted"].append(r["pk"])
 
     # This release's change events, all adds (counted like any other section; an empty section is not listed).
-    n_events = change_event_count(ds, release)
+    n_events = change_event_count(ds)
     if n_events:
         sections[CHANGE_EVENT_SECTION] = {"added": n_events, "updated": 0, "deleted": []}
 
