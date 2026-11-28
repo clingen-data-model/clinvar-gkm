@@ -46,8 +46,9 @@ BUNDLE = {
 }
 
 
-def write_bundle(path, bundle, schema_version="1.1.0"):
-    lines = ["{\n", f'  "schema_version": "{schema_version}",\n']
+def write_bundle(path, bundle, schema_version="1.1.0", root=()):
+    """`root`: more root values, (name, value) pairs written after schema_version, as the 1.3.0 assembler does."""
+    lines = ["{\n", f'  "schema_version": "{schema_version}",\n'] + [f'  "{k}": "{v}",\n' for k, v in root]
     for i, (section, records) in enumerate(bundle.items()):
         lines.append(f'  "{section}": {{\n')
         items = list(records.items())
@@ -118,8 +119,8 @@ def test_extract_builds_bounded_fragments_over_several_passes(bundle):
             "scv": ("scv", ex.key_pattern("scv", "SCV000000001", "G-PATH")),
             "var": ("variation", ex.key_pattern("variation", "clinvar:1", ""))}
     passes = []
-    results, order, sv = ex.extract(bundle, tops, ["VCV000000001", "SCV000000001"], log=passes.append)
-    assert sv == "1.1.0" and order == list(BUNDLE)
+    results, order, root = ex.extract(bundle, tops, ["VCV000000001", "SCV000000001"], log=passes.append)
+    assert root == {"schema_version": "1.1.0"} and order == list(BUNDLE)
     # The statements close on the first pass; the variation needs the allele, then the allele's location.
     assert len(passes) == 3
 
@@ -142,7 +143,7 @@ def test_extract_builds_bounded_fragments_over_several_passes(bundle):
                             ("sequenceReference", "SQ.1"), ("gene", "ncbigene:1")}
     assert kept == set()
 
-    doc = ex.fragment("1.2.0", results["vcv"][1], order)
+    doc = ex.fragment({"schema_version": "1.2.0"}, results["vcv"][1], order)
     assert list(doc) == ["schema_version", "condition", "conditionSet", "propositionPathogenicity", "evidenceLine",
                          "vcv"]
     assert doc["schema_version"] == "1.2.0"
@@ -167,5 +168,27 @@ def test_scan_rejects_other_layouts(tmp_path):
     path = tmp_path / "pretty.json.gz"
     with gzip.open(path, "wt") as f:
         f.write(json.dumps({"schema_version": "1.1.0", "gene": {"ncbigene:1": {"name": "G"}}}, indent=2))
+    with pytest.raises(SystemExit, match="layout"):
+        ex.scan(path, lambda s, k: True, {})
+
+
+ROOT13 = (("release", "2026-11-29"), ("line", "v1/1.3"), ("kind", "full"))
+
+
+def test_fragments_keep_the_root_values(tmp_path):
+    """A 1.3.0 bundle's root values (release, line, kind) come first in every fragment, after schema_version."""
+    path = write_bundle(tmp_path / "b.json.gz", BUNDLE, "1.3.0", ROOT13)
+    tops = {"scv": ("scv", ex.key_pattern("scv", "SCV000000001", "G-PATH"))}
+    results, order, root = ex.extract(path, tops, ["SCV000000001"], log=lambda m: None)
+    assert list(root.items()) == [("schema_version", "1.3.0"), *ROOT13]
+    doc = ex.fragment(root, results["scv"][1], order)
+    assert list(doc)[:4] == ["schema_version", "release", "line", "kind"] and doc["release"] == "2026-11-29"
+    assert list(doc)[4:] == ["condition", "submitter", "propositionPathogenicity", "scv"]
+
+
+def test_a_root_value_after_a_section_is_refused(tmp_path):
+    path = tmp_path / "b.json.gz"
+    with gzip.open(path, "wt") as f:
+        f.write('{\n  "schema_version": "1.3.0",\n  "gene": {\n    "g": {}\n  },\n  "release": "2026-11-29"\n}\n')
     with pytest.raises(SystemExit, match="layout"):
         ex.scan(path, lambda s, k: True, {})

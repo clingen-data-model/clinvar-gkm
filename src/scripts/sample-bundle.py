@@ -9,8 +9,9 @@ version release runs it on this sample instead:
     ./src/scripts/validate-bundle.sh <sample.json.gz> --engine toolkit
 
 Per section it keeps max(fraction x N, min(N, --min)) records, spread evenly over the section (systematic, not the
-first ones), verbatim: the lines are copied byte for byte, so the sample can't mask an export or assembler bug. Two
-passes: the first counts each section. The input must be in the assembler's one-record-per-line layout.
+first ones), verbatim: the lines are copied byte for byte, so the sample can't mask an export or assembler bug. The
+root's values (schema_version, and from 1.3.0 release, line and kind) are copied too. Two passes: the first counts each
+section. The input must be in the assembler's one-record-per-line layout.
 """
 import argparse
 import json
@@ -19,6 +20,7 @@ import subprocess
 import gzip
 
 SECTION = re.compile(rb'^  "([A-Za-z]+)": \{\n$')
+ROOT_VALUE = re.compile(rb'^  "[A-Za-z_]+": "(?:[^"\\]|\\.)*",?\n$')
 
 
 def lines(path):
@@ -50,13 +52,13 @@ def main():
     counts = count(a.bundle)
     target = {s: max(round(n * a.fraction), min(n, a.min)) for s, n in counts.items()}
     kept = dict.fromkeys(counts, 0)
-    section, i, pending, first = None, 0, [], True
+    section, i, pending, root, started = None, 0, [], [], False
     with gzip.open(a.out, "wb") as out:
         def flush():
-            nonlocal first
-            out.write((b"" if first else b",\n") + b'  "' + section.encode() + b'": {\n')
-            out.write(b",\n".join(pending) + b"\n  }")
-            first = False
+            nonlocal started
+            out.write(b",\n" if started else b"{\n" + b"".join(r + b",\n" for r in root))
+            out.write(b'  "' + section.encode() + b'": {\n' + b",\n".join(pending) + b"\n  }")
+            started = True
 
         for line in lines(a.bundle):
             if line.startswith(b"    "):
@@ -70,11 +72,11 @@ def main():
             elif line.startswith(b"  }"):
                 flush()
                 section = None
-            elif line.startswith(b'  "schema_version"'):
-                out.write(b"{\n" + line.rstrip(b"\n").rstrip(b",") + b",\n")
+            elif ROOT_VALUE.match(line) and section is None and not started:
+                root.append(line.rstrip(b"\n").rstrip(b","))
             elif line.strip() not in (b"{", b"}"):
                 raise SystemExit(f"ERROR: not the assembler's one-record-per-line layout: {line[:120]!r}")
-        out.write(b"\n}\n")
+        out.write(b"\n}\n" if started else b"{\n" + b",\n".join(root) + b"\n}\n")
 
     for s, n in counts.items():
         print(f"  {s:34s} {n:>11,d} -> {kept[s]:>9,d}")

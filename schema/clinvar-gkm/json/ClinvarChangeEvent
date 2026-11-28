@@ -1,0 +1,136 @@
+{
+   "$schema": "https://json-schema.org/draft/2020-12/schema",
+   "$id": "https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/json/ClinvarChangeEvent",
+   "title": "ClinvarChangeEvent",
+   "description": "A change to a record of the scv, vcv or rcv section between a release and its baseline release. A version bump (a record deleted and one added in the same section with the same stable id) is one 'versioned' event, not a delete and an add. The keys are bundle keys as plain strings, not '#/' pointers: a deleted key does not resolve. Its key in the changeEvent section is '<release>/<section>/<key>', with the old key for a delete.",
+   "type": "object",
+   "maturity": "trial use",
+   "properties": {
+      "release": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "description": "The release (YYYY-MM-DD) that made the change."
+      },
+      "baseline_release": {
+         "type": "string",
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "description": "The release (YYYY-MM-DD) the change is against."
+      },
+      "section": {
+         "type": "string",
+         "enum": [
+            "scv",
+            "vcv",
+            "rcv"
+         ],
+         "description": "The bundle section of the changed record."
+      },
+      "event": {
+         "type": "string",
+         "enum": [
+            "added",
+            "updated",
+            "versioned",
+            "deleted"
+         ],
+         "description": "What changed: a record added, a record updated in place (same key), a record replaced by a new version of itself, or a record deleted."
+      },
+      "stable_id": {
+         "type": "string",
+         "description": "The record's key without its version (e.g. 'clinvar.submission:SCV000024262' for 'clinvar.submission:SCV000024262.158')."
+      },
+      "key": {
+         "type": "string",
+         "description": "The record's key in this release. Absent for a delete."
+      },
+      "previous_key": {
+         "type": "string",
+         "description": "The record's key in the baseline release (the same as key for an update). Absent for an add."
+      },
+      "version": {
+         "type": "integer",
+         "description": "The version in key. Absent for a delete."
+      },
+      "previous_version": {
+         "type": "integer",
+         "description": "The version in previous_key. Absent for an add."
+      }
+   },
+   "required": [
+      "baseline_release",
+      "event",
+      "release",
+      "section",
+      "stable_id"
+   ],
+   "allOf": [
+      {
+         "if": {
+            "properties": {
+               "event": {
+                  "const": "added"
+               }
+            },
+            "required": [
+               "event"
+            ]
+         },
+         "then": {
+            "required": [
+               "key",
+               "version"
+            ],
+            "properties": {
+               "previous_key": false,
+               "previous_version": false
+            }
+         }
+      },
+      {
+         "if": {
+            "properties": {
+               "event": {
+                  "enum": [
+                     "updated",
+                     "versioned"
+                  ]
+               }
+            },
+            "required": [
+               "event"
+            ]
+         },
+         "then": {
+            "required": [
+               "key",
+               "previous_key",
+               "version",
+               "previous_version"
+            ]
+         }
+      },
+      {
+         "if": {
+            "properties": {
+               "event": {
+                  "const": "deleted"
+               }
+            },
+            "required": [
+               "event"
+            ]
+         },
+         "then": {
+            "required": [
+               "previous_key",
+               "previous_version"
+            ],
+            "properties": {
+               "key": false,
+               "version": false
+            }
+         }
+      }
+   ],
+   "unevaluatedProperties": false
+}

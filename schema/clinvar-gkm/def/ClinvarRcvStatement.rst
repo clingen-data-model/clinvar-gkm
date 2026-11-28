@@ -37,9 +37,17 @@ RCV statements use the same proposition types as SCV statements. Unlike VCV stat
                         .. raw:: html
 
                             <span style="background-color: #B2DFEE; color: black; padding: 2px 6px; border: 1px solid black; border-radius: 3px; font-weight: bold; display: inline-block; margin-bottom: 5px;" title="Unordered">&#8942;</span>
-      - :ref:`Extension` & :ref:`ExtensionClinvarReviewStatus`
+      - :ref:`ExtensionClinvarRcvVersion`
       - 0..m
-      - A list of extensions to the Entity, that allow for capture of information not directly supported by elements defined in the model.
+      - The RCV accession and its version, in an ExtensionClinvarRcvId and an ExtensionClinvarRcvVersion (required), and the aggregate review status, in an ExtensionClinvarReviewStatus (absent on the somatic priority-layer statements).
+   *  - contributions
+      -
+                        .. raw:: html
+
+                            <span style="background-color: #B2DFEE; color: black; padding: 2px 6px; border: 1px solid black; border-radius: 3px; font-weight: bold; display: inline-block; margin-bottom: 5px;" title="Ordered">&#8595;</span>
+      - :ref:`ClinvarAggregateContribution`
+      - 0..m
+      - When the RCV's classification was last evaluated, when ClinVar gives the date. RCVs have no created or updated dates.
    *  - proposition
       -
       - :ref:`iriReference`

@@ -3,10 +3,98 @@
    "$id": "https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/json/ClinvarRcvStatement",
    "title": "ClinvarRcvStatement",
    "description": "A ClinVar RCV (reference clinical variant) statement. Represents an aggregate classification for a specific variant-condition pair across all submissions sharing the same proposition type and condition. RCV statements contain evidence lines that group contributing SCV submissions by review status priority tier, scoped to a single condition or condition set. RCV statements use the same proposition types as SCV statements. Unlike VCV statements which aggregate across all conditions for a variant, RCV statements are scoped to a single condition. Evidence lines at the RCV level follow the same priority tier structure as VCV statements.",
+   "$defs": {
+      "ExtensionClinvarRcvId": {
+         "type": "object",
+         "maturity": "trial use",
+         "description": "The RCV accession identifier without version (e.g., RCV000013455).",
+         "protectedClassOf": "ClinvarRcvStatement",
+         "properties": {
+            "name": {
+               "type": "string",
+               "const": "clinvarRcvId",
+               "description": "Must be 'clinvarRcvId'."
+            },
+            "value": {
+               "type": "string",
+               "description": "The RCV accession identifier without version suffix."
+            }
+         },
+         "required": [
+            "name",
+            "value"
+         ],
+         "additionalProperties": false
+      },
+      "ExtensionClinvarRcvVersion": {
+         "type": "object",
+         "maturity": "trial use",
+         "description": "The version number of the RCV record (e.g., \"12\").",
+         "protectedClassOf": "ClinvarRcvStatement",
+         "properties": {
+            "name": {
+               "type": "string",
+               "const": "clinvarRcvVersion",
+               "description": "Must be 'clinvarRcvVersion'."
+            },
+            "value": {
+               "type": "string",
+               "description": "The version number as a string."
+            }
+         },
+         "required": [
+            "name",
+            "value"
+         ],
+         "additionalProperties": false
+      }
+   },
    "maturity": "trial use",
    "allOf": [
       {
          "$ref": "/clingen/schema/clinvar-gkm/1.3.0/json/ClinvarAggregateStatement"
+      },
+      {
+         "type": "object",
+         "required": [
+            "extensions"
+         ],
+         "properties": {
+            "extensions": {
+               "type": "array",
+               "ordered": false,
+               "items": {
+                  "oneOf": [
+                     {
+                        "$ref": "/clingen/schema/clinvar-gkm/1.3.0/json/ClinvarAggregateStatement#/$defs/ExtensionClinvarReviewStatus"
+                     },
+                     {
+                        "$ref": "#/$defs/ExtensionClinvarRcvId"
+                     },
+                     {
+                        "$ref": "#/$defs/ExtensionClinvarRcvVersion"
+                     }
+                  ]
+               },
+               "contains": {
+                  "$ref": "#/$defs/ExtensionClinvarRcvVersion"
+               },
+               "description": "The RCV accession and its version, in an ExtensionClinvarRcvId and an ExtensionClinvarRcvVersion (required), and the aggregate review status, in an ExtensionClinvarReviewStatus (absent on the somatic priority-layer statements)."
+            },
+            "contributions": {
+               "type": "array",
+               "ordered": true,
+               "items": {
+                  "$ref": "/clingen/schema/clinvar-gkm/1.3.0/json/ClinvarAggregateContribution",
+                  "properties": {
+                     "activityType": {
+                        "const": "evaluated"
+                     }
+                  }
+               },
+               "description": "When the RCV's classification was last evaluated, when ClinVar gives the date. RCVs have no created or updated dates."
+            }
+         }
       }
    ],
    "type": "object",
