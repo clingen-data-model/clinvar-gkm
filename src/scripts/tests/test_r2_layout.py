@@ -281,6 +281,67 @@ def test_patch_manifest_refuses_first_delta_without_checkpoint(tmp_path):
     assert out["checkpoint_full"]["month"] == "2026-11" and out["schema_version"] == "1.2.0"
 
 
+def _layout_bundle(path, root, sections=(("gene", {"g1": {"name": "A"}}),)):
+    """A bundle in the assembler's layout: the root values on their own lines, then the sections."""
+    import gzip
+    import json
+    lines = ["{"] + [f'  "{k}": {json.dumps(v)},' for k, v in root.items()]
+    for i, (name, records) in enumerate(sections):
+        lines.append(f'  "{name}": {{')
+        lines.append(",\n".join(f"    {json.dumps(k)}: {json.dumps(r)}" for k, r in records.items()))
+        lines.append("  }" + ("," if i < len(sections) - 1 else ""))
+    if not sections:
+        lines[-1] = lines[-1].rstrip(",")
+    with gzip.open(path, "wt") as fh:
+        fh.write("\n".join(lines) + "\n}\n")
+    return path
+
+
+DELTA_ROOT = {"schema_version": "1.3.0", "release": "2026-12-06", "line": "v1/1.3", "kind": "delta",
+              "baseline_release": "2026-11-29"}
+
+
+def _patch(tmp_path, root, manifest=None):
+    import json
+    bundle = _layout_bundle(tmp_path / "d.json.gz", root)
+    man = tmp_path / "m.json"
+    man.write_text(json.dumps(manifest or {"release": "2026-12-06", "baseline_release": "2026-11-29",
+                                           "compare_release": "2026-12-06"}))
+    idx = tmp_path / "index.json"
+    idx.write_text(json.dumps(_checkpoint_index("2026-12", "2026-11-29")))
+    return ["patch-manifest", "--manifest", str(man), "--bundle", str(bundle), "--dir", f"{N}deltas/",
+            "--index", str(idx)], man
+
+
+def test_patch_manifest_accepts_a_delta_whose_root_matches(tmp_path):
+    import json
+    args, man = _patch(tmp_path, DELTA_ROOT)
+    assert R.main(args) == 0
+    assert json.loads(man.read_text())["schema_version"] == "1.3.0"
+
+
+@pytest.mark.parametrize("change,text", [
+    ({"release": "2026-12-13"}, "root release is '2026-12-13', expected '2026-12-06'"),
+    ({"baseline_release": "2026-11-22"}, "root baseline_release is '2026-11-22', expected '2026-11-29'"),
+    ({"kind": "full"}, "root kind is 'full', expected 'delta'"),
+    ({"line": "v1/1.2"}, "root line is 'v1/1.2', expected 'v1/1.3'"),
+    ({"release": None}, "root release is missing"),
+    ({"baseline_release": None}, "root baseline_release is missing"),
+])
+def test_patch_manifest_refuses_a_delta_whose_root_differs_from_its_manifest(tmp_path, change, text):
+    root = {k: v for k, v in {**DELTA_ROOT, **change}.items() if v is not None}
+    args, man = _patch(tmp_path, root)
+    before = man.read_text()
+    _refused(R.main, args, text=text)
+    assert man.read_text() == before  # nothing patched
+
+
+def test_patch_manifest_skips_the_root_check_of_a_1_2_bundle(tmp_path, capsys):
+    args, man = _patch(tmp_path, {"schema_version": "1.2.0"})
+    assert R.main(args) == 0
+    assert "no root release values to check" in capsys.readouterr().err
+
+
 # --- freezing a superseded line ----------------------------------------------------------------------------------
 
 def _line_11_at_freeze():
