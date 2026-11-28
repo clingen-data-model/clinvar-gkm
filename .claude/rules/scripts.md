@@ -54,7 +54,7 @@ explicit user confirmation.
 the provenance names the current `vi.jsonl.gz` with the same md5 + size; a same-content re-export only changes the
 generation), 2 `check-clinsig-lookup.sh` (the shared lookup has the SCV profile codings) + version stamp +
 `vrs-to-bq-table.sh`, 3 `check-scv-codings.sh` (this release and the delta's baseline, before any export), the two
-`--no-upload` builds, the **replay gate** (from 1.3.0: `replay-bundle.py --full <previous weekly full> --delta
+`--no-upload` builds, the **replay gate** (from 1.3.0, `replay-gate.py`: `replay-bundle.py --full <previous weekly full> --delta
 <staged manifest> <staged delta> --out ...` must equal the staged weekly full record for record; skipped with a
 message for `BOOTSTRAP_MONTH` and when no previous full is available) + publish, 4 Parquet. `--start-step` is 1–4 and 2 still runs
 the check. The job takes each release once and never replaces its output, so a changed `vi.jsonl.gz` needs a manual
