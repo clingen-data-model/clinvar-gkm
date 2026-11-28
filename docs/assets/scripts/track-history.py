@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Build a history table (slowly changing dimension, type 2) of the ClinVar-GKM SCV, VCV and RCV statements.
 
-  python3 track-history.py base FULL.json.gz [--line v1/1.1]   start from a monthly full
+  python3 track-history.py base FULL.json.gz [--line v1/1.1]   start from a monthly full (from 1.3.0, any full:
+                                                                its release is in the bundle, and --line is not used)
   python3 track-history.py base --from-release 2026-06-27      or start from nothing, deltas only
   python3 track-history.py update [--to 2026-11-15]             add every delta after the history's last release
   python3 track-history.py extract BUNDLE.json.gz OUT.parquet   one release's statements, to compare two releases
@@ -13,7 +14,9 @@ One row per statement record and the releases it was current for:
 `key` is the bundle key (it carries ClinVar's version); `stable_id` is the key without the version, so the rows
 of one SCV, VCV or RCV across versions share it. `valid_to` is the release whose delta deleted or replaced the
 row, NULL while it is current. Every path comes from the root index.json and the lines' index.json, and every
-download is checked by its sha256. Needs Python 3.9 or later and the duckdb package.
+download is checked by its sha256. A bundle from 1.3.0 on also carries its release in its root: the base takes it from
+there (an older one is found in index.json by its sha256), and each delta's must match its manifest and build on the
+history's last release. Needs Python 3.9 or later and the duckdb package.
 https://clinvar-gkm.org/build/track-change/
 """
 import argparse
@@ -31,7 +34,7 @@ import duckdb
 
 BASE = "https://data.clinvar-gkm.org"
 SECTION = re.compile(rb'^  "([A-Za-z0-9_]+)": \{\n$')
-SCHEMA_VERSION = re.compile(rb'^  "schema_version": ("[^"]*"),?\n$')
+ROOT_VALUE = re.compile(rb'^  "([A-Za-z_]+)": ("(?:[^"\\]|\\.)*"),?\n$')
 
 
 class Refused(Exception):
@@ -74,11 +77,13 @@ def sha256_file(path):
 
 
 def read_bundle(path):
-    """Yield ("schema_version", value) and ("record", section, key, json_text) from a published bundle.
+    """Yield ("root", {name: value}) first, then ("record", section, key, json_text), from a published bundle.
 
-    Reads the layout the bundles are written in: a `"schema_version"` line, each section opened by
-    `  "<section>": {`, one `    "<key>": {...}` record per line, closed by `  }`. Any other line stops it."""
-    section = None
+    Reads the layout the bundles are written in: the root's string values one per line before the first section
+    (`"schema_version"`; from 1.3.0 also `"release"`, `"line"`, `"kind"` and, in a delta, `"baseline_release"`), each
+    section opened by `  "<section>": {`, one `    "<key>": {...}` record per line, closed by `  }`. Any other line
+    stops it."""
+    section, root, started = None, {}, False
     with gzip.open(path, "rb") as f:
         for n, line in enumerate(f, 1):
             if line.startswith(b'    "') and section:
@@ -88,13 +93,23 @@ def read_bundle(path):
                     raise ValueError(f"{path}: line {n}: not a record line")
                 yield "record", section, key, body[end + 2:].decode()
             elif m := SECTION.match(line):
+                if not started:
+                    started = True
+                    yield "root", root
                 section = m.group(1).decode()
             elif line in (b"  }\n", b"  },\n"):
                 section = None
-            elif m := SCHEMA_VERSION.match(line):
-                yield "schema_version", json.loads(m.group(1))
+            elif (m := ROOT_VALUE.match(line)) and not started and m.group(1).decode() not in root:
+                root[m.group(1).decode()] = json.loads(m.group(2))
             elif line.rstrip(b"\n") not in (b"{", b"}"):
                 raise ValueError(f"{path}: line {n}: not the published bundle layout")
+    if not started:
+        yield "root", root
+
+
+def read_root(path):
+    """The root values of a bundle, reading only up to its first section."""
+    return next(read_bundle(path))[1]
 
 
 SECTIONS = ("scv", "vcv", "rcv")
@@ -118,7 +133,7 @@ def row(section, key, text):
 
 def insert_rows(con, path, valid_from):
     """Add a row, valid from `valid_from`, for every SCV, VCV and RCV record of a bundle. Returns schema_version."""
-    schema_version, batch = None, []
+    root, batch = {}, []
 
     def flush():
         with tempfile.NamedTemporaryFile("w", suffix=".ndjson", delete=False, encoding="utf-8") as f:
@@ -133,14 +148,14 @@ def insert_rows(con, path, valid_from):
         batch.clear()
 
     for event in read_bundle(path):
-        if event[0] == "schema_version":
-            schema_version = event[1]
+        if event[0] == "root":
+            root = event[1]
         elif event[1] in SECTIONS:
             batch.append(row(*event[1:]))
             if len(batch) == 500_000:
                 flush()
     flush()
-    return schema_version
+    return root.get("schema_version")
 
 
 def connect(db):
@@ -171,7 +186,12 @@ def cmd_base(con, args):
         raise Refused(f"{args.db} already has a history")
     if args.from_release:
         release, base = args.from_release, f"deltas only, from {args.from_release}"
-    else:
+    elif "release" in (root := read_root(args.full)):
+        if root.get("kind", "full") != "full":
+            raise Refused(f"{args.full} is a {root['kind']} bundle: start from a full")
+        release, base = root["release"], f"{os.path.basename(args.full)} ({root.get('line')})"
+        insert_rows(con, args.full, release)
+    else:  # a bundle from before 1.3.0 holds no release: find it in index.json
         index = fetch_json(f"{args.line}/index.json")
         monthlies = list(index["datasets"]["monthly"])
         for year in index.get("archives", {}).values():
@@ -201,6 +221,13 @@ def cmd_update(con, args):
             fetch(d["bundle"]["path"], path)
             if sha256_file(path) != d["bundle"]["sha256"]:
                 raise Refused(f"{path}: sha256 differs from index.json")
+        root = read_root(path)
+        if root.get("kind", "delta") != "delta" or root.get("release", d["release"]) != d["release"]:
+            raise Refused(f"{path} is not the {d['release']} delta: its root says {root.get('kind')} "
+                          f"{root.get('release')}")
+        if root.get("baseline_release", last) != last:
+            raise Refused(f"broken chain: the {d['release']} delta bundle builds on {root['baseline_release']}, "
+                          f"the history is at {last}")
         con.execute("BEGIN")
         con.execute("CREATE OR REPLACE TEMP TABLE gone AS SELECT unnest(?::VARCHAR[]) AS key",
                     [[k for s in SECTIONS for k in manifest["sections"].get(s, {}).get("deleted", [])]])
