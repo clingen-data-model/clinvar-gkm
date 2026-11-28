@@ -102,7 +102,7 @@ def test_arrays_not_listed_keep_their_order(tmp_path):
 GENE = {"key": "ncbigene:1", "value": {"type": "Gene", "id": "ncbigene:1"}}
 EVENT = {"id": "2026-12-06/scv/clinvar.submission:SCV000024262.158", "release": "2026-12-06",
          "baseline_release": "2026-11-29", "section": "scv", "event": "versioned",
-         "stable_id": "clinvar.submission:SCV000024262", "key": "clinvar.submission:SCV000024262.158",
+         "stable_id": "SCV000024262", "key": "clinvar.submission:SCV000024262.158",
          "previous_key": "clinvar.submission:SCV000024262.157", "version": 158, "previous_version": 157}
 
 
