@@ -28,46 +28,51 @@
 -- Baseline = nearest existing prior release (schema_on(prev_release_date)).
 -- FIRST RUN / no baseline table for a tracked table: every current record is 'A'.
 --
--- To track more tables, add {name, pk} to the `tracked` array. `pk` is any valid
+-- To track more tables, add {name, pk, row_filter} to the `tracked` array. `pk` is any valid
 -- SQL expression over the table's columns (e.g. a nested field like `in`.variation_id).
+-- `row_filter` (NULL = every row) is a predicate over the table's columns, applied to the
+-- current AND the baseline table, so the log sees exactly the rows the export writes (1.3.0, P2).
+-- gkm_dict_condition_set uses export-gkm-dicts.sh's `ARRAY_LENGTH(concepts) > 1`: a set that
+-- shrinks to one member is then a delete, not an update the export would drop. Keep the two
+-- (and oracle-delta-reconstruction.sh's row_filter) the same.
 -- ============================================================================
 
 CREATE OR REPLACE PROCEDURE `clinvar_ingest.gkm_change_log`(on_date DATE)
 BEGIN
-  DECLARE tracked ARRAY<STRUCT<name STRING, pk STRING>> DEFAULT [
+  DECLARE tracked ARRAY<STRUCT<name STRING, pk STRING, row_filter STRING>> DEFAULT [
     -- catvar outputs (Plan 1). NOTE: the gkm_json JSON-render outputs (gkm_catvar,
     -- gkm_scv_statement, gkm_rcv_statement, gkm_vcv_statement) were REMOVED in Plan 4 —
     -- gkm_json_proc is retired from the hot path, so those tables are no longer built and
     -- must not be diffed here (missing-table analysis error). The published product is the
     -- gkm_dict_* set below.
-    STRUCT('gkm_dict_variation'        AS name, 'id' AS pk),
-    STRUCT('gkm_dict_sequence_reference',     'key'),
-    STRUCT('gkm_dict_location',               'key'),
-    STRUCT('gkm_dict_allele',                 'key'),
-    STRUCT('gkm_dict_copy_number_count',      'key'),
-    STRUCT('gkm_dict_copy_number_change',     'key'),
-    STRUCT('gkm_dict_gene',                   'key'),
+    STRUCT('gkm_dict_variation'        AS name, 'id' AS pk, CAST(NULL AS STRING) AS row_filter),
+    STRUCT('gkm_dict_sequence_reference',     'key', NULL),
+    STRUCT('gkm_dict_location',               'key', NULL),
+    STRUCT('gkm_dict_allele',                 'key', NULL),
+    STRUCT('gkm_dict_copy_number_count',      'key', NULL),
+    STRUCT('gkm_dict_copy_number_change',     'key', NULL),
+    STRUCT('gkm_dict_gene',                   'key', NULL),
     -- scv condition/statement outputs (Plan 2)
-    STRUCT('gkm_dict_condition',              'id'),
-    STRUCT('gkm_dict_condition_set',          'id'),
-    STRUCT('gkm_dict_therapy',                'key'),
-    STRUCT('gkm_dict_therapygroup',           'key'),
-    STRUCT('gkm_scv_condition_sets',          'scv_id'),
-    STRUCT('gkm_dict_submitter',              'key'),
-    STRUCT('gkm_dict_proposition',            'key'),
-    STRUCT('gkm_dict_evidence_line',          'id'),
-    STRUCT('gkm_dict_scv',                    'id'),
+    STRUCT('gkm_dict_condition',              'id', NULL),
+    STRUCT('gkm_dict_condition_set',          'id', 'ARRAY_LENGTH(concepts) > 1'),
+    STRUCT('gkm_dict_therapy',                'key', NULL),
+    STRUCT('gkm_dict_therapygroup',           'key', NULL),
+    STRUCT('gkm_scv_condition_sets',          'scv_id', NULL),
+    STRUCT('gkm_dict_submitter',              'key', NULL),
+    STRUCT('gkm_dict_proposition',            'key', NULL),
+    STRUCT('gkm_dict_evidence_line',          'id', NULL),
+    STRUCT('gkm_dict_scv',                    'id', NULL),
     -- rcv/vcv statement outputs (Plan 3). The 3 per-side `_agg` intermediates are
     -- deliberately NOT tracked — they feed these dict/proposition/evidence_line outputs.
-    STRUCT('gkm_dict_rcv',                    'id'),
-    STRUCT('gkm_dict_rcv_proposition',        'key'),
-    STRUCT('gkm_dict_rcv_evidence_line',      'id'),
-    STRUCT('gkm_dict_vcv',                    'id'),
-    STRUCT('gkm_dict_vcv_proposition',        'key'),
-    STRUCT('gkm_dict_vcv_evidence_line',      'id')
+    STRUCT('gkm_dict_rcv',                    'id', NULL),
+    STRUCT('gkm_dict_rcv_proposition',        'key', NULL),
+    STRUCT('gkm_dict_rcv_evidence_line',      'id', NULL),
+    STRUCT('gkm_dict_vcv',                    'id', NULL),
+    STRUCT('gkm_dict_vcv_proposition',        'key', NULL),
+    STRUCT('gkm_dict_vcv_evidence_line',      'id', NULL)
   ];
   DECLARE i INT64 DEFAULT 0;
-  DECLARE t STRUCT<name STRING, pk STRING>;
+  DECLARE t STRUCT<name STRING, pk STRING, row_filter STRING>;
   DECLARE base_schema STRING;
   DECLARE base_rel DATE;
   DECLARE cur_rel DATE;
@@ -110,8 +115,10 @@ BEGIN
           INSERT INTO `{S}.gkm_change_log` (table_name, change_type, pk, baseline_release, compare_release)
           SELECT '{T}', 'A', CAST({PK} AS STRING), NULL, DATE '{CREL}'
           FROM `{S}.{T}`
+          WHERE {F}
           GROUP BY {PK}
         """;
+        SET q = REPLACE(q, '{F}', IFNULL(t.row_filter, 'TRUE'));
         SET q = REPLACE(q, '{PK}', t.pk);
         SET q = REPLACE(q, '{CREL}', CAST(cur_rel AS STRING));
         SET q = REPLACE(q, '{T}', t.name);
@@ -122,11 +129,11 @@ BEGIN
           INSERT INTO `{S}.gkm_change_log` (table_name, change_type, pk, baseline_release, compare_release)
           WITH cur AS (
             SELECT CAST({PK} AS STRING) AS pk, MIN(TO_JSON_STRING(t)) AS h
-            FROM `{S}.{T}` t GROUP BY {PK}
+            FROM `{S}.{T}` t WHERE {F} GROUP BY {PK}
           ),
           base AS (
             SELECT CAST({PK} AS STRING) AS pk, MIN(TO_JSON_STRING(t)) AS h
-            FROM `{BASE}.{T}` t GROUP BY {PK}
+            FROM `{BASE}.{T}` t WHERE {F} GROUP BY {PK}
           ),
           joined AS (
             SELECT COALESCE(cur.pk, base.pk) AS pk, cur.h AS ch, base.h AS bh
@@ -149,6 +156,7 @@ BEGIN
           WHERE bh IS NULL OR ch IS NULL
              OR `clinvar_ingest.canonicalize_json`(ch) != `clinvar_ingest.canonicalize_json`(bh)
         """;
+        SET q = REPLACE(q, '{F}', IFNULL(t.row_filter, 'TRUE'));
         SET q = REPLACE(q, '{PK}', t.pk);
         SET q = REPLACE(q, '{BASE}', base_schema);
         SET q = REPLACE(q, '{BREL}', CAST(base_rel AS STRING));

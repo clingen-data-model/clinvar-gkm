@@ -167,6 +167,29 @@ export_ndjson_ext_collapse() {
     FROM \`${DATASET}.${table}\`"
 }
 
+# Change events (1.3.0, section changeEvent; built by gkm_change_events). Key/value NDJSON: key = the
+# event's bundle key (the table's id), value = the record (every other column, NULLs dropped). The
+# value is rendered with TO_JSON so version/previous_version stay JSON numbers (EXPORT DATA and bq
+# extract both write INT64 columns as quoted strings) and the dates are "YYYY-MM-DD". Full: the
+# whole table (the line's events so far); --delta: delta_gkm_change_event, this release's events.
+# An empty table (the line's checkpoint) gives no rows, and the assembler omits the section.
+export_change_event_ndjson() {
+  local table="$1"
+  local sharded="changeEvent-*.ndjson.gz"
+  echo "  Exporting ${table} -> ${sharded} (NDJSON via EXPORT DATA, key/value)"
+  bq query --use_legacy_sql=false --nouse_cache \
+    "EXPORT DATA OPTIONS(
+      uri='${GCS_PATH}/${sharded}',
+      format='JSON',
+      compression='GZIP',
+      overwrite=true
+    ) AS
+    SELECT e.id AS key, JSON_STRIP_NULLS(TO_JSON(STRUCT(
+      e.release, e.baseline_release, e.section, e.event, e.stable_id,
+      e.key, e.previous_key, e.version, e.previous_version))) AS value
+    FROM \`${DATASET}.${table}\` e"
+}
+
 assert_proposition_sections
 
 echo "Exporting NDJSON files to ${GCS_PATH}"
@@ -213,6 +236,9 @@ extract "$(src_table gkm_dict_rcv_evidence_line)" rcv_evidenceLine.ndjson.gz
 export_ndjson_ext_collapse "$(src_table gkm_dict_scv)" scv.ndjson.gz
 extract "$(src_table gkm_dict_vcv)" vcv.ndjson.gz
 extract "$(src_table gkm_dict_rcv)" rcv.ndjson.gz
+
+# Change events (the assembler writes the section last)
+export_change_event_ndjson "$(src_table gkm_change_event)"
 
 echo "Done."
 echo "  NDJSON:  ${GCS_PATH}/"
