@@ -2,6 +2,11 @@
 """Build manifest.json for a GKS delta release from {dataset}.gkm_change_log.
 
 Usage: build-delta-manifest.py <release_date> <dataset_version> <output_path>
+       build-delta-manifest.py --baseline <release_date>
+
+--baseline prints the release's baseline_release (the release before it, from clinvar_ingest.schema_on) and stops; it
+fails when the release has none. release-gkm-delta.sh uses it to give the delta bundle the same baseline_release root
+value that the manifest gets (release_pair is the one source of both).
 """
 import json
 import os
@@ -43,6 +48,12 @@ PROP_TABLES = ("gkm_dict_proposition", "gkm_dict_vcv_proposition", "gkm_dict_rcv
 PROP_SECTION_EXPR = "`clinvar_ingest.gkm_proposition_section`(JSON_VALUE(p.value,'$.type'))"
 PROJECT = os.environ.get("CLOUDSDK_CORE_PROJECT", "clingen-dev")
 
+# Change events (P4): the delta's changeEvent section is this release's rows of {S}.gkm_change_event (the table
+# accumulates over the line), all adds; export-gkm-dicts.sh exports the same rows. The change log can't count them: it
+# is built before the events are.
+CHANGE_EVENT_SECTION = "changeEvent"
+CHANGE_EVENT_COUNT_SQL = "SELECT COUNT(*) AS n FROM `{ds}.gkm_change_event` WHERE CAST(release AS STRING) = '{release}'"
+
 
 def bq_json(sql):
     # --max_rows: `bq query` defaults to returning only 100 rows, which silently
@@ -56,15 +67,11 @@ def bq_json(sql):
     return json.loads(out.stdout or "[]")
 
 
-def main():
-    if len(sys.argv) != 4:
-        sys.exit("Usage: build-delta-manifest.py <release_date> <dataset_version> <output_path>")
-    release, version, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
-    ds = f"clinvar_{release.replace('-', '_')}_{version}"
+def release_pair(release):
+    """(compare_release, baseline_release) of a release, from schema_on.
 
-    # Derive baseline/compare from schema_on (NOT from change-log rows) so a zero-change
-    # release still reports its true baseline instead of a spurious null (which is reserved
-    # for the genuine first release, where prev_release_date IS NULL).
+    Derived from schema_on (NOT from change-log rows) so a zero-change release still reports its true baseline instead
+    of a spurious null (which is reserved for the genuine first release, where prev_release_date IS NULL)."""
     rel = bq_json(
         f"SELECT CAST(release_date AS STRING) AS compare, "
         f"CAST(prev_release_date AS STRING) AS baseline "
@@ -72,6 +79,28 @@ def main():
     )
     compare = rel[0]["compare"] if rel else release
     baseline = rel[0]["baseline"] if rel else None   # null only on the true first release
+    return compare, baseline
+
+
+def change_event_count(ds, release):
+    rows = bq_json(CHANGE_EVENT_COUNT_SQL.format(ds=ds, release=release))
+    return int(rows[0]["n"]) if rows else 0
+
+
+def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--baseline":
+        baseline = release_pair(sys.argv[2])[1]
+        if not baseline:
+            sys.exit(f"ERROR: {sys.argv[2]} has no baseline release (schema_on gives no previous release)")
+        print(baseline)
+        return
+    if len(sys.argv) != 4:
+        sys.exit("Usage: build-delta-manifest.py <release_date> <dataset_version> <output_path>\n"
+                 "       build-delta-manifest.py --baseline <release_date>")
+    release, version, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    ds = f"clinvar_{release.replace('-', '_')}_{version}"
+
+    compare, baseline = release_pair(release)
 
     # Non-proposition tables: section is fixed by TABLE_SECTION.
     nonprop = [t for t in TABLE_SECTION if t not in PROP_TABLES]
@@ -121,6 +150,11 @@ def main():
             s["updated"] += 1
         elif ct == "D":
             s["deleted"].append(r["pk"])
+
+    # This release's change events, all adds (counted like any other section; an empty section is not listed).
+    n_events = change_event_count(ds, release)
+    if n_events:
+        sections[CHANGE_EVENT_SECTION] = {"added": n_events, "updated": 0, "deleted": []}
 
     totals = {"A": 0, "U": 0, "D": 0}
     for s in sections.values():

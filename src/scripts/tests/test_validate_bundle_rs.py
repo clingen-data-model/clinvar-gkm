@@ -347,7 +347,7 @@ def stubbed_full_release(tmp_path):
         path.chmod(0o755)
     # release-gkm.sh runs the assembler with python3, so it logs from Python instead.
     (scripts / "assemble-gkm-dicts.py").write_text(
-        f'import os, sys\nopen({str(log)!r}, "a").write(os.path.basename(sys.argv[0]) + "\\n")\n'
+        f'import os, sys\nopen({str(log)!r}, "a").write(" ".join([os.path.basename(sys.argv[0])] + sys.argv[1:]) + "\\n")\n'
     )
 
     def run(validate_exit, *args):
@@ -375,7 +375,8 @@ def test_full_is_validated_with_rs_before_upload(stubbed_full_release):
     assert code == 0
     assert names(calls) == ["gsutil", "export-gkm-dicts.sh", "assemble-gkm-dicts.py", "validate-bundle.sh",
                             "upload-gkm-to-r2.sh"]
-    assert calls[3][-2:] == ["--engine", "rs"]
+    assert calls[3][2:] == ["--engine", "rs", "--release", "2026-01-01", "--kind", "full"]
+    assert calls[2][2:4] == ["2026-01-01", "--kind"] and calls[2][4] == "full" and "--baseline-release" not in calls[2]
 
 
 def test_failed_full_validation_blocks_the_upload(stubbed_full_release):
@@ -396,3 +397,115 @@ def test_dry_run_validates_nothing(stubbed_full_release):
     code, out, calls = stubbed_full_release(1, "--weekly", "--dry-run")
     assert code == 0 and "[dry-run] Would run: validate-bundle.sh" in out
     assert names(calls) == ["upload-gkm-to-r2.sh"]
+
+
+# --- 1.3.0 root release values (shared contract C1) ----------------------------------------------------------------
+
+BUNDLE_SCHEMA = json.loads((SCRIPTS.parents[1] / "schema/clinvar-gkm/clinvar-gkm-bundle.schema.json").read_text())
+# The root properties come with workstream A's schema change; until it is merged a bundle that carries them can't pass.
+needs_root_schema = pytest.mark.skipif("release" not in BUNDLE_SCHEMA["properties"],
+                                       reason="the bundle schema has no root release properties yet (workstream A)")
+LINE = "v{0}/{0}.{1}".format(*VERSION.split(".")[:2])
+
+
+def with_root(release="2026-11-29", kind="full", baseline=None, **extra):
+    root = {"schema_version": VERSION, "release": release, "line": LINE, "kind": kind}
+    if baseline:
+        root["baseline_release"] = baseline
+    root.update(extra)
+    return {**root, **{k: v for k, v in good().items() if k != "schema_version"}}
+
+
+def assembled_root(bundle):
+    """The assembler's layout with every root value (any string at the root) on its own line."""
+    lines = ["{\n"] + [f"  {json.dumps(k)}: {json.dumps(v)},\n" for k, v in bundle.items() if isinstance(v, str)]
+    sections = [(k, v) for k, v in bundle.items() if not isinstance(v, str)]
+    for i, (section, records) in enumerate(sections):
+        body = ",\n".join(f"    {json.dumps(k)}: {json.dumps(r, separators=(',', ':'))}" for k, r in records.items())
+        lines.append(f'  "{section}": {{\n' + body + "\n  }" + ("," if i < len(sections) - 1 else "") + "\n")
+    return "".join(lines) + "}\n"
+
+
+def validate_expecting(path, *expect, engine="rs"):
+    result = subprocess.run([WRAPPER, str(path), "--engine", engine, "--workers", "1", "--max-print", "100", *expect],
+                            capture_output=True, text=True)
+    return result.returncode, result.stdout + result.stderr
+
+
+@needs_root_schema
+def test_full_with_its_root_passes(tmp_path, rs):
+    path = write(tmp_path, assembled_root(with_root()))
+    code, out = validate_expecting(path, "--release", "2026-11-29", "--kind", "full")
+    assert code == 0 and out.rstrip().endswith("PASS"), out
+    assert f"root: release=2026-11-29 line={LINE} kind=full" in out
+
+
+@needs_root_schema
+def test_delta_with_its_root_passes(tmp_path, rs):
+    path = write(tmp_path, assembled_root(with_root("2026-12-06", "delta", "2026-11-29")))
+    code, out = validate_expecting(path, "--release", "2026-12-06", "--kind", "delta", "--baseline-release", "2026-11-29")
+    assert code == 0 and out.rstrip().endswith("PASS"), out
+
+
+@needs_root_schema
+def test_root_values_are_optional_without_expectations(tmp_path, rs):
+    code, out = validate(write(tmp_path, assembled_root(with_root())))
+    assert code == 0, out
+
+
+@pytest.mark.parametrize("expect,message", [
+    (("--release", "2026-12-06", "--kind", "full"), "root release is '2026-11-29', expected '2026-12-06'"),
+    (("--release", "2026-11-29", "--kind", "delta", "--baseline-release", "2026-11-22"),
+     "root kind is 'full', expected 'delta'"),
+])
+def test_root_that_differs_from_the_expected_fails_once(tmp_path, rs, expect, message):
+    code, out = validate_expecting(write(tmp_path, assembled_root(with_root())), *expect)
+    assert code == 1 and message in out, out
+    assert set(failing_keys(out)) == {"root"}  # the records still pass
+    assert "records: 2 " in out
+
+
+def test_a_1_2_bundle_has_no_root_to_match(tmp_path, rs):
+    code, out = validate_expecting(write(tmp_path, assembled(good())), "--release", "2026-11-29", "--kind", "full")
+    assert code == 1 and "root release is missing" in out and "root kind is missing" in out
+    assert set(failing_keys(out)) == {"root"}
+
+
+def test_a_bad_root_value_is_reported_once_not_per_record(tmp_path, rs):
+    code, out = validate(write(tmp_path, assembled_root(with_root(kind="monthly"))))
+    assert code == 1, out
+    assert set(failing_keys(out)) == {"root"} and "records: 2 " in out
+
+
+def test_engines_agree_on_a_bad_root(tmp_path, rs, toolkit):
+    path = write(tmp_path, assembled_root(with_root(kind="monthly")))
+    rs_code, rs_out = validate(path, "rs")
+    tk_code, tk_out = validate(path, "toolkit")
+    assert rs_code == tk_code == 1
+    assert set(failing_keys(rs_out)) == set(failing_keys(tk_out)) == {"root"}
+
+
+def test_engines_agree_on_an_expected_root(tmp_path, rs, toolkit):
+    path = write(tmp_path, assembled(good()))
+    expect = ("--release", "2026-11-29", "--kind", "full")
+    rs_code, rs_out = validate_expecting(path, *expect, engine="rs")
+    tk_code, tk_out = validate_expecting(path, *expect, engine="toolkit")
+    assert rs_code == tk_code == 1
+    for out in (rs_out, tk_out):
+        assert "root release is missing" in out and set(failing_keys(out)) == {"root"}
+
+
+@pytest.mark.parametrize("text", [
+    assembled(good()).replace("  }\n}\n", '  },\n  "release": "2026-11-29"\n}\n'),
+    assembled(good()).replace('{\n  "schema_version"', '{\n  "kind": "full",\n  "kind": "full",\n  "schema_version"'),
+], ids=["after-a-section", "twice"])
+def test_misplaced_root_values_are_rejected(tmp_path, rs, text):
+    code, out = validate(write(tmp_path, text))
+    assert code != 0 and "PASS" not in out and "root value" in out
+
+
+@pytest.mark.parametrize("expect", [("--kind", "delta", "--release", "2026-12-06"), ("--release", "2026-12-06"),
+                                    ("--kind", "full", "--release", "2026-12-06", "--baseline-release", "2026-11-29")])
+def test_incomplete_expectations_are_a_usage_error(tmp_path, rs, expect):
+    code, out = validate_expecting(write(tmp_path, assembled(good())), *expect)
+    assert code == 2 and "--release/--kind/--baseline-release" in out

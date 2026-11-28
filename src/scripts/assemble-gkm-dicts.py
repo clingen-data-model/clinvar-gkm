@@ -11,19 +11,23 @@ Source files are removed after successful assembly unless --keep-source is used.
 
 Usage:
   # From GCS (section-by-section download to minimise disk usage)
-  python3 assemble-gkm-dicts.py gs://bucket/gkm-dicts/ 2026-05-03
+  python3 assemble-gkm-dicts.py gs://bucket/gkm-dicts/ 2026-05-03 --kind full
 
   # Also copy the bundle to GCS after assembly
-  python3 assemble-gkm-dicts.py gs://bucket/gkm-dicts/ 2026-05-03 --copy-to-gcs
+  python3 assemble-gkm-dicts.py gs://bucket/gkm-dicts/ 2026-05-03 --kind full --copy-to-gcs
 
   # Keep source files for debugging
-  python3 assemble-gkm-dicts.py gs://bucket/gkm-dicts/ 2026-05-03 --keep-source
+  python3 assemble-gkm-dicts.py gs://bucket/gkm-dicts/ 2026-05-03 --kind full --keep-source
 
-  # Override the output path (e.g. for a delta bundle)
-  python3 assemble-gkm-dicts.py gs://bucket/gkm-deltas/ 2026-05-03 --output /tmp/clinvar-gkm-delta-2026-05-03.json.gz
+  # A delta bundle (its baseline is the manifest's baseline_release), with its own output path
+  python3 assemble-gkm-dicts.py gs://bucket/gkm-deltas/ 2026-05-03 --kind delta --baseline-release 2026-04-26 \
+      --output /tmp/clinvar-gkm-delta-2026-05-03.json.gz
 
   # From local files
-  python3 assemble-gkm-dicts.py ./gkm-dicts/ 2026-05-03
+  python3 assemble-gkm-dicts.py ./gkm-dicts/ 2026-05-03 --kind full
+
+The bundle's root carries, on lines of their own before the first section, schema_version (always the second line),
+release (= the date argument), line (from SCHEMA_VERSION), kind, and, on a delta only, baseline_release.
 
 Dependencies:
   pip install orjson  # required: it sets the published layout
@@ -66,6 +70,7 @@ def json_dumps_record(value):
 
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bundle_layout import KINDS, line_for
 from gkm_json_cleanup import collapse_ext_values, order_unordered_arrays, strip_empty
 
 # The clinvar-gkm bundle schema version this assembler emits (ADR 0004). Written as the
@@ -75,8 +80,16 @@ from gkm_json_cleanup import collapse_ext_values, order_unordered_arrays, strip_
 SCHEMA_VERSION = "1.3.0"
 
 
+# value_field of a section whose record is its NDJSON row WITHOUT the key field (the key field is the bundle key only).
+WITHOUT_KEY = object()
+
+# Change events (P4, shared contract C2): export-gkm-dicts.sh exports {S}.gkm_change_event, whose `id` column is the
+# bundle key; the record is the other columns, with no id field. Always the last section.
+CHANGE_EVENT_SECTION = ("changeEvent", "changeEvent-*.ndjson.gz", "id", WITHOUT_KEY)
+
 # Dictionary sections in output order.
-# Each tuple is (section_name, glob_pattern, key_field, value_field).
+# Each tuple is (section_name, glob_pattern, key_field, value_field): value_field None = the record is the whole row
+# (key field included); WITHOUT_KEY = the row without its key field; a name = that field holds the record (key/value).
 SECTIONS = [
     ("sequenceReference", "sequenceReference-*.ndjson.gz", "key", "value"),
     ("location", "location-*.ndjson.gz", "key", "value"),
@@ -99,6 +112,7 @@ SECTIONS = [
     ("scv", "scv-*.ndjson.gz", "id", None),
     ("vcv", "vcv-*.ndjson.gz", "id", None),
     ("rcv", "rcv-*.ndjson.gz", "id", None),
+    CHANGE_EVENT_SECTION,
 ]
 
 WRITE_BUFFER_SIZE = 8 * 1024 * 1024  # 8MB write buffer
@@ -163,15 +177,17 @@ def clean_record(section, rec):
     return order_unordered_arrays(section, collapse_ext_values(strip_empty(rec)))
 
 
-def stream_passthrough(filepath, section, key_field):
-    """Yield (key_json, value_json) pairs; the value is the cleaned record (clean_record)."""
+def stream_passthrough(filepath, section, key_field, drop_key=False):
+    """Yield (key_json, value_json) pairs; the value is the cleaned record (clean_record), without the key field when
+    drop_key."""
     with open_local_file(filepath) as f:
         for line in f:
             line = line.strip()
             if not line:
                 continue
             rec = json_loads(line)
-            yield json_dumps_key(rec[key_field]), json_dumps_record(clean_record(section, rec))
+            key = rec.pop(key_field) if drop_key else rec[key_field]
+            yield json_dumps_key(key), json_dumps_record(clean_record(section, rec))
 
 
 def stream_kv(filepath, section, key_field, value_field):
@@ -199,10 +215,23 @@ def open_output(output_path):
     return open(output_path, "wb")
 
 
-def assemble(source, output_path, is_gcs):
+def root_values(release, kind, baseline_release=None):
+    """The root values after schema_version, in their published order (shared contract C1)."""
+    if kind not in KINDS:
+        raise ValueError(f"kind must be one of {KINDS}, got {kind!r}")
+    if (kind == "delta") != (baseline_release is not None):
+        raise ValueError("a delta needs baseline_release, and a full has none")
+    values = [("release", release), ("line", line_for(SCHEMA_VERSION)), ("kind", kind)]
+    if baseline_release is not None:
+        values.append(("baseline_release", baseline_release))
+    return values
+
+
+def assemble(source, output_path, is_gcs, root=()):
     """
     Assemble all dictionary NDJSON sections into a single keyed JSON file.
     For GCS sources, downloads one section at a time to minimise disk usage.
+    `root` is the (name, value) list written after schema_version (root_values); empty writes schema_version only.
     """
     section_count = 0
     total_entries = 0
@@ -219,6 +248,9 @@ def assemble(source, output_path, is_gcs):
         # Bundle self-identifies its schema version (ADR 0004) as the first top-level key.
         # first_section starts False so the first section gets its leading comma after this.
         buf.extend(f'  "schema_version": "{SCHEMA_VERSION}"'.encode())
+        # Then the release metadata, one root value per line (shared contract C1).
+        for name, value in root:
+            buf.extend(f',\n  "{name}": {json_dumps_key(value)}'.encode())
         first_section = False
 
         for section_name, glob_pattern, key_field, value_field in SECTIONS:
@@ -248,8 +280,9 @@ def assemble(source, output_path, is_gcs):
                 header_written = False
 
                 for filepath in local_files:
-                    if value_field is None:
-                        pairs = stream_passthrough(filepath, section_name, key_field)
+                    if value_field is None or value_field is WITHOUT_KEY:
+                        pairs = stream_passthrough(filepath, section_name, key_field,
+                                                   drop_key=value_field is WITHOUT_KEY)
                     else:
                         pairs = stream_kv(filepath, section_name, key_field, value_field)
                     for key_json, value_json in pairs:
@@ -327,7 +360,12 @@ def main():
         description="Assemble GKS dictionary NDJSON files into a single keyed JSON file.",
     )
     parser.add_argument("source", help="Source directory (local path or gs:// URI)")
-    parser.add_argument("date", help="ClinVar release date (YYYY-MM-DD)")
+    parser.add_argument("date", help="ClinVar release date (YYYY-MM-DD); the bundle's root release")
+    parser.add_argument("--kind", required=True, choices=KINDS, help="the bundle's root kind")
+    parser.add_argument(
+        "--baseline-release", default=None,
+        help="the delta's baseline release (YYYY-MM-DD), the manifest's baseline_release; required with --kind delta",
+    )
     parser.add_argument(
         "--keep-source", action="store_true",
         help="Keep source files after assembly (for debugging)",
@@ -344,6 +382,12 @@ def main():
 
     if not re.match(r"^\d{4}-\d{2}-\d{2}$", args.date):
         parser.error(f"date must be YYYY-MM-DD format, got '{args.date}'")
+    if args.kind == "delta" and not args.baseline_release:
+        parser.error("--kind delta needs --baseline-release")
+    if args.kind == "full" and args.baseline_release:
+        parser.error("--baseline-release is for --kind delta only")
+    if args.baseline_release and not re.match(r"^\d{4}-\d{2}-\d{2}$", args.baseline_release):
+        parser.error(f"--baseline-release must be YYYY-MM-DD format, got '{args.baseline_release}'")
 
     source = args.source
     is_gcs = source.startswith("gs://")
@@ -357,7 +401,7 @@ def main():
     print(f"  Output: {output_path}")
     print(f"  Using {'orjson' if 'orjson' in sys.modules else 'stdlib json (pip install orjson for 10-50x speedup)'}")
 
-    assemble(source, output_path, is_gcs)
+    assemble(source, output_path, is_gcs, root_values(args.date, args.kind, args.baseline_release))
 
     if args.copy_to_gcs and is_gcs:
         gcs_path = derive_gcs_path(source, args.date)
