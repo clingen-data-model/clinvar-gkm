@@ -6,7 +6,7 @@
     come from tables built from a [selection](build-your-own.md#cut-a-mini-bundle) of that bundle that holds
     every record about the example variants. Re-run a query to get today's numbers.
 
-The 20 tables connect in five places, the **seams**. Two are plain foreign keys. The other three hide the trap that causes most wrong answers: a column whose values point at **more than one table**. A `_section` column next to it names the table each value points at. Join just one branch and the rows for the others disappear without an error.
+The tables connect in five places, the **seams**. Two are plain foreign keys. The other three hide the trap that causes most wrong answers: a column whose values point at **more than one table**. A `_section` column next to it names the table each value points at. Join just one branch and the rows for the others disappear without an error.
 
 <iframe src="../assets/diagrams/parquet-join-seams.html" style="width:100%; height:760px; border:1px solid rgba(128,128,128,.25); border-radius:6px;" title="ClinVar-GKM Parquet join seams" loading="lazy"></iframe>
 

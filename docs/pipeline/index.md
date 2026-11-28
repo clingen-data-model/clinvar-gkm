@@ -80,8 +80,9 @@ The pipeline executes in the following order. Each step is a BigQuery stored pro
                │
 ┌──────────────▼───────────────┐
 │ 8. Change log + deltas       │  gkm_change_log +
-│    A/U/D per dict + delta    │  gkm_delta_build
-│    payloads for publishing   │  → gkm_change_log, delta_<dict>
+│    A/U/D per dict, change    │  gkm_change_events +
+│    events + delta payloads   │  gkm_delta_build → gkm_change_log,
+│    for publishing            │  gkm_change_event, delta_<dict>
 └──────────────┬───────────────┘
                │
 ┌──────────────▼───────────────┐
@@ -191,6 +192,7 @@ CALL `clinvar_ingest.gkm_rcv_statement_proc`(DATE '<release-date>', FALSE);
 CALL `clinvar_ingest.gkm_vcv_proc`(DATE '<release-date>', FALSE);
 CALL `clinvar_ingest.gkm_vcv_statement_proc`(DATE '<release-date>', FALSE);
 CALL `clinvar_ingest.gkm_change_log`(DATE '<release-date>');
+CALL `clinvar_ingest.gkm_change_events`(DATE '<release-date>');  -- from 1.3.0
 CALL `clinvar_ingest.gkm_delta_build`(DATE '<release-date>');
 -- NOTE: gkm_json_proc is retired (Plan 4) — its JSON-render tables were unpublished;
 -- the gkm_dict_* tables are the published product and are built by the procs above.

@@ -70,6 +70,12 @@ An aggregate statement's `classification` is a [ClinvarAggregateClassification](
 | Extension | Description |
 | --- | --- |
 | `clinvarReviewStatus` | The aggregate review status (e.g., `criteria provided, multiple submitters, no conflicts`). Absent on the somatic priority-layer statements |
+| `clinvarVcvId`, `clinvarRcvId` | From 1.3.0. The VCV or RCV accession without its version (e.g., `VCV000012582`) |
+| `clinvarVcvVersion`, `clinvarRcvVersion` | From 1.3.0. The VCV or RCV version, as a string (e.g., `63`). Always present |
+
+From 1.3.0, aggregate statements also carry `contributions`: ClinVar's `created`, `updated` and `evaluated` dates
+for a VCV, and the `evaluated` date for an RCV, with no `contributor`. See
+[VCV Statements](../vcv-statements.md#contributions) and [RCV Statements](../rcv-statements.md#contributions).
 
 ### VCV vs RCV
 

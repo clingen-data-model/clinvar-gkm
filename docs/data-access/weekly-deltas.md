@@ -59,7 +59,19 @@ A delta's folder changes when its month or year rolls over; its file name and by
 
 ## Delta Bundle
 
-The delta bundle has the **same shape as the monthly full** — a single JSON object with bundle sections at the root, each a keyed collection of objects. The difference is content: a delta contains only the records **added or updated** since its baseline release. Sections with no additions or updates are absent from the delta bundle. **Deleted records are not present in the bundle** — they are listed only in the manifest.
+The delta bundle has the **same shape as the monthly full** — a single JSON object with bundle sections at the root, each a keyed collection of objects. The difference is content: a delta contains only the records **added or updated** since its baseline release. Sections with no additions or updates are absent from the delta bundle. **Deleted records are not present in the bundle** — they are listed in the manifest and, from 1.3.0, for the `scv`, `vcv` and `rcv` sections, as `deleted` and `versioned` [change events](../output-reference/change-events.md) in the delta's `changeEvent` section.
+
+From 1.3.0 a delta's root says what it is: `"kind": "delta"`, its `release` and `line`, and the `baseline_release` it was computed against, the same values as its manifest's ([Bundle Root](../output-reference/overview.md#bundle-root)):
+
+```text
+{
+  "schema_version": "1.3.0",
+  "release": "2026-12-06",
+  "line": "v1/1.3",
+  "kind": "delta",
+  "baseline_release": "2026-11-29",
+  "scv": {
+```
 
 ### The delta manifest { #manifestjson }
 
@@ -104,7 +116,7 @@ That is the 2026-11-15 manifest, cut to three of its 14 sections and the first k
 | `compare_release` | The release the changes are computed to (equals `release`) |
 | `pipeline_version` | The pipeline build stamp that produced the delta (`git describe` of the pipeline code) |
 | `checkpoint_full` | The official monthly this delta's chain replays onto — the newest monthly whose `source_release` is on or before this delta's `baseline_release` — as `{path, release, month, sha256}`. `release` is that monthly's **`source_release`** (a `YYYY-MM-DD` release date, comparable with `baseline_release`), `month` is its `YYYY-MM` label, and `sha256` is its checksum. `path` is where the monthly was when the delta was published; after a year rollover, find it in `index.json` by `month`. Every line starts with a monthly, so a delta always has one (the first delta of a line is refused unless its `baseline_release` is that monthly's `source_release`) |
-| `sections` | Per-section change summary — `added` and `updated` counts plus a `deleted` list of primary keys |
+| `sections` | Per-section change summary — `added` and `updated` counts plus a `deleted` list of primary keys. From 1.3.0 it includes `changeEvent`, whose events are all `added` |
 | `counts` | Roll-up totals across all sections — `A` (added), `U` (updated), `D` (deleted) |
 | `schema_version` | The delta bundle's own `schema_version` |
 | `bundle` | The delta bundle as published: `{name, path, size, sha256}`. `path` is its folder at publish time; after a month rollover, find its current path in `index.json` |
@@ -112,9 +124,9 @@ That is the 2026-11-15 manifest, cut to three of its 14 sections and the first k
 
 **Deletes live only in the manifest.** For each section, `deleted` is the list of keys that must be removed; the delta bundle itself carries only the added and updated records.
 
-**A new ClinVar version is a new key.** SCV, VCV and RCV keys carry the ClinVar accession's version (`clinvar.submission:SCV000024262.157`, `VCV000183114.34-G-PATH`). When ClinVar bumps the version, the record's key changes, so the delta shows a **delete of the old key and an add of the new one**, not an update. In the 2026-11-15 delta, `clinvar.submission:SCV000024262.157` is in the `scv` deleted list and `clinvar.submission:SCV000024262.158` is a record of the bundle; 108 of the 128 deleted SCV keys, 2,394 of the 2,416 VCV keys and 1,224 of the 1,254 RCV keys come back under the same accession with a new version. A change that keeps the version is an update under the same key. To follow one accession across releases, match on the accession without its version, not on the key.
+**A new ClinVar version is a new key.** SCV, VCV and RCV keys carry the ClinVar accession's version (`clinvar.submission:SCV000024262.157`, `VCV000183114.34-G-PATH`). When ClinVar bumps the version, the record's key changes, so the delta shows a **delete of the old key and an add of the new one**, not an update. In the 2026-11-15 delta, `clinvar.submission:SCV000024262.157` is in the `scv` deleted list and `clinvar.submission:SCV000024262.158` is a record of the bundle; 108 of the 128 deleted SCV keys, 2,394 of the 2,416 VCV keys and 1,224 of the 1,254 RCV keys come back under the same accession with a new version. A change that keeps the version is an update under the same key. To follow one accession across releases, match on the accession without its version, not on the key. From 1.3.0 the delta's `changeEvent` section pairs them for you: one `versioned` event per new version, with the old key as `previous_key` and the new one as `key` ([Change Events](../output-reference/change-events.md)).
 
-**Don't check a replay by the manifest's counts.** A section's `added` + `updated` can be larger than the number of records in the delta bundle. In the 2026-11-15 delta, `conditionSet` has `added` 149 and the bundle holds 138 records: condition sets with a single member are left out when the bundle is written. Every other section of that delta matches. Check a replay by comparing records, or against a published weekly full, not by counts.
+**Check a replay by its records, not by the manifest's counts.** Before 1.3.0 a section's `added` + `updated` could be larger than the number of records in the delta bundle: in the 2026-11-15 delta, `conditionSet` has `added` 149 and the bundle holds 138 records, because condition sets with a single member are left out when the bundle is written but were counted. From 1.3.0 the change log leaves them out too, so the counts equal the delta's records. Still, check a replay by comparing records, or against a published weekly full: a count can't show a changed value.
 
 ### Consumer Replay Model
 
@@ -125,7 +137,7 @@ For each delta, apply the manifest's deletes first, then upsert every record pre
 !!! warning "When the line changes, start again from the new line's monthly"
     Deltas apply only to a copy of the **same line**. A line's first delta builds on the end of the line before it: the 1.2 line's first delta (2026-11-08) has `baseline_release` 2026-10-31, the last release of the frozen 1.1 line, and both lines have a `2026-11` monthly with `source_release` 2026-10-31. So a copy built from 1.1 bundles passes a chain check on dates alone, and applying 1.2 deltas to it mixes 1.1.0 and 1.2.0 records.
 
-    Before applying a delta, check that its manifest's `schema_version` equals your copy's `schema_version` (the bundle's root property; in the frozen 1.0 line the manifests have none). When it differs, or the root [`index.json`](https://data.clinvar-gkm.org/index.json) names a new `current` line, stop: download the new line's checkpoint monthly (the delta's `checkpoint_full`) and replay that line's deltas from it.
+    Before applying a delta, check that its manifest's `schema_version` equals your copy's `schema_version` (the bundle's root property; in the frozen 1.0 line the manifests have none). From 1.3.0, also check the delta bundle's own root: its `line` equals your copy's, its `kind` is `delta`, and its `baseline_release` equals your copy's `release`. When any differs, or the root [`index.json`](https://data.clinvar-gkm.org/index.json) names a new `current` line, stop: download the new line's checkpoint monthly (the delta's `checkpoint_full`) and replay that line's deltas from it.
 
 ### Rebuild a past week { #rebuild-a-past-week }
 
@@ -134,7 +146,7 @@ Weekly full bundles are kept only for the current month ([Weekly Full Bundles](w
 1. Take the **newest official monthly whose `source_release` ≤ W**.
 2. Apply, in release order, **every delta whose `release` is later than that `source_release` and ≤ W**.
 3. **Check the chain** as you go: the first delta's `baseline_release` equals the monthly's `source_release`, and each later delta's `baseline_release` equals the previous delta's `release`. A mismatch means a release is missing; stop rather than apply a partial chain.
-4. **Check the line**: each delta's `schema_version` equals the monthly's. Take the monthly and the deltas from the same line's `index.json`; a date match alone doesn't prove it (see above).
+4. **Check the line**: each delta's `schema_version` equals the monthly's. Take the monthly and the deltas from the same line's `index.json`; a date match alone doesn't prove it (see above). From 1.3.0 each bundle's root also names its `line`, `release` and `kind`, and each delta its `baseline_release`, so the chain and the line can be checked from the files too.
 
 The deltas to apply are chosen by **release date, not by month**. In `v1/1.1/`, the `2026-10` monthly is built from `2026-09-28`, so rebuilding `2026-10-11` takes the `2026-10` monthly and applies the `2026-10-04` and `2026-10-11` deltas, both from the monthly's own month. (An earlier version of this page skipped deltas from the monthly's month; that missed them.)
 
@@ -146,7 +158,7 @@ A delta's `checkpoint_full` names the newest monthly whose `source_release` is o
 !!! note "Delta manifests in the frozen `v1/1.0/` line"
     The 1.0.1 delta manifests in `v1/1.0/` are kept byte-identical, so their paths still name the pre-1.1.0 `v1/datasets/` and `v1/deltas/` keys and every `checkpoint_full` says `2026-10`. For that line, pick the monthly from `v1/1.0/index.json` (each monthly's `source_release`) as above, not from `checkpoint_full`.
 
-To write a week's full bundle to disk, use [`replay-bundle.py`](../assets/scripts/replay-bundle.py). It follows the rules above (the monthly, the deltas by release date, the chain check), checks each download's sha256 against `index.json`, keeps only the deltas' records in memory, streams the monthly once, and writes the bundle in the published layout with a `.sha256` sidecar. It needs only `python3` (3.9 or later, standard library):
+To write a week's full bundle to disk, use [`replay-bundle.py`](../assets/scripts/replay-bundle.py). It follows the rules above (the monthly, the deltas by release date, the chain check), checks each download's sha256 against `index.json`, keeps only the deltas' records in memory, streams the monthly once, and writes the bundle in the published layout with a `.sha256` sidecar. On a 1.3 line it also checks each delta's `baseline_release` against the release before it, and writes the result's root as a full of the last delta's release: `release` from that delta, the same `line`, `kind` `full`, and no `baseline_release`. It needs only `python3` (3.9 or later, standard library):
 
 ```bash
 curl -fsSO --retry 5 https://clinvar-gkm.org/1.2/assets/scripts/replay-bundle.py
@@ -155,5 +167,25 @@ python3 replay-bundle.py --release 2026-11-15
 ```
 
 The first lists the monthly and deltas it would use; the second downloads them, replays the deltas and writes `clinvar-gkm_2026-1115.replayed.json.gz`.
+
+To replay files you already have, without `index.json` or downloads, name them (from the 1.3 docs' version of
+the script):
+
+```text
+python3 replay-bundle.py --full FULL.json.gz \
+  --delta MANIFEST-1.json DELTA-1.json.gz --delta MANIFEST-2.json DELTA-2.json.gz \
+  --out OUT.json.gz
+```
+
+Give one `--delta` per delta, manifest first, in release order. The script checks the chain from the manifests
+(each `baseline_release` is the release before it), each delta's root against its manifest on 1.3 bundles
+(`kind` `delta`, `release`, `baseline_release`) and the full's `kind` `full`, and each bundle's sha256 when its
+manifest names one. The release gate uses this mode to replay the previous weekly full and the new delta
+([Release Validation](../reference/release-validation.md#gates)).
+
+!!! warning "Use the 1.3 version of the script on 1.3 bundles"
+    A copy of `replay-bundle.py` from the 1.2 docs stops on the root fields of a 1.3 bundle (it reads only
+    `schema_version` before the first section). Download the script from the docs of the line you replay; the 1.3
+    script also reads 1.2 and older bundles.
 
 For a week of the frozen 1.1 line, add `--line v1/1.1`. The [Parquet for one weekly release](../parquet/build-your-own.md#parquet-for-one-weekly-release) section measures it and builds tables from the result.
