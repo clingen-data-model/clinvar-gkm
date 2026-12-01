@@ -86,9 +86,9 @@ which release a bundle holds and what changed in it.
   A JSON parser reading the whole file needs no change.
 - **Find version bumps and reclassifications with `changeEvent`**, instead of pairing a manifest's deleted keys
   with the delta's new keys by accession ([Track Change Over Time](../build/track-change.md#use-the-change-events)).
-- **Move a kept copy or a history to 1.3 from the 1.3 checkpoint.** The first 1.3 delta, 2026-12-06, is
-  computed against the 1.3 checkpoint monthly (the 2026-11-29 release rebuilt with the 1.3.0 recodes), so a record
-  changed only by the recode is in no delta. A copy kept on 1.2 can't take 1.3 deltas (the line check refuses
+- **Move a kept copy or a history to 1.3 from the 1.3 checkpoint.** The 1.3 line starts at the same
+  checkpoint as 1.2: monthly `2026-11`, the 2026-10-31 release rebuilt with the 1.3.0 recodes, followed by the
+  November deltas 2026-11-08 to 2026-11-29 built with 1.3.0. A record changed only by the recode is in no 1.3 delta. A copy kept on 1.2 can't take 1.3 deltas (the line check refuses
   them): download the 1.3 checkpoint monthly and start again. A history built across the lines keeps the 1.2
   codings of recoded records; recode its older bundles with `recode-1-3-0.py`
   ([Known Issues](known-issues.md#guideline-codings-before-1-3-0)) or start from the 1.3 checkpoint.

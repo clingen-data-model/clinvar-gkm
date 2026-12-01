@@ -53,9 +53,9 @@ line, without building anything ([Use the change events](#use-the-change-events)
   sha256. A row's `valid_from` is the `release` of the delta that added it, or the monthly's `source_release` for
   rows loaded from the monthly (current then, and possibly earlier). The dates inside records, such as an SCV's
   `submitted` contribution date or, from 1.3.0, a VCV's `updated` date, are ClinVar's dates, not release dates.
-- **Crossing into the 1.3 line keeps the 1.2 codings of recoded records.** The first 1.3 delta, 2026-12-06, is
-  computed against the 1.3 checkpoint (the 2026-11-29 release rebuilt with the 1.3.0 recodes), so a record changed
-  only by the recode is in no delta. A history that starts in 1.1 or 1.2 keeps such a record's 1.2 coding until
+- **Crossing into the 1.3 line keeps the 1.2 codings of recoded records.** The 1.3 line starts at the same
+  checkpoint as 1.2 (monthly `2026-11`, the 2026-10-31 release, rebuilt with the 1.3.0 recodes), so a record changed
+  only by the recode is in no 1.3 delta. A history that starts in 1.1 or 1.2 keeps such a record's 1.2 coding until
   ClinVar changes it. The history's columns are ClinVar's labels, which the recode doesn't change; for the codings,
   start from the 1.3 checkpoint monthly, or recode the older bundles with `recode-1-3-0.py`
   ([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)).
