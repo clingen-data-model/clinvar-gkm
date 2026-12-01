@@ -642,9 +642,9 @@ $defs:
   ClinvarAggregateContribution:
     maturity: trial use
     description: >-
-      A Contribution on a ClinVar VCV or RCV record: when ClinVar created, updated or last
-      evaluated the record, with the date. No contributor, id, name, description, aliases or
-      extensions.
+      A Contribution on a ClinVar VCV or RCV record: when ClinVar created the record or last
+      evaluated its classification, with the date. No contributor, id, name, description, aliases
+      or extensions.
     allOf:
       - $refCurie: va-spec:Contribution
       - type: object
@@ -660,11 +660,10 @@ $defs:
             type: string
             enum:
               - "created"
-              - "updated"
               - "evaluated"
             description: >-
-              What happened to the record on the date: ClinVar created it, last updated it, or
-              its classification was last evaluated.
+              What happened to the record on the date: ClinVar created it, or its classification
+              was last evaluated.
 
   ExtensionClinvarCitationText:
     type: object
@@ -1217,8 +1216,8 @@ $defs:
         items:
           $ref: "#/$defs/ClinvarAggregateContribution"
         description: >-
-          When ClinVar created and last updated the record, and when its classification was last
-          evaluated, each when ClinVar gives the date.
+          When ClinVar created the record and when its classification was last evaluated, each
+          when ClinVar gives the date.
 
   ClinvarAggregateStatement:
     maturity: trial use

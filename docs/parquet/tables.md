@@ -577,7 +577,7 @@ The organizations that submit to ClinVar. A **leaf**, referenced from `scv.contr
 | `quality` | `STRUCT(type, name, conceptType)` | `quality.name` is the aggregate level. |
 | `classification` | `STRUCT(type, name, extensions, conceptType, primaryCoding)` | `classification.name` is the aggregate call; `classification.extensions` carries `conflictingExplanation`; `primaryCoding` is `{system, code}` (from 1.2.0). |
 | `hasEvidenceLines` | `VARCHAR[]` | Ids of this statement's evidence lines in `evidenceLine`. |
-| `contributions` | `STRUCT(type, activityType, date)[]` | From 1.3.0. `activityType` is `created`, `updated` (ClinVar's dates for the VCV record) or `evaluated` (its classification of this statement type). `date` is ISO text; cast it with `CAST(date AS DATE)`. NULL when ClinVar gives no date. |
+| `contributions` | `STRUCT(type, activityType, date)[]` | From 1.3.0. `activityType` is `created` (when ClinVar created the VCV record) or `evaluated` (its classification of this statement type). `date` is ISO text; cast it with `CAST(date AS DATE)`. NULL when ClinVar gives no date. |
 
 ??? note "Full nested types — `vcv`"
     ```text

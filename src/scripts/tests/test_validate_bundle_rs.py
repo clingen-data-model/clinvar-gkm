@@ -480,6 +480,7 @@ AGGREGATE_CASES = {
     "6": ("vcv", vcv, at(["extensions", 0], {"name": "clinvarRcvId", "value": "RCV003456780"}), False),
     "7": ("vcv", vcv, at(["extensions", 1, "value"], 1), False),  # a version is a string, as on the SCV
     "8": ("vcv", vcv, drop("extensions"), False),
+    "9": ("vcv", vcv, at(["contributions", 1, "activityType"], "updated"), False),  # dropped: no new version
     "0r": ("rcv", rcv, None, True),
     "1r": ("rcv", rcv, drop_extension("clinvarRcvVersion"), False),
     "2r": ("rcv", rcv, at(["contributions", 0, "activityType"], "created"), False),  # an RCV is only evaluated

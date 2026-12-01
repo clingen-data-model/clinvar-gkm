@@ -57,7 +57,7 @@ which release a bundle holds and what changed in it.
   ([Change Events](../output-reference/change-events.md)).
 - **VCV and RCV records carry their version and dates.** Every VCV and RCV statement, at every layer, has the
   extensions `clinvarVcvId` and `clinvarVcvVersion` (or `clinvarRcvId` and `clinvarRcvVersion`), as SCVs have
-  `clinvarScvId` and `clinvarScvVersion`, and `contributions` with ClinVar's dates: `created`, `updated` and
+  `clinvarScvId` and `clinvarScvVersion`, and `contributions` with ClinVar's dates: `created` and
   `evaluated` for a VCV, `evaluated` for an RCV, with no `contributor`
   ([VCV Statements](../output-reference/vcv-statements.md#contributions),
   [RCV Statements](../output-reference/rcv-statements.md#contributions)).

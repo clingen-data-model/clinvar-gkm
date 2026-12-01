@@ -5,7 +5,7 @@
 
 **Computational Definition**
 
-A Contribution on a ClinVar VCV or RCV record: when ClinVar created, updated or last evaluated the record, with the date. No contributor, id, name, description, aliases or extensions.
+A Contribution on a ClinVar VCV or RCV record: when ClinVar created the record or last evaluated its classification, with the date. No contributor, id, name, description, aliases or extensions.
 
 **Information Model**
 
@@ -30,7 +30,7 @@ A Contribution on a ClinVar VCV or RCV record: when ClinVar created, updated or 
       -
       - string
       - 1..1
-      - What happened to the record on the date: ClinVar created it, last updated it, or its classification was last evaluated.
+      - What happened to the record on the date: ClinVar created it, or its classification was last evaluated.
    *  - date
       -
       - :ref:`datetime`

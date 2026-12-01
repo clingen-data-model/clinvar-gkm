@@ -51,7 +51,7 @@ Each record is a `Statement` with the following top-level fields:
 | `direction` | string | `supports`, `disputes`, or `neutral` — the direction the SCVs carry for the aggregate classification. See [Direction](#direction) |
 | `quality` | object | Concept struct with `conceptType: "Quality"` and `name` (the submission level label, e.g., `criteria provided`, `expert panel`) |
 | `extensions` | array of [Extension](#extensions) | ClinVar-specific aggregate metadata: the review status and, from 1.3.0, the VCV accession and version. See [Extensions](#extensions) |
-| `contributions` | array | From 1.3.0: ClinVar's created, updated and evaluated dates for the VCV. See [Contributions](#contributions) |
+| `contributions` | array | From 1.3.0: ClinVar's created and evaluated dates for the VCV. See [Contributions](#contributions) |
 | `hasEvidenceLines` | array | `#/evidenceLine/` references to contributing and non-contributing evidence. See [Evidence Lines](#evidence-lines) |
 
 </div>
@@ -233,7 +233,6 @@ ClinVar's.
 ```json
 [
   {"activityType": "created", "date": "2012-08-13", "type": "Contribution"},
-  {"activityType": "updated", "date": "2026-11-23", "type": "Contribution"},
   {"activityType": "evaluated", "date": "2025-06-01", "type": "Contribution"}
 ]
 ```
@@ -241,12 +240,16 @@ ClinVar's.
 | `activityType` | Date | ClinVar source |
 | --- | --- | --- |
 | `created` | When ClinVar created the VCV record | `variation_archive.date_created` |
-| `updated` | When ClinVar last updated the VCV record | `variation_archive.date_last_updated` |
 | `evaluated` | When the VCV's classification of this statement type was last evaluated | `variation_archive_classification.date_last_evaluated`, for the statement type of the layer (germline, somatic clinical impact or oncogenicity) |
 
 A date ClinVar doesn't give has no contribution, and a statement with no dates has no `contributions`. Every layer
 statement of one VCV carries the same dates for its statement type. These are ClinVar's dates, not release dates:
 the release a statement first appeared in is in the [change events](change-events.md).
+
+There is no `updated` contribution. ClinVar moves a VCV's last-updated date (`variation_archive.date_last_updated`)
+without a new version, for about 100,000 VCVs in a week, so carrying it would put those statements in every weekly
+delta with nothing else changed. A change to a statement's content shows in its
+[change events](change-events.md) as `updated` or `versioned`.
 
 ---
 

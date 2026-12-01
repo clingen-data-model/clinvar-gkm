@@ -101,8 +101,6 @@ BEGIN
   DECLARE record_contributions STRING DEFAULT """ARRAY_CONCAT(
           IF(va.date_created IS NULL, [],
             [STRUCT('Contribution' AS type, va.date_created AS date, 'created' AS activityType)]),
-          IF(va.date_last_updated IS NULL, [],
-            [STRUCT('Contribution' AS type, va.date_last_updated AS date, 'updated' AS activityType)]),
           IF(vac.date_last_evaluated IS NULL, [],
             [STRUCT('Contribution' AS type, vac.date_last_evaluated AS date, 'evaluated' AS activityType)])
         ) AS contributions""";

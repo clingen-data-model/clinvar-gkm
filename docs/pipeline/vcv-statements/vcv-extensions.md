@@ -97,8 +97,9 @@ every layer's temporary table and in the incremental carry-forward. Each is a `C
 | `activityType` | Source |
 | --- | --- |
 | `created` | `variation_archive.date_created` |
-| `updated` | `variation_archive.date_last_updated` |
 | `evaluated` | `variation_archive_classification.date_last_evaluated` for the layer's statement type: `GermlineClassification` (G), `SomaticClinicalImpact` (S-SCI) or `OncogenicityClassification` (S-ONCO) |
 
-A missing date gives no contribution of that type, and no dates give no `contributions` field. See
+A missing date gives no contribution of that type, and no dates give no `contributions` field.
+`variation_archive.date_last_updated` is not used: ClinVar moves it without a new version, so it would put about
+100,000 unchanged VCVs in every weekly delta. See
 [VCV Statements — Contributions](../../output-reference/vcv-statements.md#contributions).
