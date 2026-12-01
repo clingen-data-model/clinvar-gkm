@@ -15,7 +15,7 @@
 #                            runs before a --start-step 2 run, so every gkm_vrs load is checked.
 #   2. vrs-to-bq             version stamp (gkm_pipeline_version), then src/scripts/vrs-to-bq-table.sh
 #                            (Cloud Run transform of vi-vrs-python.jsonl.gz -> load gkm_vrs -> gkm_* procs)
-#   3. release               publish to the version line R2_LINE (default v1/1.2/; layout in r2_layout.py):
+#   3. release               publish to the version line R2_LINE (default v1/1.3/; layout in r2_layout.py):
 #                            release-gkm-delta.sh --no-upload (build and strictly validate the DELTA) and
 #                            release-gkm.sh --weekly --no-upload (build and strictly validate this release's
 #                            weekly FULL), both with jsonschema-rs; a failure of either stops
@@ -173,7 +173,7 @@ fi
 # ClinVar, content from our build). See superpowers/specs/2026-08-24-clinvar-index-
 # monthly-trigger-design.md.
 CLINVAR_XML_INDEX="https://ftp.ncbi.nlm.nih.gov/pub/clinvar/xml/"
-R2_LINE="${R2_LINE:-v1/1.2/}"
+R2_LINE="${R2_LINE:-v1/1.3/}"
 export R2_LINE
 # shellcheck source=r2-common.sh
 . "${REPO_ROOT}/src/scripts/r2-common.sh"

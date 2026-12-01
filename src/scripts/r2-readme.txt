@@ -1,16 +1,18 @@
-ClinVar-GKM Data Distribution -- line v1/1.2 (schema 1.2.x)
+ClinVar-GKM Data Distribution -- line v1/1.3 (schema 1.3.x)
 ==========================================================
 
 ClinVar data transformed into the GA4GH GKM schema set (VRS, Cat-VRS, VA-Spec), as gzip-compressed keyed JSON
 bundles. The layout follows NCBI's pub/clinvar/xml/ (monthly), xml/weekly_release/ and xml/archive/YYYY/, the
 source of these bundles, plus a deltas/ folder. Every bundle has a <file>.sha256 sidecar (sha256sum -c format).
 
-Version lines: v{major}/{major}.{minor}/. PATCH releases (1.2.x) extend this folder; a new MINOR starts v1/1.3/.
+Version lines: v{major}/{major}.{minor}/. PATCH releases (1.3.x) extend this folder; a new MINOR starts v1/1.4/.
 The bucket-root index.json lists every line, its status (current / frozen) and schema version. Frozen lines never
-change: v1/1.1/ holds the 1.1.x releases and v1/1.0/ the 1.0.1 generation. This line started with one
-checkpoint monthly, and its deltas run forward from it; index.json lists its monthlies and deltas.
+change: v1/1.2/ holds the 1.2.x releases, v1/1.1/ the 1.1.x releases and v1/1.0/ the 1.0.1 generation. This line
+started with one checkpoint monthly, and its deltas run forward from it; index.json lists its monthlies and deltas.
+Every bundle of this line names its release, line and kind (and a delta its baseline_release) at its root, and
+records the line's SCV, VCV and RCV changes in a changeEvent section.
 
-Layout of this line (v1/1.2/)
+Layout of this line (v1/1.3/)
 -----------------------------
 
 clinvar-gkm_YYYY-MM.json.gz
@@ -56,9 +58,9 @@ section by section.
 Quick start
 -----------
 
-  curl -O https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_00-latest.json.gz
-  curl -O https://data.clinvar-gkm.org/v1/1.2/weekly/clinvar-gkm_00-latest_weekly.json.gz
-  curl -s https://data.clinvar-gkm.org/v1/1.2/index.json
+  curl -O https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz
+  curl -O https://data.clinvar-gkm.org/v1/1.3/weekly/clinvar-gkm_00-latest_weekly.json.gz
+  curl -s https://data.clinvar-gkm.org/v1/1.3/index.json
 
 Source, attribution and disclaimer
 ----------------------------------
