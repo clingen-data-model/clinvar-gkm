@@ -44,11 +44,12 @@ BASE_URL = os.environ.get("R2_PUBLIC_URL", "https://data.clinvar-gkm.org")
 # The version lines published at the bucket root, newest first. A new MINOR line adds an entry here (and the
 # previous line becomes "frozen" with superseded_by set); schema None means "the pipeline's SCHEMA_VERSION".
 LINES = {
-    "v1/1.2/": {"status": "current", "schema": None, "superseded_by": None},
+    "v1/1.3/": {"status": "current", "schema": None, "superseded_by": None},
+    "v1/1.2/": {"status": "frozen", "schema": "1.2.0", "superseded_by": "v1/1.3/"},
     "v1/1.1/": {"status": "frozen", "schema": "1.1.0", "superseded_by": "v1/1.2/"},
     "v1/1.0/": {"status": "frozen", "schema": "1.0.1", "superseded_by": "v1/1.1/"},
 }
-CURRENT_LINE = "v1/1.2/"
+CURRENT_LINE = "v1/1.3/"
 
 LATEST = "clinvar-gkm_00-latest.json.gz"
 WEEKLY_LATEST = "weekly/clinvar-gkm_00-latest_weekly.json.gz"
