@@ -129,7 +129,7 @@ uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-0928.json.gz \
 [Time and memory](#time-and-memory) first.
 
 The tool reads the `.sha256` sidecar beside the bundle and records it in `manifest.json`. A build that
-completes lists the 20 tables and their rows; a build that stops names the section, the record key and the
+completes lists the tables and their rows; a build that stops names the section, the record key and the
 property no column covers:
 
 ```text

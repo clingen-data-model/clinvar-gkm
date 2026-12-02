@@ -60,6 +60,14 @@ new line folder, `v1/1.2/`, and `v1/1.1/` is frozen with `"superseded_by": "v1/1
   freeze: neither is a record ([ADR 0008](../decisions/0008-bundles-are-the-public-record.md) (e),
   [ADR 0009](../decisions/0009-r2-layout-mirrors-ncbi-clinvar.md) §4).
 
+## 1.3.0: corrections and release fields
+
+1.3.0 is a MINOR line, `v1/1.3/`, started from a checkpoint monthly like 1.2.0. It corrects codings (a correction
+that rewrites published bundles) and adds optional fields: the bundle's root fields, the `changeEvent` section, and
+the VCV and RCV version extensions and `contributions` ([Changelog](changelog.md#unreleased-130)). The schema
+change is additive, but the 1.2 copies of the published scripts `keep-current.py`, `track-history.py` and
+`replay-bundle.py` stop on the root fields of a 1.3 bundle; download the 1.3 versions.
+
 ## How breaking changes roll out
 
 A breaking (**MAJOR**) change opens a new line folder, `v2/2.0/`, built in full — every monthly full and delta
@@ -114,7 +122,9 @@ there is no `eol` field.
 
 To **pin** to a line, read releases from that line's `index.json` and ignore the others. To **track the
 latest**, follow the line whose `status` is `current`. Every bundle also carries a top-level
-`schema_version` field, so you can confirm a file's exact version from the file itself.
+`schema_version` field, so you can confirm a file's exact version from the file itself. From 1.3.0 it also carries
+its `release`, `line` and `kind`, and a delta its `baseline_release`
+([Bundle Root](../output-reference/overview.md#bundle-root)), so a file says which release of which line it is.
 
 ## Versions of these docs
 

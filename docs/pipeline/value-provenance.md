@@ -150,6 +150,10 @@ Field reference: [VCV Statements](../output-reference/vcv-statements.md), [RCV S
 | `classification` `name`, `conflictingExplanation` extension | *Computed* from the classifications of the SCVs in the group | [Classification](vcv-statements/vcv-aggregation-rules.md#classification) | A conflict lists each classification with its count |
 | `classification` `primaryCoding` | *Lookup*: `clinvar_clinsig_types`; else the label with system `ClinVar` | [classification.primaryCoding](vcv-statements/vcv-aggregation-rules.md#classification-primarycoding) | |
 | `clinvarReviewStatus` extension | *Computed* from the submission level, the number of submitters and whether they conflict | [Aggregate Review Status](vcv-statements/vcv-aggregation-rules.md#aggregate-review-status) | |
+| `clinvarVcvId`, `clinvarVcvVersion` extensions (from 1.3.0) | `variation_archive.id`, `.version` | [VCV Extensions](vcv-statements/vcv-extensions.md#statement-extensions) | The version as a string, on every layer |
+| `clinvarRcvId`, `clinvarRcvVersion` extensions (from 1.3.0) | `rcv_accession.id`, `.version` | [RCV Extensions](rcv-statements/rcv-extensions.md#statement-extensions) | The version as a string, on every layer |
+| VCV `contributions` (from 1.3.0) | `variation_archive.date_created` (`created`); `variation_archive_classification.date_last_evaluated` for the layer's statement type (`evaluated`) | [VCV Extensions, Contributions](vcv-statements/vcv-extensions.md#contributions) | No `contributor`; a missing date gives no contribution |
+| RCV `contributions` (from 1.3.0) | `rcv_accession_classification.date_last_evaluated` for the layer's statement type (`evaluated`) | [RCV Extensions, Contributions](rcv-statements/rcv-extensions.md#contributions) | `evaluated` only |
 | `direction`, `strength`, `quality` | *Lookup* and *Computed*: the label's `clinvar_clinsig_types` row; the submission level | [`quality`, `direction`, and `strength`](vcv-statements/vcv-aggregation-rules.md#quality-direction-and-strength) | |
 | `hasEvidenceLines` | *Computed*: the lower-layer statements or SCVs, split into contributing and non-contributing | [Base Statement Steps](vcv-statements/vcv-proc.md#base-statement-steps) | See the [layer hierarchy](../output-reference/vcv-statements.md#layer-hierarchy) |
 | VCV proposition `object` | The resolved conditions of the contributing SCVs | [Base Statement Steps](vcv-statements/vcv-proc.md#base-statement-steps) | One condition gives a pointer to it; several give a minted `clinvar.conditionset:vcv-…` set |
@@ -169,12 +173,27 @@ Built by `gkm-scv-statement-proc.sql`.
 
 ---
 
+## Release Fields and Change Events { #release-fields-and-change-events }
+
+From 1.3.0. Neither comes from ClinVar's XML: both describe the release itself.
+
+| Field | Source | Built in | Notes |
+| --- | --- | --- | --- |
+| Root `release` | The release date the bundle is exported for | `assemble-gkm-dicts.py` (its `DATE` argument) | The delta manifest's `release`; a monthly's `source_release` |
+| Root `line` | The schema version, as `v{major}/{major}.{minor}` | `assemble-gkm-dicts.py` (`SCHEMA_VERSION`) | |
+| Root `kind` | `full` or `delta` | `assemble-gkm-dicts.py --kind` | |
+| Root `baseline_release` | The delta's baseline, the same `schema_on` value the delta manifest records | `release-gkm-delta.sh`, passed to the assembler as `--baseline-release` | Deltas only |
+| `changeEvent` records | *Computed* from the release's change log (`gkm_change_log`) for `gkm_dict_scv`, `gkm_dict_vcv` and `gkm_dict_rcv` | `gkm_change_events` ([Change Events](../output-reference/change-events.md#how-it-is-built)) | A delete and an add of one `stable_id` become one `versioned` event |
+
+---
+
 ## From Tables to the Bundle { #from-tables-to-the-bundle }
 
 The assembler (`src/scripts/assemble-gkm-dicts.py` with `gkm_json_cleanup.py`) changes the form of values, not
 their content. It drops null and empty fields, collapses typed extension values (`value_<type>`) to `value`, sorts
 the few arrays whose order carries no meaning, and writes each record as compact JSON with its keys sorted, so an
 unchanged record has the same bytes in every release ([Export & Distribute, Step 2](export.md#step-2-assemble-bundle)).
+From 1.3.0 it also writes the [root fields](../output-reference/overview.md#bundle-root) before the first section.
 
 ---
 

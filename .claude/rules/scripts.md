@@ -52,7 +52,11 @@ explicit user confirmation.
 `clinvar-ingest-vrsify` (clingen-dev, us-east1, every 15 min) writes `vi-vrs-python.jsonl.gz` + `.provenance.json`.
 `run-release.sh` never runs those; it has four steps: 1 `check-cloud-vrsify.sh` (read-only, fails fast, stops unless
 the provenance names the current `vi.jsonl.gz` with the same md5 + size; a same-content re-export only changes the
-generation), 2 version stamp + `vrs-to-bq-table.sh`, 3 publish, 4 Parquet. `--start-step` is 1–4 and 2 still runs
+generation), 2 `check-clinsig-lookup.sh` (the shared lookup has the SCV profile codings) + version stamp +
+`vrs-to-bq-table.sh`, 3 `check-scv-codings.sh` (this release and the delta's baseline, before any export), the two
+`--no-upload` builds, the **replay gate** (from 1.3.0, `replay-gate.py`: `replay-bundle.py --full <previous weekly full> --delta
+<staged manifest> <staged delta> --out ...` must equal the staged weekly full record for record; skipped with a
+message for `BOOTSTRAP_MONTH` and when no previous full is available) + publish, 4 Parquet. `--start-step` is 1–4 and 2 still runs
 the check. The job takes each release once and never replaces its output, so a changed `vi.jsonl.gz` needs a manual
 re-translation upstream. The procs' SQL stays in `src/procedures/` until a cross-repo move to clinvar-ingest.
 `export-vi-table-to-gcs.sh` is not part of the release; it stays only because clinvar-ingest's export-failure message
@@ -85,7 +89,16 @@ record cleanup across the BQ export functions.
   is dropped.
 - **conditionSet single-member filter** — drop `ConceptSet`s with `ARRAY_LENGTH(concepts) <= 1` (va-spec
   `minItems: 2`). They are unreferenced orphans (every producer references the lone member directly as
-  `#/condition/`, never the set). Filtered in the NDJSON export (`extract_ndjson_where`).
+  `#/condition/`, never the set). Filtered in the NDJSON export (`extract_ndjson_where`). From 1.3.0 the same filter
+  is the change log's row filter for `gkm_dict_condition_set` (current and baseline table) and the oracle's, so the
+  manifest counts what the bundle holds; keep the three in step.
+- **Bundle root (1.3.0)** — after `schema_version`, the assembler writes `release` (`DATE`), `line`
+  (`v{major}/{major}.{minor}` from `SCHEMA_VERSION`), `kind` and, for `--kind delta`, `baseline_release`, one per
+  line, before the first section; `changeEvent` is the last section. Every line-layout reader (validators,
+  `replay-bundle.py` both copies, `keep-current.py`, `track-history.py`, `sample-bundle.py`, `extract-example.py`)
+  must accept root scalars matching `^  "([A-Za-z_]+)": ("[^"]*"),?\n$` and ignore unknown ones, and keep working on
+  1.2-layout bundles. `release-gkm.sh` / `release-gkm-delta.sh` always pass `--release/--kind[/--baseline-release]`
+  to the validator, and `r2_layout patch-manifest` checks the root against the manifest.
 
 **Parquet derives from the bundle.** The published Parquet set is built only by gkm-bundle-parquet, from the
 published bundle (`run-release.sh` step 4, `release-gkm-parquet.sh`). BigQuery exports no Parquet, so there is no Parquet
@@ -106,7 +119,7 @@ GA4GH gkm-toolkit (`--engine toolkit`, python-jsonschema) gives the same verdict
 violations planted inside the layered variation/vcv/scv profiles), and at each version release run the toolkit on a
 stratified sample of the line's first full (`sample-bundle.py`, then `validate-bundle.sh --engine toolkit`). The rs
 engine compiles the bundle schema per section (the whole schema takes jsonschema-rs minutes to compile) and reads
-only the assembler's one-record-per-line layout, stopping on any other line.
+only the assembler's one-record-per-line layout (root scalars, then sections), stopping on any other line.
 `$id`/`schema_version` version bump on a schema-affecting change: bump the 4 `schema/clinvar-gkm/*-source.yaml`
 + `clinvar-gkm-bundle.schema.json` + `SCHEMA_VERSION` in `assemble-gkm-dicts.py`, regen `json/` via
 `make -C schema/clinvar-gkm`; the generator's `$defs` ordering is non-deterministic, so revert the pure-reorder

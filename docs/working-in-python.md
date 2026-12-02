@@ -10,7 +10,7 @@ serializes the models back to JSON.
 
 It assumes the bundle layout described in [Output Format](output-reference/overview.md) and
 [ID References](output-reference/id-references.md), and, for the Parquet section, the tables described in
-[The 20 Tables](parquet/tables.md).
+[The Tables](parquet/tables.md).
 
 !!! info "Tested with"
     Every code block on this page was run on **2026-11-21** with:

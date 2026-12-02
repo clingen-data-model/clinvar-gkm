@@ -62,6 +62,10 @@ EXECUTE IMMEDIATE query;
   check `GROUP BY key HAVING COUNT(*) > 1` returns nothing.
 - BQ-touching changes are **oracle-gated**: a full-vs-incremental oracle and the delta-reconstruction oracle
   (`oracle-delta-reconstruction.sh`) must both report `0,0,0` before publishing.
+- **The change log diffs what the export writes** (1.3.0): a tracked table with an export filter gets the same row
+  filter in `gkm-change-log-proc.sql`, on the current and the baseline table (`gkm_dict_condition_set`:
+  `ARRAY_LENGTH(concepts) > 1`), and in the oracle. `gkm_change_events` reads that filtered log; a `versioned` event
+  is one D + one A of a `stable_id`, and more than one of either stops the proc.
 
 ## Cat-VRS variant/constraint shapes (schema conformance — learned in 1.0.1)
 

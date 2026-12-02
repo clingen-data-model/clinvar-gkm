@@ -64,7 +64,7 @@ Records refer to each other with **pointers**: strings of the form `#/<section>/
         title="ClinVar-GKM bundle section map"
         loading="lazy"></iframe>
 
-The same records are also published as 20 **Parquet** tables, one per section, which you can query with SQL. See [Output Format](../output-reference/overview.md), [ID References](../output-reference/id-references.md) and [The 20 Tables](../parquet/tables.md).
+The same records are also published as **Parquet** tables, one per section, which you can query with SQL. See [Output Format](../output-reference/overview.md), [ID References](../output-reference/id-references.md) and [The Tables](../parquet/tables.md).
 
 ## Releases and deltas
 

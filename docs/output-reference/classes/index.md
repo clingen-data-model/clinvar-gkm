@@ -99,9 +99,24 @@ These classes represent classification statements at different levels of aggrega
 | Class | Bundle Section | Key Pattern | Description |
 | --- | --- | --- | --- |
 | [ClinvarScvStatement](ClinvarScvStatement.md) | `scv` | `clinvar.submission:{scv_id}.{ver}` | Submitted classification |
+| [ClinvarScvPathogenicityStatement](ClinvarScvPathogenicityStatement.md) | `scv` | `clinvar.submission:{scv_id}.{ver}` | Submitted pathogenicity classification, modelled on the VA-Spec ACMG 2015 profile |
+| [ClinvarScvOncogenicityStatement](ClinvarScvOncogenicityStatement.md) | `scv` | `clinvar.submission:{scv_id}.{ver}` | Submitted oncogenicity classification, modelled on the VA-Spec CCV 2022 profile |
+| [ClinvarScvClinicalSignificanceStatement](ClinvarScvClinicalSignificanceStatement.md) | `scv` | `clinvar.submission:{scv_id}.{ver}` | Submitted somatic clinical impact classification, modelled on the VA-Spec AMP/ASCO/CAP 2017 profile |
 | [ClinvarVcvStatement](ClinvarVcvStatement.md) | `vcv` | `{vcv}.{ver}-{group}-{PROP}[-{level}[-{TIER}]]` | Variant-level aggregate |
 | [ClinvarRcvStatement](ClinvarRcvStatement.md) | `rcv` | `{rcv}.{ver}-{group}-{PROP}[-{level}[-{TIER}]]` | Condition-level aggregate |
 | [ClinvarSomaticEvidenceLine](ClinvarSomaticEvidenceLine.md) | `evidenceLine` | `clinvar.submission:{scv_id}.{ver}` | Evidence line of a somatic clinical impact SCV statement |
 | [ClinvarAggregateEvidenceLine](ClinvarAggregateEvidenceLine.md) | `evidenceLine` | `{vcv_or_rcv_id}.contributing` / `.non-contributing` | Evidence line of a VCV or RCV aggregate statement |
 
 See [Statements](statements.md) for the aggregation structure and [Evidence Lines](evidence.md) for both kinds of evidence line.
+
+---
+
+## Change Event Class
+
+From 1.3.0, the `changeEvent` section records what changed in the statement sections, release by release.
+
+| Class | Bundle Section | Key Pattern | Description |
+| --- | --- | --- | --- |
+| [ClinvarChangeEvent](ClinvarChangeEvent.md) | `changeEvent` | `{release}/{section}/{key}` | One `scv`, `vcv` or `rcv` record added, updated, deleted or given a new ClinVar version in a release |
+
+See [Change Events](../change-events.md) for its fields and how it accumulates over a version line.

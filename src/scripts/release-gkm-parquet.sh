@@ -1,6 +1,6 @@
 #!/bin/bash
 # Build the ONE ClinVar-GKM Parquet set from a release's published weekly full and publish it to <line>parquet/
-# (R2_LINE, default v1/1.2/), with parquet/manifest.json. Run every release, on the newest release (stage 6 of
+# (R2_LINE, default v1/1.3/), with parquet/manifest.json. Run every release, on the newest release (stage 6 of
 # run-release.sh). Parquet is derived from the bundle and is not kept per release (ADR 0008).
 #
 #   1. gkm-bundle-parquet build           the default tables, from the published weekly full

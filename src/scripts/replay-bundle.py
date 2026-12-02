@@ -16,14 +16,22 @@ Weekly full bundles are kept only for the current month. For any other week W, t
    dropped, any other is copied unchanged; after each section come the section's new keys. The result is written,
    gzipped, in the published layout with a .sha256 sidecar.
 
-It reads and writes only the layout assemble-gkm-dicts.py writes: `{`, a `  "schema_version": "..."` line, then each
-section opened by `  "<section>": {`, one `    "<key>": {...}` record per line, and closed by `  }`. Any other line
+It reads and writes only the layout assemble-gkm-dicts.py writes: `{`, the root's string values one per line
+(`  "schema_version": "..."` first; from 1.3.0 also `release`, `line`, `kind` and, in a delta, `baseline_release`), then
+each section opened by `  "<section>": {`, one `    "<key>": {...}` record per line, and closed by `  }`. Any other line
 stops the run. It uses only the Python standard library (3.9 or later).
+
+When the bundles carry their release in the root (1.3.0 and later), the full must say `kind: full` and each delta
+`kind: delta`, each delta's `release` and `baseline_release` must match its manifest, and its `baseline_release` must be
+the release before it (the full's, or the previous delta's). The result's root is the full's, with the last delta's
+`release` and `line` and `kind: full`. A root value the script doesn't know is kept from the full and ignored in a delta.
 
 Usage:
   python3 replay-bundle.py --release 2026-11-15                 # current line
   python3 replay-bundle.py --line v1/1.1 --release 2026-10-11    # a frozen line
   python3 replay-bundle.py --release 2026-11-15 --plan          # list what it would download, and stop
+  python3 replay-bundle.py --full FULL.json.gz --delta MANIFEST.json DELTA.json.gz [--delta ...] --out OUT.json.gz
+                                                                # local files, no index.json and no downloads
 """
 import argparse
 import gzip
@@ -48,11 +56,15 @@ SECTION_ORDER = [
     "sequenceReference", "location", "allele", "copyNumberCount", "copyNumberChange", "gene", "variation",
     "condition", "conditionSet", "therapy", "therapyGroup", "submitter", "propositionPathogenicity",
     "propositionOncogenicity", "propositionSomaticClinicalImpact", "propositionClinvarCustom", "evidenceLine", "scv",
-    "vcv", "rcv",
+    "vcv", "rcv", "changeEvent",
 ]
+# The root values the assembler writes, in its order. Any other root value goes after them.
+ROOT_ORDER = ["schema_version", "release", "line", "kind", "baseline_release"]
+# The root values whose presence says which layout a bundle has (1.3.0 and later have all three).
+RELEASE_FIELDS = ("release", "line", "kind")
 
 SECTION = re.compile(rb'^  "([A-Za-z0-9_]+)": \{\n$')
-SCHEMA_VERSION = re.compile(rb'^  "schema_version": ("(?:[^"\\]|\\.)*"),?\n$')
+ROOT_VALUE = re.compile(rb'^  "([A-Za-z_]+)": ("(?:[^"\\]|\\.)*"),?\n$')
 
 
 class ReplayError(Exception):
@@ -82,10 +94,11 @@ def record_key(body):
 
 
 def read_bundle(path):
-    """Yield ("schema_version", value), ("section", name), ("record", key, body) and ("end", name) from a bundle.
+    """Yield ("root", values), then ("section", name), ("record", key, body) and ("end", name), from a bundle.
 
-    `body` is the record line without its indent, trailing comma or newline: `"<key>": {...}`."""
-    section, line_no, closed, seen_sv = None, 0, False, False
+    `values` is {name: JSON text} of the root's string values, in file order, all of which come before the first
+    section. `body` is the record line without its indent, trailing comma or newline: `"<key>": {...}`."""
+    section, line_no, closed, root, root_done = None, 0, False, {}, False
     with gzip.open(path, "rb") as f:
         for line in f:
             line_no += 1
@@ -109,21 +122,71 @@ def read_bundle(path):
                 continue
             m = SECTION.match(line)
             if m and section is None:
+                if not root_done:
+                    root_done = True
+                    yield "root", root
                 section = m.group(1).decode()
                 yield "section", section
                 continue
-            m = SCHEMA_VERSION.match(line)
-            if m and section is None and not seen_sv:
-                seen_sv = True
-                yield "schema_version", json.loads(m.group(1))
+            m = ROOT_VALUE.match(line)
+            if m and section is None and not root_done:
+                name = m.group(1).decode()
+                if name in root:
+                    raise ReplayError(f"{path}: line {line_no}: the root holds {name} twice")
+                root[name] = m.group(2)
                 continue
             if line.rstrip(b"\n") == b"}" and section is None:
+                if not root_done:
+                    root_done = True
+                    yield "root", root
                 closed = True
                 continue
             raise ReplayError(f"{path}: line {line_no}: unexpected line (not the published bundle layout): "
                               f"{line[:200]!r}")
     if section is not None or not closed:
         raise ReplayError(f"{path}: the bundle ends before its closing brace")
+
+
+def read_root(path):
+    """The root values of a bundle ({name: JSON text}), reading only up to its first section."""
+    for event in read_bundle(path):
+        if event[0] == "root":
+            return event[1]
+    raise ReplayError(f"{path}: no root")  # not reached: read_bundle yields the root or raises
+
+
+def root_value(root, name):
+    """A root value, decoded, or None when the root lacks it."""
+    return None if name not in root else json.loads(root[name])
+
+
+def check_kind(path, root, want):
+    kind = root_value(root, "kind")
+    if kind is not None and kind != want:
+        raise ReplayError(f"{path} is a {kind} bundle (its root says kind {kind}); a {want} is needed here")
+
+
+def check_layout(path, root, base_path, base_root):
+    """A delta must have the full's layout: both carry release, line and kind in their root, or neither does."""
+    mine = [f for f in RELEASE_FIELDS if f in root]
+    theirs = [f for f in RELEASE_FIELDS if f in base_root]
+    if mine != theirs:
+        raise ReplayError(f"{path} has {mine or 'none'} of {list(RELEASE_FIELDS)} in its root, {base_path} has "
+                          f"{theirs or 'none'}: replay only bundles of one line")
+
+
+def replayed_root(base_root, delta_roots):
+    """The root of the replayed full: the full's, with the last delta's release and line, kind full, and no
+    baseline_release, in the assembler's order."""
+    root = dict(base_root)
+    root.pop("baseline_release", None)
+    if delta_roots:
+        for name in ("release", "line"):
+            if name in delta_roots[-1]:
+                root[name] = delta_roots[-1][name]
+    if "kind" in root:
+        root["kind"] = b'"full"'
+    return [(n, root[n]) for n in ROOT_ORDER if n in root] + [(n, v) for n, v in root.items() if n not in ROOT_ORDER]
 
 
 class HashingWriter:
@@ -143,12 +206,13 @@ class HashingWriter:
 class BundleWriter:
     """Write the published layout: sections opened lazily, so a section with no records is omitted."""
 
-    def __init__(self, path, schema_version):
+    def __init__(self, path, root):
+        """root: [(name, JSON text), ...], schema_version first."""
         self.raw = open(path, "wb")
         self.hashed = HashingWriter(self.raw)
         # mtime=0 and no file name in the gzip header: the same records give the same bytes.
         self.gz = gzip.GzipFile(filename="", mode="wb", fileobj=self.hashed, compresslevel=3, mtime=0)
-        self.buf = bytearray(b"{\n" + b'  "schema_version": ' + json.dumps(schema_version).encode())
+        self.buf = bytearray(b"{\n" + b",\n".join(b'  "' + n.encode() + b'": ' + v for n, v in root))
         self.section, self.first, self.counts = None, True, {}
 
     def start(self, section):
@@ -183,11 +247,29 @@ class BundleWriter:
 # ---------------------------------------------------------------------------
 # The replay
 # ---------------------------------------------------------------------------
-def build_overlay(deltas):
+def check_delta_root(path, root, manifest, previous):
+    """A delta's root against its manifest and the release before it (None when that bundle carries none)."""
+    check_kind(path, root, "delta")
+    release, baseline = root_value(root, "release"), root_value(root, "baseline_release")
+    if release is not None and manifest.get("release") is not None and release != manifest["release"]:
+        raise ReplayError(f"{path}: its root says release {release}, its manifest {manifest['release']}")
+    if baseline is not None:
+        if manifest.get("baseline_release") is not None and baseline != manifest["baseline_release"]:
+            raise ReplayError(f"{path}: its root says baseline_release {baseline}, its manifest "
+                              f"{manifest['baseline_release']}")
+        if previous is not None and baseline != previous:
+            raise ReplayError(f"broken chain at {path}: its baseline_release is {baseline}, but the release before "
+                              f"it is {previous}; stopping")
+
+
+def build_overlay(deltas, base=None, base_root=None):
     """Apply each (manifest, bundle path) in order to an overlay {section: {key: body or None}}; None = deleted.
 
-    Returns (overlay, schema_versions, stats) where stats counts the records and deletes read."""
-    overlay, versions, stats = {}, set(), {"records": 0, "deletes": 0}
+    `base` and `base_root` are the full's path and root, which each delta's root is checked against. Returns
+    (overlay, schema_versions, stats, roots) where stats counts the records and deletes read and roots holds each
+    delta's root."""
+    overlay, versions, stats, roots = {}, set(), {"records": 0, "deletes": 0}, []
+    previous = None if base_root is None else root_value(base_root, "release")
     for manifest, path in deltas:
         for section, info in (manifest.get("sections") or {}).items():
             target = overlay.setdefault(section, {})
@@ -201,10 +283,17 @@ def build_overlay(deltas):
                 stats["records"] += 1
             elif event[0] == "section":
                 target = overlay.setdefault(event[1], {})
-            elif event[0] == "schema_version":
-                versions.add(event[1])
+            elif event[0] == "root":
+                root = event[1]
+                if base_root is not None:
+                    check_layout(path, root, base, base_root)
+                check_delta_root(path, root, manifest, previous)
+                previous = root_value(root, "release")
+                roots.append(root)
+                if "schema_version" in root:
+                    versions.add(root_value(root, "schema_version"))
         log(f"  read {os.path.basename(path)}")
-    return overlay, versions, stats
+    return overlay, versions, stats, roots
 
 
 def section_rank(section):
@@ -215,7 +304,16 @@ def replay(monthly, deltas, out):
     """Write the monthly with the deltas applied to `out`; return (sha256, report).
 
     monthly: path of the monthly bundle; deltas: [(manifest dict, delta bundle path), ...] in release order."""
-    overlay, versions, stats = build_overlay(deltas)
+    base_root = read_root(monthly)
+    if "schema_version" not in base_root:
+        raise ReplayError(f"{monthly}: no schema_version line")
+    check_kind(monthly, base_root, "full")
+    overlay, versions, stats, roots = build_overlay(deltas, monthly, base_root)
+    versions.add(root_value(base_root, "schema_version"))
+    if len(versions) != 1:
+        raise ReplayError(f"the bundles hold different schema_version values: {sorted(versions)}; "
+                          "replay only bundles of one line")
+    out_root = replayed_root(base_root, roots)
     log(f"overlay: {stats['records']:,} records and {stats['deletes']:,} deletes from {len(deltas)} delta(s)")
     report = {}
     writer = None
@@ -275,14 +373,8 @@ def replay(monthly, deltas, out):
                 done.add(current)
                 log(f"  {current:34s} {row['monthly']:>11,d} in the monthly, {row['replaced']:,} replaced, "
                     f"{row['deleted']:,} deleted, {row['added']:,} added")
-            else:  # schema_version, always before the first section
-                versions.add(event[1])
-                if len(versions) != 1:
-                    raise ReplayError(f"the bundles hold different schema_version values: {sorted(versions)}; "
-                                      "replay only bundles of one line")
-                writer = BundleWriter(tmp, event[1])
-        if writer is None:
-            raise ReplayError(f"{monthly}: no schema_version line")
+            else:  # the root, always before the first section
+                writer = BundleWriter(tmp, out_root)
         for s in pending:
             if s not in done:
                 emit_overlay_only(s)
@@ -399,6 +491,22 @@ def plan(index, release):
     return base, chain
 
 
+def replay_local(full, delta_args, out):
+    """Replay local files: a full and [(manifest path, delta bundle path), ...], checking the chain."""
+    previous, deltas = root_value(read_root(full), "release"), []
+    for manifest_path, path in delta_args:
+        with open(manifest_path) as f:
+            manifest = json.load(f)
+        if previous is not None and manifest.get("baseline_release") != previous:
+            raise ReplayError(f"broken chain at {manifest_path}: its baseline_release is "
+                              f"{manifest.get('baseline_release')}, expected {previous}; stopping")
+        if manifest.get("sha256") and file_sha256(path) != manifest["sha256"]:
+            raise ReplayError(f"{path}: its sha256 is not the one {manifest_path} names")
+        deltas.append((manifest, path))
+        previous = manifest.get("release")
+    return replay(full, deltas, out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--release", help="the weekly release to rebuild, YYYY-MM-DD (default: the line's newest)")
@@ -406,11 +514,25 @@ def main(argv=None):
     ap.add_argument("--dir", default=".", help="where bundles are downloaded, or already are (default: .)")
     ap.add_argument("--out", help="the bundle to write (default: <dir>/clinvar-gkm_<YYYY-MMDD>.replayed.json.gz)")
     ap.add_argument("--plan", action="store_true", help="list the monthly and deltas it would use, and stop")
+    ap.add_argument("--full", help="replay local files instead: the full bundle to start from (with --delta, --out)")
+    ap.add_argument("--delta", nargs=2, action="append", metavar=("MANIFEST", "BUNDLE"),
+                    help="with --full: a delta's manifest and bundle, in release order (repeat for each delta)")
     ap.add_argument("--base-url", default=BASE_URL, help=argparse.SUPPRESS)
     ap.add_argument("--retries", type=int, default=5, help="download attempts per file (default: 5)")
     a = ap.parse_args(argv)
+    if a.full or a.delta:
+        if not (a.full and a.delta and a.out) or a.release or a.line or a.plan:
+            ap.error("local files take --full, one --delta per delta and --out (and no --release, --line or --plan)")
 
     try:
+        if a.full:
+            t0 = time.time()
+            sha, report = replay_local(a.full, a.delta, a.out)
+            total = sum(r["written"] for r in report.values())
+            log(f"wrote {a.out}: {len(report)} sections, {total:,} records, sha256 {sha} "
+                f"({time.time() - t0:,.0f} s)")
+            print(a.out)
+            return 0
         line, index = line_index(a.base_url.rstrip("/"), a.line, a.retries)
         release = a.release or index["latest_release"]
         if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", release):
@@ -443,6 +565,9 @@ def main(argv=None):
             prev = d["release"]
         monthly = download(f"{url}/{base['path']}", os.path.join(a.dir, os.path.basename(base["path"])),
                            base["sha256"], a.retries)
+        held = root_value(read_root(monthly), "release")
+        if held is not None and held != base["source_release"]:
+            raise ReplayError(f"{base['name']} holds release {held}, index.json says {base['source_release']}")
 
         out = a.out or os.path.join(a.dir, f"clinvar-gkm_{release[:7]}{release[8:]}.replayed.json.gz")
         t0 = time.time()

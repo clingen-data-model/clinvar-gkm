@@ -1,12 +1,14 @@
-# The 20 Tables
+# The Tables
 
 !!! info "Release"
     Row counts and sizes on this page are from a `gkm-bundle-parquet` 2.0.0 build of the **2026-10-31 release**
     with the 1.2.0 schema (decimal units: 1 MB is 1,000,000 bytes). They change with every release; the queries give
-    you today's numbers. The 1.1 tables (22 tables, published at `v1/1.1/parquet/` until the 1.1 line was frozen) are described only in
+    you today's numbers. The two tables added in 1.3.0, [`changeEvent`](#changeEvent) and
+    [`root_values`](#root_values), and the new `contributions` columns of `vcv` and `rcv`, are described from the
+    schema; their counts come with the first 1.3 release. The 1.1 tables (22 tables, published at `v1/1.1/parquet/` until the 1.1 line was frozen) are described only in
     [Moving from the 1.1 Tables](migrating-from-1.1.md).
 
-The Parquet release is **20 tables**, one per bundle section. They fall into six areas that you can learn one at a time. Variants and conditions are the nouns. Propositions say what is claimed about them. Statements say who claimed it, and how confidently.
+The Parquet release is one table per bundle section: **21 tables** from 1.3.0 (20 before), plus `root_values`. Twenty of them fall into six areas that you can learn one at a time. Variants and conditions are the nouns. Propositions say what is claimed about them. Statements say who claimed it, and how confidently.
 
 <iframe src="../assets/diagrams/parquet-table-map.html" style="width:100%; height:760px; border:1px solid rgba(128,128,128,.25); border-radius:6px;" title="ClinVar-GKM Parquet table map" loading="lazy"></iframe>
 
@@ -29,6 +31,8 @@ The map renders at full size in a scrollable frame. Each area has a runnable que
 | **4 · SCV** | [`scv`](#scv), [`submitter`](#submitter), and the SCV rows of [`evidenceLine`](#evidenceLine) | What did each submitter say, how, and on what evidence? |
 | **5 · RCV** | [`rcv`](#rcv), and the RCV rows of [`evidenceLine`](#evidenceLine) | What is ClinVar's combined call for this variant **and this condition**? |
 | **6 · VCV** | [`vcv`](#vcv), and the VCV rows of [`evidenceLine`](#evidenceLine) | What is ClinVar's combined call for this variant **across all its conditions**? |
+
+Two more tables, from 1.3.0, describe the release rather than ClinVar's content: [`changeEvent`](#changeEvent), what changed in the statement tables at each release of the line, and [`root_values`](#root_values), which release the set holds. See [7 · Release](#release-tables).
 
 Most questions start in area 1 or 2, go through area 3, and end in one statement area. The [Joining Tables](joining.md) page covers each of those hops. For download links and the release layout, see [Downloads → Parquet Files](../data-access/parquet.md).
 
@@ -467,9 +471,9 @@ This is **not** the variant's gene list. The gene list (`clinvarGeneList` in `va
 | `proposition` | `VARCHAR` | The id of the proposition this statement classifies. One statement per proposition. |
 | `proposition_section` | `VARCHAR` | The proposition table that holds it: `propositionPathogenicity`, `propositionOncogenicity`, `propositionSomaticClinicalImpact` or `propositionClinvarCustom`. Read that one file ([Joining → Seam C](joining.md#seam-c-proposition-statements-1-1)). |
 | `direction` | `VARCHAR` | `supports`, `disputes`, or `neutral`: the direction of the classification relative to the proposition (e.g. a *Benign* call `disputes` a pathogenicity proposition). |
-| `strength` | `STRUCT(type, name, conceptType, primaryCoding)` | `strength.name` is `Definitive`, `Likely`, `Strong`, `Potential`, or NULL; `primaryCoding` names the guideline (`system`) and code. |
+| `strength` | `STRUCT(type, name, conceptType, primaryCoding)` | `strength.name` is `Definitive`, `Likely`, `Strong`, `Potential`, `High`, `Mid`, `Low`, or NULL; `primaryCoding` names the guideline (`system`) and code, in the classification's system. |
 | `quality` | `STRUCT(type, name, conceptType)` | `quality.name` is the submission level: `practice guidelines`, `expert panel`, `criteria provided`, `no assertion criteria provided`, `no classification`, or `flagged`. |
-| `classification` | `STRUCT(type, name, extensions, conceptType, primaryCoding)` | `classification.name` is the submitted call (e.g. `Pathogenic`, `Likely benign`), **not case-normalized**; `primaryCoding` is `{system, code}` (e.g. `ACMG Guidelines, 2015`, `pathogenic`). `classification.extensions` may carry the submitter's `description`. |
+| `classification` | `STRUCT(type, name, extensions, conceptType, primaryCoding)` | `classification.name` is the submitted call (e.g. `Pathogenic`, `Likely benign`), **not case-normalized**; `primaryCoding` is `{system, code}` (e.g. `ACMG Guidelines, 2015`, `pathogenic`), plus, from 1.3.0, `primaryCoding.name`: the canonical tier name (`Tier I` to `Tier IV`) on a somatic clinical impact SCV coded `tier i` to `tier iv`, NULL otherwise. `classification.extensions` may carry the submitter's `description`. |
 | `hasEvidenceLines` | `VARCHAR[]` | Ids of this statement's evidence lines in `evidenceLine`; set only on somatic clinical-impact SCVs, where it is the SCV's own id. NULL otherwise. |
 
 ??? note "Full nested types — `scv`"
@@ -535,7 +539,7 @@ The organizations that submit to ClinVar. A **leaf**, referenced from `scv.contr
 | --- | --- | --- |
 | `id` | `VARCHAR` | `RCV<n>.<ver>-<G|S>-<CODE>[-<LEVEL>]`, e.g. `RCV003486676.1-G-PATH-CP`. A **root** id stops at the classification code; a **level** id adds `-PG`, `-EP`, `-CP`, `-NOCP`, `-NOCL`, or `-FLAG` (somatic clinical impact adds a tier, `-T1`/`-T2`). See [Reading a variant's statements](#reading-a-variants-statements). |
 | `type` | `VARCHAR` | Always `Statement`. |
-| `extensions` | `STRUCT(name, value_string)[]` | Today one: `clinvarReviewStatus`, ClinVar's review-status text (e.g. `criteria provided, multiple submitters, no conflicts`). |
+| `extensions` | `STRUCT(name, value_string)[]` | `clinvarReviewStatus`, ClinVar's review-status text (e.g. `criteria provided, multiple submitters, no conflicts`); from 1.3.0 also `clinvarRcvId` (the accession, `RCV003486676`) and `clinvarRcvVersion` (the version as text, `1`). |
 | `proposition` | `VARCHAR` | The id of the proposition this statement classifies. One statement per proposition. |
 | `proposition_section` | `VARCHAR` | The proposition table that holds it. |
 | `direction` | `VARCHAR` | `supports`, `disputes`, or `neutral`. |
@@ -543,6 +547,7 @@ The organizations that submit to ClinVar. A **leaf**, referenced from `scv.contr
 | `quality` | `STRUCT(type, name, conceptType)` | `quality.name` is the aggregate level: `practice guidelines`, `expert panel`, `criteria provided`, `no assertion criteria provided`, `no classification`, or `flagged`. |
 | `classification` | `STRUCT(type, name, extensions, conceptType, primaryCoding)` | `classification.name` is the aggregate call (e.g. `Pathogenic`, `Benign/Likely benign`, `Conflicting classifications of pathogenicity`). `classification.extensions` carries `conflictingExplanation` when the call is a conflict. `primaryCoding` is `{system, code}` for the call (from 1.2.0). |
 | `hasEvidenceLines` | `VARCHAR[]` | Ids of this statement's evidence lines in `evidenceLine`. |
+| `contributions` | `STRUCT(type, activityType, date)[]` | From 1.3.0. `activityType` is `evaluated`: when ClinVar last evaluated the RCV's classification of this statement type. `date` is ISO text; cast it with `CAST(date AS DATE)`. NULL when ClinVar gives no date. |
 
 ??? note "Full nested types — `rcv`"
     ```text
@@ -564,7 +569,7 @@ The organizations that submit to ClinVar. A **leaf**, referenced from `scv.contr
 | --- | --- | --- |
 | `id` | `VARCHAR` | `VCV<n>.<ver>-<G|S>-<CODE>[-<LEVEL>]`, e.g. `VCV000051592.122-G-PATH-CP`. A **root** id stops at the classification code; a **level** id adds `-PG`, `-EP`, `-CP`, `-NOCP`, `-NOCL`, or `-FLAG` (somatic clinical impact adds a tier, `-T1`/`-T2`). See [Reading a variant's statements](#reading-a-variants-statements). |
 | `type` | `VARCHAR` | Always `Statement`. |
-| `extensions` | `STRUCT(name, value_string)[]` | Today one: `clinvarReviewStatus`. |
+| `extensions` | `STRUCT(name, value_string)[]` | `clinvarReviewStatus`; from 1.3.0 also `clinvarVcvId` (the accession, `VCV000051592`) and `clinvarVcvVersion` (the version as text, `122`). |
 | `proposition` | `VARCHAR` | The id of the proposition this statement classifies. |
 | `proposition_section` | `VARCHAR` | The proposition table that holds it. |
 | `direction` | `VARCHAR` | `supports`, `disputes`, or `neutral`. |
@@ -572,6 +577,7 @@ The organizations that submit to ClinVar. A **leaf**, referenced from `scv.contr
 | `quality` | `STRUCT(type, name, conceptType)` | `quality.name` is the aggregate level. |
 | `classification` | `STRUCT(type, name, extensions, conceptType, primaryCoding)` | `classification.name` is the aggregate call; `classification.extensions` carries `conflictingExplanation`; `primaryCoding` is `{system, code}` (from 1.2.0). |
 | `hasEvidenceLines` | `VARCHAR[]` | Ids of this statement's evidence lines in `evidenceLine`. |
+| `contributions` | `STRUCT(type, activityType, date)[]` | From 1.3.0. `activityType` is `created` (when ClinVar created the VCV record) or `evaluated` (its classification of this statement type). `date` is ISO text; cast it with `CAST(date AS DATE)`. NULL when ClinVar gives no date. |
 
 ??? note "Full nested types — `vcv`"
     ```text
@@ -580,3 +586,51 @@ The organizations that submit to ClinVar. A **leaf**, referenced from `scv.contr
     quality  STRUCT("type" VARCHAR, "name" VARCHAR, conceptType VARCHAR)
     classification  STRUCT("type" VARCHAR, "name" VARCHAR, "extensions" STRUCT("name" VARCHAR, value_string VARCHAR)[], conceptType VARCHAR, primaryCoding STRUCT("system" VARCHAR, code VARCHAR))
     ```
+
+### 7 · Release { #release-tables }
+
+From 1.3.0. Neither table is about ClinVar's content: they say what changed at each release and which release the
+set holds.
+
+#### `changeEvent` { #changeEvent }
+
+One row per [change event](../output-reference/change-events.md): an `scv`, `vcv` or `rcv` record that a release
+added, updated, deleted, or replaced with a new ClinVar version. The published set is built from the newest weekly
+full, so it holds every event since the line's checkpoint monthly. Its keys are plain text, not references: a
+deleted key is in no table, and a replaced one only in an earlier release's.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `id` | `VARCHAR` | `<release>/<section>/<key>`, e.g. `2026-12-06/scv/clinvar.submission:SCV000024262.160`. |
+| `release` | `VARCHAR` | The release of the change, `YYYY-MM-DD`. |
+| `baseline_release` | `VARCHAR` | The release before it. |
+| `section` | `VARCHAR` | `scv`, `vcv` or `rcv`: the table the record is in. |
+| `event` | `VARCHAR` | `added`, `updated`, `versioned` (a new ClinVar version) or `deleted`. |
+| `stable_id` | `VARCHAR` | The key without its version: `SCV000024262`, `VCV000183114-G-PATH`. All the versions of one statement share it. |
+| `key` | `VARCHAR` | The record's key in `release` → `scv.id`, `vcv.id` or `rcv.id` while it is current. NULL for `deleted`. |
+| `previous_key` | `VARCHAR` | Its key in `baseline_release`. NULL for `added`. |
+| `version` | `BIGINT` | The ClinVar version in `key`. |
+| `previous_version` | `BIGINT` | The ClinVar version in `previous_key`. |
+
+```sql
+SELECT release, event, count(*) AS n
+FROM 'changeEvent.parquet'
+WHERE section = 'scv'
+GROUP BY ALL ORDER BY release DESC, event;
+```
+
+#### `root_values` { #root_values }
+
+The bundle's root fields other than `schema_version`, one row each, so a Parquet set says which release it holds:
+`kind`, `line` and `release` ([Bundle Root](../output-reference/overview.md#bundle-root)). It isn't a bundle
+section, and it has no `id`.
+
+| Column | Type | Description |
+| --- | --- | --- |
+| `name` | `VARCHAR` | `kind`, `line` or `release`. |
+| `value` | `VARCHAR` | The value as JSON text, with its quotes: `"full"`, `"v1/1.3"`, `"2026-12-06"`. |
+
+```sql
+SELECT name, json_extract_string(value, '$') AS value FROM 'root_values.parquet' ORDER BY name;
+```
+

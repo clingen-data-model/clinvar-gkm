@@ -74,7 +74,7 @@ SCHEMA_FILE_PATH="${SCRIPT_DIR}/../../schemas/vrs_output_2_0_1.schema.json"
 # NOTE: gkm_json_proc is RETIRED (Plan 4) — its 4 JSON-render tables (gkm_catvar,
 # gkm_scv_statement, gkm_rcv_statement, gkm_vcv_statement) were never published and had no
 # live consumer, so it is no longer called here. The gkm_dict_* tables are the published
-# product; gkm_change_log / gkm_delta_build run directly after the rcv/vcv loop.
+# product; gkm_change_log, gkm_change_events and gkm_delta_build run directly after the rcv/vcv loop.
 
 # --- END OF CONFIGURATION ---
 
@@ -270,6 +270,11 @@ execute_bq_procedures() {
   bq --project_id="$PROJECT_ID" query --quiet --use_legacy_sql=false \
     "CALL \`clinvar_ingest.gkm_change_log\`('$release_date')" > /dev/null \
     || { echo "❌ gkm_change_log FAILED"; return 1; }
+  # Change events (1.3.0): read this release's change log; gkm_delta_build copies this release's events.
+  echo "  - Calling procedure: clinvar_ingest.gkm_change_events..."
+  bq --project_id="$PROJECT_ID" query --quiet --use_legacy_sql=false \
+    "CALL \`clinvar_ingest.gkm_change_events\`('$release_date')" > /dev/null \
+    || { echo "❌ gkm_change_events FAILED"; return 1; }
   echo "  - Calling procedure: clinvar_ingest.gkm_delta_build..."
   bq --project_id="$PROJECT_ID" query --quiet --use_legacy_sql=false \
     "CALL \`clinvar_ingest.gkm_delta_build\`('$release_date')" > /dev/null \

@@ -36,16 +36,20 @@ import sys
 import textwrap
 from xml.sax.saxutils import escape
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bundle_layout import LayoutError, carries_release_fields, read_root, root_problems  # noqa: E402
+
 BASE_URL = os.environ.get("R2_PUBLIC_URL", "https://data.clinvar-gkm.org")
 
 # The version lines published at the bucket root, newest first. A new MINOR line adds an entry here (and the
 # previous line becomes "frozen" with superseded_by set); schema None means "the pipeline's SCHEMA_VERSION".
 LINES = {
-    "v1/1.2/": {"status": "current", "schema": None, "superseded_by": None},
+    "v1/1.3/": {"status": "current", "schema": None, "superseded_by": None},
+    "v1/1.2/": {"status": "frozen", "schema": "1.2.0", "superseded_by": "v1/1.3/"},
     "v1/1.1/": {"status": "frozen", "schema": "1.1.0", "superseded_by": "v1/1.2/"},
     "v1/1.0/": {"status": "frozen", "schema": "1.0.1", "superseded_by": "v1/1.1/"},
 }
-CURRENT_LINE = "v1/1.2/"
+CURRENT_LINE = "v1/1.3/"
 
 LATEST = "clinvar-gkm_00-latest.json.gz"
 WEEKLY_LATEST = "weekly/clinvar-gkm_00-latest_weekly.json.gz"
@@ -473,6 +477,22 @@ def bundle_schema_version(path):
     return m.group(1) if m else None
 
 
+def check_bundle_root(manifest, bundle):
+    """Refuse a delta bundle whose root release values don't match its manifest (release, kind delta,
+    baseline_release, and the line its schema_version implies). A bundle of a line before 1.3 has none to check."""
+    sv = bundle_schema_version(bundle)
+    if not carries_release_fields(sv):
+        return f"schema_version {sv}: the bundle has no root release values to check"
+    try:
+        root = read_root(bundle)
+        problems = root_problems(root, manifest.get("release"), "delta", manifest.get("baseline_release"))
+    except (LayoutError, ValueError) as e:
+        raise SystemExit(f"ERROR: can't check the delta bundle's root against its manifest: {e}")
+    if problems:
+        raise SystemExit("ERROR: the delta bundle's root doesn't match its manifest: " + "; ".join(problems))
+    return None
+
+
 def sha256_file(path):
     h = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -754,7 +774,8 @@ def main(argv=None):
     p.add_argument("--index", required=True)
     p.add_argument("--baseline")
 
-    p = sub.add_parser("patch-manifest", help="add checkpoint_full, sha256 and schema_version to a delta manifest")
+    p = sub.add_parser("patch-manifest", help="add checkpoint_full, sha256 and schema_version to a delta manifest, "
+                       "after checking the bundle's root release values against it")
     p.add_argument("--manifest", required=True)
     p.add_argument("--bundle", required=True)
     p.add_argument("--index", help="the line's current index.json (for checkpoint_full)")
@@ -849,6 +870,9 @@ def main(argv=None):
         idx = _load_json(a.index) or {}
         checkpoint = checkpoint_for(idx, baseline) if idx else None
         check_chain(man.get("release"), baseline, a.previous_release, checkpoint, a.allow_gap)
+        note = check_bundle_root(man, a.bundle)
+        if note:
+            print(f"# {note}", file=sys.stderr)
         name = f"clinvar-gkm-delta_{ymd_to_compact(man['release'])}.json.gz"
         man["schema_version"] = bundle_schema_version(a.bundle)
         man["bundle"] = {"name": name, "path": a.dir + name, "size": os.path.getsize(a.bundle),

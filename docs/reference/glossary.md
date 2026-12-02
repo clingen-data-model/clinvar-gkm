@@ -30,6 +30,9 @@ Key terms, acronyms, and concepts used throughout the ClinVar-GKM documentation.
 **AMP/ASCO/CAP**
 :   Association for Molecular Pathology / American Society of Clinical Oncology / College of American Pathologists. Published somatic clinical impact tiering guidelines (Tier I-IV).
 
+**SVCv4**
+:   The ACMG/AMP/CAP/ClinGen SVCv4.0 classification guidelines, which divide Uncertain significance into VUS-high, VUS-mid and VUS-low. ClinVar-GKM codes these classifications, and their strengths `high`, `mid` and `low`, under the system `ACMG/AMP/CAP/ClinGen SVCv4.0`.
+
 ---
 
 ## ClinVar Concepts
@@ -156,10 +159,10 @@ Key terms, acronyms, and concepts used throughout the ClinVar-GKM documentation.
 :   Whether evidence supports or disputes a proposition. Values: `supports`, `disputes`, `neutral`. On aggregate statements, the direction ClinVar's lookup gives the classification label (multi-SCV groups, priority and aggregate layers; for a label the lookup lacks, `neutral` for a conflicting label or the FLAG label, and for a combination the direction its SCVs share, else `supports`) or passed through from the contributing SCV (single-SCV classification groups).
 
 <a id="strength"></a>**Strength**
-:   Evidence strength level. Values: `definitive`, `likely`, `strong`, `potential`. Omitted (null) when not applicable. On aggregate statements, the strength ClinVar's lookup gives the classification label (multi-SCV groups, priority and aggregate layers) or passed through from the contributing SCV (single-SCV classification groups).
+:   Evidence strength level. Values: `definitive`, `likely`, `strong`, `potential`, and `high`, `mid`, `low` for the VUS sub-tiers. An SCV strength is coded in its classification's system. Omitted (null) when not applicable. On aggregate statements, the strength ClinVar's lookup gives the classification label (multi-SCV groups, priority and aggregate layers) or passed through from the contributing SCV (single-SCV classification groups).
 
 **Tier I** / **Tier II** / **Tier III** / **Tier IV**
-:   Somatic clinical impact classification levels. Tier I (Strong) and Tier II (Potential) require paired sub-statements. Tier III (Unknown) and Tier IV (Benign/Likely benign) do not.
+:   Somatic clinical impact classification levels. Tier I (Strong) and Tier II (Potential) require paired sub-statements. Tier III (Unknown) and Tier IV (Benign/Likely benign) do not. An SCV codes them `tier i` to `tier iv` under `AMP/ASCO/CAP Guidelines, 2017`, with the canonical name (`Tier I`) on the coding's `name`.
 
 **Concordant**
 :   All contributing SCVs for a variant share the same classification. Produces a single aggregate label.
@@ -256,6 +259,12 @@ Key terms, acronyms, and concepts used throughout the ClinVar-GKM documentation.
 <a id="bundle-section"></a>**Bundle Section**
 :   A named top-level key in the bundle file (e.g., `variation`, `scv`, `propositionPathogenicity`) containing a keyed collection of objects.
 
+<a id="root-fields"></a>**Root fields**
+:   The top-level keys of a bundle that are not sections: `schema_version` and, from 1.3.0, `release`, `line`, `kind` and, in a delta, `baseline_release`. They say which schema, release and line a file holds, and whether it is a full or a delta. See [Bundle Root](../output-reference/overview.md#bundle-root).
+
+<a id="change-event"></a>**Change event**
+:   From 1.3.0, a record of the `changeEvent` section: one `scv`, `vcv` or `rcv` record that a release `added`, `updated`, `deleted`, or replaced with a new ClinVar version (`versioned`, naming the old and the new key). A full bundle holds the events of its line since the checkpoint monthly. See [Change Events](../output-reference/change-events.md).
+
 <a id="json-pointer-reference"></a>**JSON Pointer Reference**
 :   A `#/{section}/{key}` string used to reference an object in another bundle section. Example: `#/allele/ga4gh:VA.abc123` resolves to the allele with that key in the `allele` section.
 
@@ -270,13 +279,16 @@ Key terms, acronyms, and concepts used throughout the ClinVar-GKM documentation.
 :   The full bundle of one weekly release, `weekly/clinvar-gkm_YYYY-MMDD.json.gz`, published for every release and kept for the current month only.
 
 <a id="delta"></a>**Delta**
-:   The records added or updated since the prior release, `clinvar-gkm-delta_YYYY-MMDD.json.gz`, with a manifest listing per-section adds, updates and deletes. See [Weekly Deltas](../data-access/weekly-deltas.md).
+:   The records added or updated since the prior release, `clinvar-gkm-delta_YYYY-MMDD.json.gz`, with a manifest listing per-section adds, updates and deletes. From 1.3.0 its root says `"kind": "delta"` and names its `baseline_release`, and its `changeEvent` section lists the release's changes to the statement sections. See [Weekly Deltas](../data-access/weekly-deltas.md).
+
+**`baseline_release`**
+:   The release a delta was computed against: in the delta manifest and, from 1.3.0, in the delta bundle's root. A delta applies only to a copy at that release.
 
 **`00-latest`**
 :   The stable filenames that always hold the newest file of a kind: `clinvar-gkm_00-latest.json.gz` (newest official monthly) and `weekly/clinvar-gkm_00-latest_weekly.json.gz` (newest weekly full).
 
 **`source_release`**
-:   In a line's `index.json`, the ClinVar weekly release a monthly full, or the Parquet set, was built from.
+:   In a line's `index.json`, the ClinVar weekly release a monthly full, or the Parquet set, was built from. From 1.3.0 a monthly's root `release` has the same value.
 
 **Version line**
 :   The folder `v{major}/{major}.{minor}/` (e.g. `v1/1.2/`) that holds every release of one schema MINOR version, with its own `index.json` and feed. A line is `current` or `frozen`. See [Versioning & Releases](versioning.md).

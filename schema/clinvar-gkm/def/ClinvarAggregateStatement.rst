@@ -5,7 +5,7 @@
 
 **Computational Definition**
 
-A ClinVar aggregate statement — the shared base for VCV and RCV statements. Represents an aggregate classification across contributing submissions, grouping them into evidence lines by review status priority tier. Concrete aggregate statements are ClinvarVcvStatement (across all conditions for a variant) and ClinvarRcvStatement (scoped to a single condition or condition set). No name, description, aliases, method, contributions, citations, score or direct evidence.
+A ClinVar aggregate statement — the shared base for VCV and RCV statements. Represents an aggregate classification across contributing submissions, grouping them into evidence lines by review status priority tier. Concrete aggregate statements are ClinvarVcvStatement (across all conditions for a variant) and ClinvarRcvStatement (scoped to a single condition or condition set). No name, description, aliases, method, citations, score or direct evidence.
 
 **Information Model**
 
@@ -36,9 +36,17 @@ A ClinVar aggregate statement — the shared base for VCV and RCV statements. Re
                         .. raw:: html
 
                             <span style="background-color: #B2DFEE; color: black; padding: 2px 6px; border: 1px solid black; border-radius: 3px; font-weight: bold; display: inline-block; margin-bottom: 5px;" title="Unordered">&#8942;</span>
-      - :ref:`Extension` & :ref:`ExtensionClinvarReviewStatus`
+      - :ref:`Extension`
       - 0..m
       - A list of extensions to the Entity, that allow for capture of information not directly supported by elements defined in the model.
+   *  - contributions
+      -
+                        .. raw:: html
+
+                            <span style="background-color: #B2DFEE; color: black; padding: 2px 6px; border: 1px solid black; border-radius: 3px; font-weight: bold; display: inline-block; margin-bottom: 5px;" title="Ordered">&#8595;</span>
+      - :ref:`Contribution` & :ref:`ClinvarAggregateContribution`
+      - 0..m
+      - Specific actions taken by an Agent toward the creation, modification, validation, or deprecation of an Information Entity.
    *  - proposition
       -
       - :ref:`iriReference`
