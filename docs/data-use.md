@@ -23,8 +23,9 @@ NCBI's and ClinVar's own policies, which apply to everyone who uses or redistrib
 
 The ClinVar content comes from the public XML releases of [ClinVar](https://www.ncbi.nlm.nih.gov/clinvar/), at
 NCBI, NLM, National Institutes of Health (NIH). The pipeline adds the GKM structure and the VRS identifiers it
-computes. Weekly and delta file names carry the ClinVar release date, and each version line's `index.json` and
-the Parquet `manifest.json` name the release each file was built from; see
+computes. Weekly and delta file names carry the ClinVar release date, from 1.3.0 every bundle names its release in its
+`release` field, and each version line's `index.json` and the Parquet `manifest.json` name the release each file
+was built from; see
 [How Releases Work](data-access/release-model.md).
 
 ClinVar is an archive of classifications made by its submitters. When submitters disagree, ClinVar's

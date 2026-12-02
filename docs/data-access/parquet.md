@@ -13,13 +13,14 @@ Older release lines (1.1.x, 1.0.1) are on [Previous Releases](previous-releases.
 !!! note "The 1.1 tables were removed when the 1.1 line was frozen"
     The 1.1 line's set, at `v1/1.1/parquet/` (22 tables exported from BigQuery for the 2026-10-24 release), was deleted on 2026-11-23, when `v1/1.1/` was frozen: a frozen line keeps its bundles and no Parquet. To get tables for a 1.1 release, build them from its bundle; see [Parquet for Previous Releases](../parquet/previous-releases.md). The 1.1 tables had different columns; see [Moving from the 1.1 Tables](../parquet/migrating-from-1.1.md).
 
-    This page describes the 1.2 line's set, at `v1/1.2/parquet/`: the 20 tables that [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) 2.0 builds from each 1.2 release's bundle. Parquet is built only from the bundle, never from BigQuery.
+    This page describes the 1.2 line's set, at `v1/1.2/parquet/`: the tables that [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) 2.0 builds from each release's bundle, one per bundle section (20 in 1.2, 21 from 1.3.0) and, from 1.3.0, `root_values`. Parquet is built only from the bundle, never from BigQuery.
 
 The dataset lives at one stable path, `v1/1.2/parquet/`, one file per section, with a `manifest.json` and a `table-spec.json` beside it:
 
 ```text
 v1/1.2/parquet/
-  {section}.parquet      20 files, one per bundle section
+  {section}.parquet      one file per bundle section: 21 from 1.3.0 (with changeEvent), 20 before
+  root_values.parquet    from 1.3.0: the bundle's root fields (release, line, kind), one row each
   manifest.json          build date, source release and dataset, builder, schema version, each file's size, rows and sha256,
                          the records sha256 the tables rebuild to, and the ClinVar source, attribution, disclaimer and license scope
   table-spec.json        the table spec: every table's columns, how each maps to the bundle, and the foreign keys
@@ -35,7 +36,7 @@ The manifest also carries the data's provenance: `source` (ClinVar at NCBI, its 
 
 Each Parquet file holds one bundle section, one row per record. Every table has an `id` column, and every field of the record has a typed column named after it, so filtering and aggregation need no JSON parsing. The tables are generated from the bundle's JSON Schema, with no hand-chosen columns. The [column reference](../parquet/tables.md#column-reference) lists every column of every section.
 
-Available Parquet files (20 sections):
+Available Parquet files (21 sections and `root_values` from 1.3.0; 20 sections before):
 
 | File | Description |
 | --- | --- |
@@ -59,6 +60,8 @@ Available Parquet files (20 sections):
 | `scv.parquet` | SCV statement records |
 | `vcv.parquet` | VCV aggregate statement records |
 | `rcv.parquet` | RCV aggregate statement records |
+| `changeEvent.parquet` | From 1.3.0: change events of the `scv`, `vcv` and `rcv` sections since the line's checkpoint ([Change Events](../output-reference/change-events.md)) |
+| `root_values.parquet` | From 1.3.0: the bundle's `release`, `line` and `kind`, as `name` and `value` (JSON text). Says which release the set holds |
 
 ## Working with Parquet Files
 
@@ -86,12 +89,9 @@ Download individual sections or all files at once:
     curl -fO "${BASE}/propositionPathogenicity.parquet"
     curl -fO "${BASE}/condition.parquet"
 
-    # Or download all 20 sections
-    for section in sequenceReference location allele copyNumberCount copyNumberChange \
-                   gene variation condition conditionSet therapy therapyGroup submitter \
-                   propositionPathogenicity propositionOncogenicity propositionSomaticClinicalImpact propositionClinvarCustom \
-                   evidenceLine scv vcv rcv; do
-      curl -fO "${BASE}/${section}.parquet"
+    # Or download every table the manifest lists
+    for f in $(python3 -c 'import json; print(" ".join(f["name"] for f in json.load(open("manifest.json"))["files"]))'); do
+      curl -fO "${BASE}/${f}"
     done
     ```
 
@@ -174,7 +174,7 @@ Download individual sections or all files at once:
 
 ### Column Reference
 
-The complete per-table reference — every column, type and description for all 20 sections — is in [Query the Data → The 20 Tables](../parquet/tables.md#column-reference). A summary:
+The complete per-table reference — every column, type and description of every table — is in [Query the Data → The Tables](../parquet/tables.md#column-reference). A summary:
 
 Statement sections (`scv`, `vcv`, `rcv`) share a common set of typed columns:
 
@@ -191,7 +191,7 @@ Statement sections (`scv`, `vcv`, `rcv`) share a common set of typed columns:
 | `hasEvidenceLines` | list\<string\> | Ids of the statement's evidence lines, all in `evidenceLine` |
 | `extensions` | list\<struct\> | Named ClinVar attributes, each value in the `value_<kind>` field for its kind (e.g. `value_string`) |
 
-SCV statements include additional columns: `description`, `contributions`, `reportedIn` and `specifiedBy`. `reportedIn` is a list of citation Documents, one per ClinVar citation, and `specifiedBy.reportedIn` is the assertion method's Document; see [`scv`](../parquet/tables.md#scv).
+SCV statements include additional columns: `description`, `contributions`, `reportedIn` and `specifiedBy`. From 1.3.0, VCV and RCV statements have `contributions` too: ClinVar's dates, with no `contributor`. `reportedIn` is a list of citation Documents, one per ClinVar citation, and `specifiedBy.reportedIn` is the assertion method's Document; see [`scv`](../parquet/tables.md#scv).
 
 The four proposition tables share `id`, `type`, `subject`, `predicate`, `object`, `object_section` and `geneContextQualifier`, and add the qualifiers their types allow (`modeOfInheritanceQualifier`, `penetranceQualifier`, `conditionQualifier`), so read them together with `union_by_name = true`. See [Gene context](../parquet/tables.md#gene-context) for what the gene context is (one representative gene per variant, not a submitter-asserted gene), and [The columns](../parquet/tables.md#proposition-columns) for each column.
 

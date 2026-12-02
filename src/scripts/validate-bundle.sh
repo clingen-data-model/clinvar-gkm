@@ -11,7 +11,13 @@
 #                      layer for each unevaluatedProperties; jsonschema-rs does not.
 #
 # Usage: ./validate-bundle.sh <bundle.json.gz> [--engine toolkit|rs] [--workers N] [--chunk N] [--max-print N]
+#                            [--release YYYY-MM-DD --kind full|delta [--baseline-release YYYY-MM-DD]]
 #        ./validate-bundle.sh --check-setup [--engine toolkit|rs]
+#
+# --release/--kind/--baseline-release (both engines) also require the bundle's root release metadata: release, line
+# (from its schema_version), kind and, on a delta, baseline_release, present and equal to these (a full must have no
+# baseline_release). release-gkm.sh and release-gkm-delta.sh always pass them. Without them the root values are only
+# checked against the schema (sub-bundles and examples may omit them).
 #
 # --check-setup only confirms that uv, the engine's environment and the schema tree are ready, so a release can find
 # out at the start, not hours in. Without --engine it checks both engines.
@@ -19,7 +25,7 @@ set -o errexit
 set -o nounset
 set -o pipefail
 
-USAGE="Usage: $0 <bundle.json.gz> [--engine toolkit|rs] [--workers N] | --check-setup [--engine toolkit|rs]"
+USAGE="Usage: $0 <bundle.json.gz> [--engine toolkit|rs] [--workers N] [--release D --kind full|delta [--baseline-release D]] | --check-setup [--engine toolkit|rs]"
 [[ $# -ge 1 ]] || { echo "${USAGE}" >&2; exit 1; }
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

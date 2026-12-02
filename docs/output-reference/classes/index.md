@@ -108,3 +108,15 @@ These classes represent classification statements at different levels of aggrega
 | [ClinvarAggregateEvidenceLine](ClinvarAggregateEvidenceLine.md) | `evidenceLine` | `{vcv_or_rcv_id}.contributing` / `.non-contributing` | Evidence line of a VCV or RCV aggregate statement |
 
 See [Statements](statements.md) for the aggregation structure and [Evidence Lines](evidence.md) for both kinds of evidence line.
+
+---
+
+## Change Event Class
+
+From 1.3.0, the `changeEvent` section records what changed in the statement sections, release by release.
+
+| Class | Bundle Section | Key Pattern | Description |
+| --- | --- | --- | --- |
+| [ClinvarChangeEvent](ClinvarChangeEvent.md) | `changeEvent` | `{release}/{section}/{key}` | One `scv`, `vcv` or `rcv` record added, updated, deleted or given a new ClinVar version in a release |
+
+See [Change Events](../change-events.md) for its fields and how it accumulates over a version line.

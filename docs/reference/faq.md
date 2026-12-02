@@ -10,11 +10,20 @@ the pipeline and how to see it in the data.
 
 ### Which release is this file? { #which-release-is-this-file }
 
-The file name says, not the file: a bundle carries its `schema_version` but no release date. A weekly full or a
+From 1.3.0 the file says: its first lines give its `release`, `line` and `kind` (`full` or `delta`), and a delta's
+`baseline_release` ([Bundle Root](../output-reference/overview.md#bundle-root)). A monthly's `release` is the
+weekly release it was built from, its `source_release`, not its month: `clinvar-gkm_2026-12` says
+`"release": "2026-11-29"`. To read them from a bundle you have downloaded, without decompressing all of it:
+
+```bash
+gunzip -c clinvar-gkm_00-latest.json.gz | head -6
+```
+
+A bundle before 1.3.0 carries its `schema_version` but no release date, so the file name says. A weekly full or a
 delta is named for its release (`clinvar-gkm-delta_2026-1115` is the 2026-11-15 release). A monthly is named for
 ClinVar's monthly it lines up with, and is built from the last weekly release before it, its `source_release`:
 `clinvar-gkm_2026-11` is the 2026-10-31 release. A `00-latest` copy is named for neither; find its sha256 in the
-line's `index.json` to get its entry. Record the release when you download a file. See
+line's `index.json` to get its entry. Record the release when you download such a file. See
 [How Releases Work](../data-access/release-model.md) and
 [How a delta updates a copy](../data-access/keep-current.md#how-a-delta-updates-a-copy).
 
@@ -24,8 +33,18 @@ Because ClinVar gave it a new version. SCV, VCV and RCV keys carry the accession
 a new key: the delta's manifest deletes the old key and the delta bundle adds the new one
 (`clinvar.submission:SCV000024262.157` → `.158` in the 2026-11-15 delta). Nothing was lost. To follow one
 accession, match it without its version, as the history table in
-[Track Change Over Time](../build/track-change.md) does. See also
+[Track Change Over Time](../build/track-change.md) does. From 1.3.0 the delta's `changeEvent` section pairs the two
+keys as one `versioned` event ([Change Events](../output-reference/change-events.md)). See also
 [Weekly Deltas](../data-access/weekly-deltas.md#manifestjson).
+
+### Why does a script stop on a 1.3 bundle? { #why-does-a-script-stop-on-a-13-bundle }
+
+A 1.3 bundle has [root fields](../output-reference/overview.md#bundle-root) (`release`, `line`, `kind`, and on a
+delta `baseline_release`) on their own lines after `schema_version`. The copies of `keep-current.py`,
+`track-history.py` and `replay-bundle.py` from the 1.2 docs expect a section on the third line, so they stop on a
+1.3 bundle. Download the 1.3 versions from the 1.3 docs; they read 1.2 and older bundles too. A program of your
+own that reads the bundle line by line should accept a root line `  "<name>": "<text>",` and ignore one it
+doesn't know. A JSON parser reading the whole file needs no change.
 
 ### Can I apply 1.2 deltas to 1.1 data? { #can-i-apply-12-deltas-to-11-data }
 
@@ -41,7 +60,7 @@ line changes, start again from the new line's first monthly. See
 | File | Size |
 | --- | --- |
 | A full bundle (monthly or weekly) | 4.9 GB compressed, 68.5 GB of JSON, about 92 million records |
-| The published Parquet | 20 tables, 4.6 GB in all; download only the tables you need |
+| The published Parquet | One table per bundle section, 4.6 GB in all; download only the tables you need |
 | A weekly delta | 5 to 60 MB |
 
 You rarely need a full bundle. To query, use the Parquet tables. To stay current, apply the weekly deltas to a

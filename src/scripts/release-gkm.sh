@@ -8,7 +8,7 @@
 #
 # Three steps:
 #   1. export-gkm-dicts.sh   — export the dictionary tables to GCS as NDJSON
-#   2. assemble-gkm-dicts.py — assemble the NDJSON into a single JSON bundle, then validate every
+#   2. assemble-gkm-dicts.py — assemble the NDJSON into a single JSON bundle (root: release, kind full), then validate every
 #      validate-bundle.sh --engine rs   record strictly (jsonschema-rs; the toolkit takes hours on a full)
 #   3. upload-gkm-to-r2.sh   — upload the bundle (+ .sha256 sidecar) to Cloudflare R2 (R2_LINE)
 #
@@ -145,7 +145,7 @@ fi
 
 if [[ "$START_STEP" -le 2 ]]; then
   echo "=== Step 2/3: Assembling bundle ==="
-  ASSEMBLE_ARGS=("${GCS_DICTS_PATH}/" "${EXPORT_DATE}")
+  ASSEMBLE_ARGS=("${GCS_DICTS_PATH}/" "${EXPORT_DATE}" "--kind" "full")
   if $KEEP_SOURCE; then
     ASSEMBLE_ARGS+=("--keep-source")
   fi
@@ -158,9 +158,9 @@ if [[ "$START_STEP" -le 2 ]]; then
   fi
   echo "=== Step 2/3: Validating bundle (every record, jsonschema-rs) ==="
   if $DRY_RUN; then
-    echo "  [dry-run] Would run: validate-bundle.sh ${BUNDLE_FILE} --engine rs"
+    echo "  [dry-run] Would run: validate-bundle.sh ${BUNDLE_FILE} --engine rs --release ${EXPORT_DATE} --kind full"
   else
-    "${SCRIPT_DIR}/validate-bundle.sh" "${BUNDLE_FILE}" --engine rs || {
+    "${SCRIPT_DIR}/validate-bundle.sh" "${BUNDLE_FILE}" --engine rs --release "${EXPORT_DATE}" --kind full || {
       echo "ERROR: ${BUNDLE_FILE} failed strict validation; nothing was uploaded. The bundle is kept for inspection." >&2
       exit 1
     }

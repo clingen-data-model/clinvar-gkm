@@ -96,7 +96,7 @@ gsutil -m rm -r gs://clinvar-gkm/gkm-dicts-<user>/ 2>/dev/null || true
 
 `--delta` reads the `delta_gkm_dict_*` tables instead (what `release-gkm-delta.sh` runs).
 
-The three proposition tables are exported as the four proposition sections. `clinvar_ingest.gkm_proposition_section(type)` names each row's section, and the export first asserts that every proposition maps to one of them, so an unmapped type fails the export instead of dropping rows. The script writes these 22 outputs:
+The three proposition tables are exported as the four proposition sections. `clinvar_ingest.gkm_proposition_section(type)` names each row's section, and the export first asserts that every proposition maps to one of them, so an unmapped type fails the export instead of dropping rows. The script writes these 23 outputs:
 
 | Source table | NDJSON output |
 | --- | --- |
@@ -119,27 +119,34 @@ The three proposition tables are exported as the four proposition sections. `cli
 | `gkm_dict_scv` | `scv-*.ndjson.gz` |
 | `gkm_dict_vcv` | `vcv-*.ndjson.gz` |
 | `gkm_dict_rcv` | `rcv-*.ndjson.gz` |
+| `gkm_change_event` (from 1.3.0) | `changeEvent-*.ndjson.gz`: the whole table for a full; with `--delta`, this release's events only |
 
 BigQuery shards large tables across multiple files automatically.
+
+`gkm_change_event` is built by `gkm_change_events`, after `gkm_change_log` and before `gkm_delta_build`
+([Pipeline Overview](index.md)). It holds the [change events](../output-reference/change-events.md) of the
+version line so far: the baseline release's table plus this release's events, so a full bundle carries every event
+since the line's checkpoint and a delta only its release's.
 
 ### Step 2: Assemble Bundle
 
 `assemble-gkm-dicts.py` reads all NDJSON shard files and assembles them into a single keyed JSON bundle file.
 
 ```text
-venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py <source> <date> [--keep-source] [--copy-to-gcs] [--output PATH]
+venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py <source> <date> --kind full|delta [--baseline-release YYYY-MM-DD] \
+  [--keep-source] [--copy-to-gcs] [--output PATH]
 ```
 
-`<source>` is a local path or `gs://` URI containing the NDJSON shards. `<date>` is the ClinVar release date (`YYYY-MM-DD`); the output path is `/tmp/clinvar-gkm-{date}.json.gz` unless `--output` names another. By default, source files are deleted after assembly; use `--keep-source` to retain them.
+`<source>` is a local path or `gs://` URI containing the NDJSON shards. `<date>` is the ClinVar release date (`YYYY-MM-DD`), written to the bundle as its `release`; the output path is `/tmp/clinvar-gkm-{date}.json.gz` unless `--output` names another. `--kind` is written as the bundle's `kind`, and a `delta` needs `--baseline-release`, its baseline (`release-gkm-delta.sh` computes it with the same `schema_on` query as the manifest). By default, source files are deleted after assembly; use `--keep-source` to retain them.
 
 Continuing from the export above, assemble the bundle, then validate it strictly as `release-gkm.sh` does:
 
 ```text
-venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py gs://clinvar-gkm/gkm-dicts-<user>/ <yyyy-mm-dd>
-./src/scripts/validate-bundle.sh /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --engine rs
+venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py gs://clinvar-gkm/gkm-dicts-<user>/ <yyyy-mm-dd> --kind full
+./src/scripts/validate-bundle.sh /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --engine rs --release <yyyy-mm-dd> --kind full
 ```
 
-The script assembles 20 bundle sections in a fixed order: `sequenceReference`, `location`, `allele`, `copyNumberCount`, `copyNumberChange`, `gene`, `variation`, `condition`, `conditionSet`, `therapy`, `therapyGroup`, `submitter`, `propositionPathogenicity`, `propositionOncogenicity`, `propositionSomaticClinicalImpact`, `propositionClinvarCustom`, `evidenceLine`, `scv`, `vcv`, `rcv`. The `therapy` / `therapyGroup` sections hold content-addressed (deduplicated) drug therapies referenced by `VariantTherapeuticResponseProposition.object` via `#/therapy/` and `#/therapyGroup/`. Each section is a keyed object where the key is the record's unique identifier. Propositions from SCV, VCV, and RCV are delivered in **four sections grouped by meaning** — `propositionPathogenicity`, `propositionOncogenicity`, `propositionSomaticClinicalImpact` (clinical significance, diagnostic, prognostic, therapeutic response), `propositionClinvarCustom` (the `Clinvar*` types) — split by the one canonical function `clinvar_ingest.gkm_proposition_section(type)`, which fails the export on an unmapped type; evidence line shards are merged into a single `evidenceLine` section.
+The script assembles 21 bundle sections in a fixed order: `sequenceReference`, `location`, `allele`, `copyNumberCount`, `copyNumberChange`, `gene`, `variation`, `condition`, `conditionSet`, `therapy`, `therapyGroup`, `submitter`, `propositionPathogenicity`, `propositionOncogenicity`, `propositionSomaticClinicalImpact`, `propositionClinvarCustom`, `evidenceLine`, `scv`, `vcv`, `rcv`, `changeEvent` (from 1.3.0). The `therapy` / `therapyGroup` sections hold content-addressed (deduplicated) drug therapies referenced by `VariantTherapeuticResponseProposition.object` via `#/therapy/` and `#/therapyGroup/`. Each section is a keyed object where the key is the record's unique identifier. Propositions from SCV, VCV, and RCV are delivered in **four sections grouped by meaning** — `propositionPathogenicity`, `propositionOncogenicity`, `propositionSomaticClinicalImpact` (clinical significance, diagnostic, prognostic, therapeutic response), `propositionClinvarCustom` (the `Clinvar*` types) — split by the one canonical function `clinvar_ingest.gkm_proposition_section(type)`, which fails the export on an unmapped type; evidence line shards are merged into a single `evidenceLine` section.
 
 #### Record Text
 
@@ -153,7 +160,10 @@ assembler, so an unchanged record has the same bytes in every release:
   every schema marks it `ordered: false`. All other arrays keep the pipeline's order
 - **Text** — each record is one line of compact JSON (no insignificant whitespace, raw UTF-8) with its object keys
   **sorted at every depth**, independent of the column order of the BigQuery tables
-- **Layout** — `schema_version` is the first top-level key, followed by the sections in the fixed order above
+- **Layout** — `schema_version` is the first top-level key, then, from 1.3.0, the root fields `release`, `line`
+  (`v{major}/{major}.{minor}`, from `SCHEMA_VERSION`), `kind` and, in a delta, `baseline_release`, each on a line of
+  its own ([Bundle Root](../output-reference/overview.md#bundle-root)), followed by the sections in the fixed order
+  above
 
 `orjson` writes this text, so the assembler requires it and stops without it. Install it in the environment the
 release scripts use (see [Prerequisites](#prerequisites)):
@@ -162,7 +172,7 @@ release scripts use (see [Prerequisites](#prerequisites)):
 venv/3.12/bin/pip install orjson
 ```
 
-`release-gkm.sh` then validates every record of the assembled full bundle with `validate-bundle.sh --engine rs` and stops before upload if any fails (see [Strict validation stops the release](#step-4-publish-the-weekly-delta)).
+`release-gkm.sh` then validates every record of the assembled full bundle with `validate-bundle.sh --engine rs` and stops before upload if any fails. From 1.3.0 it passes `--release` and `--kind full`, and the validator also requires the bundle's root fields to be present and to equal them (see [Strict validation stops the release](#step-4-publish-the-weekly-delta)).
 
 ### Step 3: Upload the Weekly and Monthly Fulls to R2
 
@@ -222,7 +232,7 @@ Rollovers are done by `r2-rollover.sh <release_date>`, which `run-release.sh` ru
 The upload is refused unless the delta follows the newest delta already in the line (the chain check below), so a
 delta is published for each release in order.
 
-The internal steps are: export delta tables to GCS, assemble and strictly validate the delta bundle, then build the manifest (`build-delta-manifest.py`) and upload (`upload-gkm-delta-to-r2.sh`).
+The internal steps are: export delta tables to GCS, assemble and strictly validate the delta bundle, then build the manifest (`build-delta-manifest.py`) and upload (`upload-gkm-delta-to-r2.sh`). From 1.3.0 the script computes the delta's baseline release before assembling, passes it to the assembler (`--kind delta --baseline-release`), and validates with `--release`, `--kind delta` and `--baseline-release`, so the delta's root fields must equal the manifest's.
 
 !!! warning "Strict validation stops the release"
     Every delta record is validated with [jsonschema-rs](https://pypi.org/project/jsonschema-rs/) by `validate-bundle.sh --engine rs` before upload, as every full is (see [Release Validation](../reference/release-validation.md)). `run-release.sh` does this at the start of stage 5, so a failing delta stops the release with R2 untouched; the bundle stays in `STAGE_DIR` for inspection. The check needs [`uv`](https://docs.astral.sh/uv/) and the `va-spec` submodule (`git submodule update --init --recursive`), and `run-release.sh` confirms both at startup.
@@ -235,7 +245,9 @@ The uploader writes:
 
 - **`deltas/`** — the delta bundle (`clinvar-gkm-delta_<yyyy-mmdd>.json.gz`), its `.sha256` sidecar, and its manifest (`clinvar-gkm-delta_<yyyy-mmdd>.manifest.json`); the current month's deltas sit here, earlier months in `deltas/<yyyy-mm>/`
 
-`build-delta-manifest.py` derives each section's `added` / `updated` counts and `deleted` primary-key list from the dataset's `gkm_change_log`, and records `baseline_release`, `compare_release`, `pipeline_version`, and `counts`. The uploader then completes the manifest: `checkpoint_full` (`{path, release, month, sha256}`, the newest official monthly whose `source_release` is on or before the delta's `baseline_release`, with `release` set to that `source_release`) so a consumer knows which monthly the delta chain replays onto, plus `schema_version`, `bundle` (`{name, path, size, sha256}`) and `sha256`. It also checks the chain: a delta whose `baseline_release` is not the release of the newest delta already in the line is refused (`--allow-gap` overrides). Monthlies are therefore published before the deltas that follow them. See [Weekly Deltas](../data-access/weekly-deltas.md) for the manifest shape and the consumer replay model.
+`build-delta-manifest.py` derives each section's `added` / `updated` counts and `deleted` primary-key list from the dataset's `gkm_change_log`, including the `changeEvent` section's adds (from 1.3.0), and records `baseline_release`, `compare_release`, `pipeline_version`, and `counts`. The uploader then completes the manifest: `checkpoint_full` (`{path, release, month, sha256}`, the newest official monthly whose `source_release` is on or before the delta's `baseline_release`, with `release` set to that `source_release`) so a consumer knows which monthly the delta chain replays onto, plus `schema_version`, `bundle` (`{name, path, size, sha256}`) and `sha256`. It also checks the chain: a delta whose `baseline_release` is not the release of the newest delta already in the line is refused (`--allow-gap` overrides). From 1.3.0, `r2_layout.py patch-manifest` also checks that the bundle's root fields (`release`, `line`, `kind`, `baseline_release`) match the manifest.
+
+From 1.3.0 the change log tracks `gkm_dict_condition_set` with the export's filter, `ARRAY_LENGTH(concepts) > 1`, on both the current and the baseline table. A condition set left out of the bundle is therefore left out of the manifest's counts too, and a set that shrinks to one member is a delete. Before 1.3.0 the manifest counted single-member sets the bundle doesn't hold (149 `conditionSet` records counted, 138 in the 2026-11-15 delta). Monthlies are therefore published before the deltas that follow them. See [Weekly Deltas](../data-access/weekly-deltas.md) for the manifest shape and the consumer replay model.
 
 ### Step 5: Build and Publish the Latest Parquet
 
@@ -261,12 +273,13 @@ Without `--no-upload` or `--dry-run`, it overwrites `parquet/` in the live line.
 The tables are the tool's **default column set, generated from the bundle schema**: no column set is kept in this
 repo. For the bundle schema of the assembler's `SCHEMA_VERSION`
 (`https://w3id.org/clingen/schema/clinvar-gkm/<SCHEMA_VERSION>/clinvar-gkm-bundle.schema.json`), the tool makes one
-table per bundle section (20 tables) and one column for every property the section's record schema allows, read the
+table per bundle section (21 tables from 1.3.0, 20 before) and one column for every property the section's record schema allows, read the
 way the schema says: `#/<section>/<id>` pointers become ids and declared foreign keys, nested objects become
 `STRUCT`s, and lists become lists of `STRUCT`s. See the tool's
 [generate](https://github.com/clingen-data-model/gkm-bundle-parquet/blob/main/docs/generate.md) page for the rules.
-A schema change in this repo therefore changes the tables with no Parquet-specific work. The table and column
-reference is in [Parquet Tables](../parquet/tables.md).
+A schema change in this repo therefore changes the tables with no Parquet-specific work. The bundle's root fields
+other than `schema_version` (from 1.3.0: `release`, `line`, `kind`) go in one more table, `root_values`, one row per
+field. The table and column reference is in [Parquet Tables](../parquet/tables.md).
 
 #### How It Runs
 
@@ -365,6 +378,11 @@ prefer it for a real release. `<yyyy-mm-dd>` is a release in the line's current 
 ./src/scripts/release-gkm-parquet.sh <yyyy-mm-dd> <version> --purge
 ```
 
+Between the `--no-upload` builds and the first upload, `run-release.sh` (from 1.3.0) also runs the **replay gate**:
+`replay-bundle.py` applies the staged delta to the previous weekly full, and the result must equal the staged
+weekly full record for record. The gate is skipped, with a message, for a `--bootstrap-monthly` release and when no
+previous weekly full is available ([Release Validation](../reference/release-validation.md#gates)).
+
 When ClinVar has published a new monthly XML since the line's newest monthly, `run-release.sh` publishes it after
 the weekly full, from its ADR 0002 source release (see [Step 3](#step-3-upload-the-weekly-and-monthly-fulls-to-r2)),
 and runs `r2-rollover.sh` again.
@@ -378,8 +396,8 @@ gsutil -m rm -r gs://clinvar-gkm/gkm-dicts-<user>/ 2>/dev/null || true
 ./src/scripts/export-gkm-dicts.sh clinvar_<yyyy>_<mm>_<dd>_<version> clinvar-gkm gkm-dicts-<user>
 
 # 2. Assemble the NDJSON into one bundle (this deletes the shards), then validate it strictly
-venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py gs://clinvar-gkm/gkm-dicts-<user>/ <yyyy-mm-dd>
-./src/scripts/validate-bundle.sh /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --engine rs
+venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py gs://clinvar-gkm/gkm-dicts-<user>/ <yyyy-mm-dd> --kind full
+./src/scripts/validate-bundle.sh /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --engine rs --release <yyyy-mm-dd> --kind full
 
 # 3. Upload the validated bundle as the weekly full (writes to the live line)
 ./src/scripts/upload-gkm-to-r2.sh <yyyy-mm-dd> <version> /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --weekly

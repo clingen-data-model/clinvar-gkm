@@ -11,6 +11,8 @@ The `rcv` bundle section contains one record per condition-level aggregate class
 
 RCV statements differ from VCV statements in one important way: **condition-scoped aggregation** — each RCV is scoped to a specific condition (identified by `trait_set_id`), whereas [VCV](../reference/glossary.md#vcv) statements aggregate across all conditions for a variant. The condition is a `#/condition/` record or a [`conditionSet`](../reference/glossary.md#conditionset).
 
+From 1.3.0, every RCV statement also carries its RCV accession and version in extensions and the RCV's last-evaluated date in `contributions`.
+
 RCV statements use `#/` references for [propositions](../reference/glossary.md#proposition), contributing SCVs, and lower-level RCV groupings. They are produced by the [RCV Procedures](../pipeline/rcv-statements/rcv-proc.md).
 
 ---
@@ -30,7 +32,8 @@ Each record is a `Statement` with the following top-level fields:
 | `strength` | object | MappableConcept — the aggregate evidence strength |
 | `direction` | string | `supports`, `disputes`, or `neutral` — the direction the SCVs carry for the aggregate classification. See [VCV Direction](vcv-statements.md#direction) |
 | `quality` | object | Concept struct with `conceptType: "Quality"` and `name` (the submission level label, e.g., `criteria provided`, `expert panel`) |
-| `extensions` | array of [Extension](#extensions) | ClinVar-specific aggregate metadata (0..*). See [Extensions](#extensions) |
+| `extensions` | array of [Extension](#extensions) | ClinVar-specific aggregate metadata: the review status and, from 1.3.0, the RCV accession and version. See [Extensions](#extensions) |
+| `contributions` | array | From 1.3.0: the RCV's last-evaluated date. See [Contributions](#contributions) |
 | `hasEvidenceLines` | array | `#/evidenceLine/` references to contributing and non-contributing evidence. See [Evidence Lines](#evidence-lines) |
 
 </div>
@@ -113,9 +116,19 @@ RCV extensions follow the same patterns as [VCV extensions](vcv-statements.md#ex
 
 | Extension Name | Value Type | Description |
 |---|---|---|
-| `clinvarReviewStatus` | `string` | The aggregate review status derived from the submission level and aggregation outcome. Same value set as [VCV Statement Extensions](vcv-statements.md#statement-extensions). Always present. |
+| `clinvarReviewStatus` | `string` | The aggregate review status derived from the submission level and aggregation outcome. Same value set as [VCV Statement Extensions](vcv-statements.md#statement-extensions). Absent on the somatic priority-layer statements. |
+| `clinvarRcvId` | `string` | From 1.3.0. The RCV accession without its version (e.g., `RCV001781420`). On every layer's statement. |
+| `clinvarRcvVersion` | `string` | From 1.3.0. The RCV version (e.g., `1`), the number after the `.` in the statement id. Always present. |
 
 </div>
+
+```json
+[
+  {"name": "clinvarReviewStatus", "value": "criteria provided, single submitter"},
+  {"name": "clinvarRcvId", "value": "RCV001781420"},
+  {"name": "clinvarRcvVersion", "value": "1"}
+]
+```
 
 ### Classification Extensions
 
@@ -138,6 +151,24 @@ For somatic clinical impact (SCI) propositions, the RCV aggregate classification
 ```
 
 Examples: `Tier I - Strong - diagnostic - supports diagnosis (1)`, `Tier II - Potential - prognostic - poor outcome (1)`
+
+---
+
+## Contributions { #contributions }
+
+From 1.3.0, an RCV statement's `contributions` carry one date, when the RCV's classification of the statement's
+type was last evaluated, from `rcv_accession_classification.date_last_evaluated` for the layer's statement type.
+ClinVar gives an RCV no created or updated date, so `evaluated` is the only `activityType` of its
+[ClinvarAggregateContribution](classes/ClinvarAggregateContribution.md). There is no
+`contributor`. A statement whose RCV has no evaluated date has no `contributions`.
+
+```json
+[
+  {"activityType": "evaluated", "date": "2021-03-02", "type": "Contribution"}
+]
+```
+
+See [VCV Contributions](vcv-statements.md#contributions) for the VCV dates.
 
 ---
 

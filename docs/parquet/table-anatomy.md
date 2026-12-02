@@ -7,7 +7,7 @@
 !!! note "One bundle section, one table"
     The JSON bundle is organized into 20 named **sections** (`variation`, `scv`, `condition`, …). The Parquet release turns each section into exactly one **table**, stored as one file (`variation.parquet`, `scv.parquet`, `condition.parquet`, …), with one row per record in that section. This track calls them tables.
 
-All 20 tables are generated from the bundle's schema by the same rules, so what you learn reading one applies to the rest. This page covers what they have in common: how to read a table's schema, the `id` column, the column types and how to reach inside nested ones, extensions, getting a whole record back, and which columns to leave alone. The [column reference](tables.md#column-reference) then documents each table individually in that shared shape. Everything here stays inside one table at a time; no joins.
+Every section's table is generated from the bundle's schema by the same rules, so what you learn reading one applies to the rest. This page covers what they have in common: how to read a table's schema, the `id` column, the column types and how to reach inside nested ones, extensions, getting a whole record back, and which columns to leave alone. The [column reference](tables.md#column-reference) then documents each table individually in that shared shape. Everything here stays inside one table at a time; no joins.
 
 Every query here except the last two runs in the [live console](index.md#run-a-query-now). Paste it in and replace `'<table>.parquet'` with `'{BASE}/<table>.parquet'`. The last two scan all of `scv.parquet`, so they belong on your machine.
 
@@ -239,4 +239,4 @@ tier i                  AMP/ASCO/CAP Guidelines, 2017                           
 
 That collapses the 44 spellings into **34** code–guideline pairs. The normalization goes beyond case: the one SCV that says `no known pathogenicity` is counted under `benign`.
 
-Next: the [20 tables](tables.md) and how they fit together, then [joining them](joining.md).
+Next: the [tables](tables.md) and how they fit together, then [joining them](joining.md).

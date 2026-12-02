@@ -7,7 +7,17 @@ tagged source of each.
 
 ## Unreleased: 1.3.0
 
-The bundle schema moves **`1.2.0 → 1.3.0`**, a **MINOR** release of corrections.
+The bundle schema moves **`1.2.0 → 1.3.0`**, a **MINOR** release of corrections, with new optional fields that say
+which release a bundle holds and what changed in it.
+
+!!! warning "Download the 1.3 versions of `keep-current.py`, `track-history.py` and `replay-bundle.py`"
+    A 1.3 bundle has [root fields](../output-reference/overview.md#bundle-root) after `schema_version`. The copies
+    of these three scripts from the 1.2 docs stop on them, with an error, on any 1.3 bundle, and
+    `track-history.py update` reads every line's deltas, so an older copy stops at the first 1.3 delta. Download
+    them again from the 1.3 docs: [Keep Your Data Current](../data-access/keep-current.md#get-the-script),
+    [Track Change Over Time](../build/track-change.md),
+    [Rebuild a past week](../data-access/weekly-deltas.md#rebuild-a-past-week). The 1.3 versions read 1.2 and older
+    bundles too.
 
 - **SCV statement profiles.** An SCV in the pathogenicity, oncogenicity or somatic clinical impact section is also
   held to a ClinVar-GKM profile modelled on the matching VA-Spec community profile (ACMG 2015, CCV 2022,
@@ -34,6 +44,30 @@ The bundle schema moves **`1.2.0 → 1.3.0`**, a **MINOR** release of correction
 - **Two new release gates** check these codings before anything is built or exported: the shared classification
   lookup, and each release's built tables together with those of the release its delta is built against
   ([Release Validation](release-validation.md#gates)).
+- **Every bundle says which release it holds.** After `schema_version`, a bundle's root has `release` (the release
+  date), `line` (`v1/1.3`) and `kind` (`full` or `delta`), and a delta has `baseline_release`, each on its own line
+  ([Bundle Root](../output-reference/overview.md#bundle-root)). A monthly's `release` is its `source_release`. The
+  schema makes them optional; every published bundle has them, and release validation checks that they equal the
+  release and its manifest.
+- **A change-event section, `changeEvent`.** One `ClinvarChangeEvent` per `scv`, `vcv` or `rcv` record a release
+  added, updated, deleted or gave a new ClinVar version. A new version, until now a delete of the old key and an
+  add of the new one, is one `versioned` event that names both keys, with the `stable_id` and versions. A full
+  bundle holds every event since its line's checkpoint monthly, so the published Parquet has a `changeEvent`
+  table of the line's history; a delta holds its release's events, as added records
+  ([Change Events](../output-reference/change-events.md)).
+- **VCV and RCV records carry their version and dates.** Every VCV and RCV statement, at every layer, has the
+  extensions `clinvarVcvId` and `clinvarVcvVersion` (or `clinvarRcvId` and `clinvarRcvVersion`), as SCVs have
+  `clinvarScvId` and `clinvarScvVersion`, and `contributions` with ClinVar's dates: `created` and
+  `evaluated` for a VCV, `evaluated` for an RCV, with no `contributor`
+  ([VCV Statements](../output-reference/vcv-statements.md#contributions),
+  [RCV Statements](../output-reference/rcv-statements.md#contributions)).
+- **Delta manifests count what the bundle holds.** The change log now leaves out the single-member condition sets
+  the export drops, so a condition set that shrinks to one member is a delete, and a manifest's `conditionSet`
+  counts equal the delta's records. A new release gate replays the previous weekly full plus the staged delta and
+  requires the staged weekly full, record for record ([Release Validation](release-validation.md#gates)).
+- **Parquet.** The published set gains `changeEvent.parquet` and `root_values.parquet` (the bundle's `release`,
+  `line` and `kind`; `gkm-bundle-parquet` writes this table for a bundle's root fields), so it is 21 section tables
+  and `root_values`, and `vcv` and `rcv` gain a `contributions` column ([The Tables](../parquet/tables.md#release-tables)).
 
 **What it means for you:**
 
@@ -44,6 +78,26 @@ The bundle schema moves **`1.2.0 → 1.3.0`**, a **MINOR** release of correction
   the lines ([Known Issues](known-issues.md#guideline-codings-before-1-3-0)).
 - **Every somatic clinical impact SCV, VUS-high, VUS-mid and VUS-low SCV, and `Pathogenic/Likely pathogenic` SCV
   changes**, and so does every VCV and RCV statement coded by a tier or a VUS sub-tier.
+- **Every VCV and RCV record changes**, with its new extensions and `contributions`. Code that reads them needs no
+  change; a check that an aggregate has no `contributions` no longer holds.
+- **Read a bundle's release from the file.** Code that looks a bundle up in `index.json` by its sha256 to learn
+  its release can read `release` instead, for 1.3 bundles. A reader of the line-by-line layout must accept root
+  lines after `schema_version` and ignore the ones it doesn't know ([Bundle Root](../output-reference/overview.md#bundle-root)).
+  A JSON parser reading the whole file needs no change.
+- **Find version bumps and reclassifications with `changeEvent`**, instead of pairing a manifest's deleted keys
+  with the delta's new keys by accession ([Track Change Over Time](../build/track-change.md#use-the-change-events)).
+- **Move a kept copy or a history to 1.3 from the 1.3 checkpoint.** The 1.3 line starts at the same
+  checkpoint as 1.2: monthly `2026-11`, the 2026-10-31 release rebuilt with the 1.3.0 recodes, followed by the
+  November deltas 2026-11-08 to 2026-11-29 built with 1.3.0. A record changed only by the recode is in no 1.3 delta. A copy kept on 1.2 can't take 1.3 deltas (the line check refuses
+  them): download the 1.3 checkpoint monthly and start again. A history built across the lines keeps the 1.2
+  codings of recoded records; recode its older bundles with `recode-1-3-0.py`
+  ([Known Issues](known-issues.md#guideline-codings-before-1-3-0)) or start from the 1.3 checkpoint.
+- **The examples change.** The files under
+  [`examples/`](https://github.com/clingen-data-model/clinvar-gkm/tree/main/examples) are regenerated from the 1.3
+  build: they gain the root fields `release`, `line` and `kind`, and the VCV and RCV examples their version
+  extensions and `contributions` ([Examples](../data-access/examples.md)).
+- **Delta counts.** From the first 1.3 delta, a manifest's `conditionSet` counts can be lower than they would have
+  been under 1.2; no published file changes.
 
 ## 1.2.0 — 2026-11-20 { #120 }
 

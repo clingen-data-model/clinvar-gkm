@@ -58,15 +58,29 @@ if (( START_STEP <= 1 )); then
   fi
 fi
 
-# Step 2: assemble delta NDJSON -> delta bundle (with cleanup)
+# Step 2: assemble delta NDJSON -> delta bundle (with cleanup). The bundle's root carries its release, kind delta and
+# baseline_release; the baseline comes from the query the manifest uses (build-delta-manifest.py --baseline), so the
+# bundle and its manifest agree.
 if (( START_STEP <= 2 )); then
   echo "=== [2/3] assemble delta bundle ==="
   if $DRY_RUN; then
-    echo "  [dry-run] assemble-gkm-dicts.py ${GCS_DELTAS_PATH}/ ${EXPORT_DATE} --output ${DELTA_BUNDLE}"
+    echo "  [dry-run] build-delta-manifest.py --baseline ${EXPORT_DATE}"
+    echo "  [dry-run] assemble-gkm-dicts.py ${GCS_DELTAS_PATH}/ ${EXPORT_DATE} --kind delta --baseline-release <baseline> --output ${DELTA_BUNDLE}"
   else
-    "${PYTHON}" "${SCRIPT_DIR}/assemble-gkm-dicts.py" "${GCS_DELTAS_PATH}/" "${EXPORT_DATE}" --output "${DELTA_BUNDLE}"
+    BASELINE="$("${PYTHON}" "${SCRIPT_DIR}/build-delta-manifest.py" --baseline "${EXPORT_DATE}")" || {
+      echo "ERROR: could not find the baseline release of ${EXPORT_DATE}; nothing was assembled" >&2
+      exit 1
+    }
+    [[ "$BASELINE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || {
+      echo "ERROR: the baseline release of ${EXPORT_DATE} is '${BASELINE}', not a date; nothing was assembled" >&2
+      exit 1
+    }
+    echo "  baseline_release: ${BASELINE}"
+    "${PYTHON}" "${SCRIPT_DIR}/assemble-gkm-dicts.py" "${GCS_DELTAS_PATH}/" "${EXPORT_DATE}" \
+      --kind delta --baseline-release "${BASELINE}" --output "${DELTA_BUNDLE}"
     echo "=== [2/3] validate delta bundle ==="
-    "${SCRIPT_DIR}/validate-bundle.sh" "${DELTA_BUNDLE}" --engine rs || {
+    "${SCRIPT_DIR}/validate-bundle.sh" "${DELTA_BUNDLE}" --engine rs \
+      --release "${EXPORT_DATE}" --kind delta --baseline-release "${BASELINE}" || {
       echo "ERROR: ${DELTA_BUNDLE} failed strict validation; nothing was uploaded. The bundle is kept for inspection." >&2
       exit 1
     }

@@ -183,6 +183,12 @@ CALL `clinvar_ingest.gkm_rcv_statement_proc`(CURRENT_DATE(), FALSE);
 -- NOTE: gkm_json_proc is retired. Its inlined-render tables were never published;
 -- the gkm_dict_* tables are the product and are assembled directly at export time.
 
+-- the release's A/U/D change log, its change events (1.3.0: gkm_change_event, the line's
+-- changeEvent section; after the change log), and the delta payloads (delta_gkm_*)
+CALL `clinvar_ingest.gkm_change_log`(CURRENT_DATE());
+CALL `clinvar_ingest.gkm_change_events`(CURRENT_DATE());
+CALL `clinvar_ingest.gkm_delta_build`(CURRENT_DATE());
+
 ```
 
 

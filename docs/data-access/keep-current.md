@@ -35,9 +35,11 @@ is always the newest release ([Parquet Files](parquet.md)). To rebuild a **past*
 A copy is current when it holds the records of one release. Applying a delta moves it to the next release. Both
 recipes on this page follow the same rules:
 
-1. **Record the release, line and schema version of the copy.** A bundle carries its `schema_version` but no
-   release date. The release comes from `index.json`: a monthly's `source_release`, or a weekly full's or a
-   delta's `release`. The recipes find a bundle's entry in `index.json` by its sha256.
+1. **Record the release, line and schema version of the copy.** From 1.3.0 a bundle names them in its root:
+   `release`, `line` and `schema_version` ([Bundle Root](../output-reference/overview.md#bundle-root)). A bundle
+   before 1.3.0 carries only its `schema_version`, and its release comes from `index.json`: a monthly's
+   `source_release`, or a weekly full's or a delta's `release`. The recipes also find a bundle's entry in
+   `index.json` by its sha256.
 2. **Resolve the line from the root [`index.json`](https://data.clinvar-gkm.org/index.json).** Its `current`
    names the current line (`v1/1.2`). If the copy is on another line, stop: a new line starts from its own
    checkpoint monthly, and its deltas don't apply to the old line's records
@@ -47,7 +49,8 @@ recipes on this page follow the same rules:
    compose a path: a delta moves to `deltas/YYYY-MM/` when its month ends.
 4. **Check the chain.** The first delta's `baseline_release` equals the copy's release, and each later delta's
    `baseline_release` equals the previous delta's `release`. Check each delta's `schema_version` against the
-   copy's, and each download's sha256 against `index.json`.
+   copy's, and each download's sha256 against `index.json`. From 1.3.0 the delta bundle's root says the same:
+   `kind` `delta`, its `line`, and its `baseline_release`.
 5. **Apply each delta in one transaction:** delete every key its [manifest](weekly-deltas.md#manifestjson) lists
    under `sections.<section>.deleted`, delete every key the delta bundle holds, insert the delta bundle's
    records, and record the delta's `release` as the copy's. Deleting the delta's own keys before inserting them
@@ -56,7 +59,9 @@ recipes on this page follow the same rules:
 A new ClinVar version is a new key. SCV, VCV and RCV keys carry the accession's version, so a new version shows
 as a delete of the old key and an add of the new one (`clinvar.submission:SCV000024262.157` deleted,
 `clinvar.submission:SCV000024262.158` added, in the 2026-11-15 delta). The rules above handle it like any other
-delete and add. Proposition keys carry no version.
+delete and add. Proposition keys carry no version. From 1.3.0 the delta's `changeEvent` section pairs the two keys
+as one `versioned` event ([Change Events](../output-reference/change-events.md)); the copy takes those events like
+any other added records, so it keeps every event since the line's checkpoint.
 
 ---
 
@@ -81,8 +86,9 @@ The later blocks run `python3` in this virtual environment. In a new shell, run 
 ### Start from a full bundle { #start-from-a-full-bundle }
 
 Download the newest monthly of the line and load it. `init` looks the file up in the line's `index.json` by its
-sha256, so it knows the release without a date in the file (a monthly is at its `source_release`), and refuses a
-file that isn't listed:
+sha256, so it knows the release even for a bundle before 1.3.0, which has no date in the file (a monthly is at
+its `source_release`), and refuses a file that isn't listed. For a 1.3 bundle it also checks the root's `release`
+and `line` against that entry, and it refuses a delta (`"kind": "delta"`):
 
 ```bash
 curl -fO https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_00-latest.json.gz
@@ -115,7 +121,9 @@ at release 2026-11-15
 `A`, `U` and `D` are the manifest's added, updated and deleted counts; `status` prints the state and the number
 of records. The deltas are downloaded into `gkm-cache/` and kept, so a rerun after an interruption doesn't
 download them again; delete the folder when you no longer need them. The line, chain and schema checks run on
-every manifest before the first delta is applied. Each delta is applied in one transaction, after its download's
+every manifest before the first delta is applied. On a 1.3 line each delta bundle's root is checked too: `kind`
+`delta`, the copy's `line`, and a `baseline_release` equal to the copy's release. The copy keeps the root of its
+newest release, `kind` `full`, as a replayed full would have it, and `verify` hashes that root with the records. Each delta is applied in one transaction, after its download's
 sha256 is checked, so the copy is always at one release.
 
 ### Query the copy { #query-the-copy }
@@ -173,8 +181,10 @@ The published Parquet set is built for one release, the newest, and replaced eve
 ([Parquet Files](parquet.md)). To keep your own tables current without downloading the 4.6 GB set every week,
 start from the published set once, then merge each week's delta into it.
 
-Each of the 20 tables holds **one row per bundle record**, and its `id` column is the record's bundle key (the
-same text). There are no child or join tables: lists and nested objects are LIST and STRUCT columns of the
+Each section's table holds **one row per bundle record**, and its `id` column is the record's bundle key (the
+same text). The `changeEvent` table is merged like the others: a delta's events are all new rows. The one table
+that is not a section, `root_values`, holds the release's root fields instead of records; it is not merged by `id`
+but rewritten with the new release's `release`, and keeps `kind` `full`. There are no child or join tables: lists and nested objects are LIST and STRUCT columns of the
 record's row. So a delta's change to a record is a change to exactly one row of one table, and the merge works
 table by table, by `id`:
 
@@ -269,8 +279,8 @@ EOF
   the 2026-11-15 delta, reports 72 references to propositions the delta doesn't carry. When the seeded test above cut this
   submitter's SCVs from tables holding only the 2026-11-08 delta's records, it found 159,886 SCVs but 9,319 of
   their propositions: the SCVs changed that week, most of their propositions didn't.
-- **It carries no deletes.** A deleted or re-versioned record is only in the manifest, so the old record would
-  stay in your subset.
+- **It carries no deletes.** A deleted or re-versioned record is only in the manifest (and, from 1.3.0, in a
+  change event), so the old record would stay in your subset.
 - **Records leave a subset.** An SCV reclassified from Pathogenic to Uncertain significance no longer matches a
   `classification.name = 'Pathogenic'` filter, so its new version is not selected and its old one is never
   removed.
@@ -305,15 +315,23 @@ alone; applying 1.2 deltas to it would mix 1.1.0 and 1.2.0 records. `keep-curren
 refused: the copy is on v1/1.1 (frozen, superseded by v1/1.2); the current line is v1/1.2. Its deltas don't apply to this copy: start a new one on v1/1.2
 ```
 
-The 1.3 line starts the same way: its first monthly, `2026-12`, is built from the 2026-11-29 release, the last of
-the 1.2 line, and the frozen 1.2 line ends with its own `2026-12` monthly of that release. Its first delta,
-2026-12-06, has `baseline_release` 2026-11-29 and holds ClinVar's changes only: the records 1.3.0 recodes are in
-the 1.3 monthly, not in a delta
-([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)).
+The 1.3 line starts at the same checkpoint as 1.2: its first monthly, `2026-11`, is the 2026-10-31 release rebuilt
+with 1.3.0, and its deltas run from 2026-11-08 (`baseline_release` 2026-10-31). The two lines overlap: 1.2 is frozen
+at 2026-11-22, and 1.3 has its own deltas for the same November releases. A 1.3 delta holds ClinVar's changes only:
+the records 1.3.0 recodes are in the 1.3 monthly, not in a delta
+([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)). So a 1.2 copy can't take 1.3
+deltas at all (`keep-current.py` refuses them by the line check), and if it could, every record changed only by
+the recode would keep its 1.2 coding. Switch by downloading the 1.3 checkpoint monthly and starting a new copy;
+`recode-1-3-0.py` gives a 1.2 bundle 1.3.0's codings, to compare across the lines.
 
 Start a new copy on the new line: `init` from its checkpoint monthly (the line's first monthly; the
 `checkpoint_full` of its deltas' manifests), or `parquet-init` for tables. A copy also stops when a delta's
 `schema_version` differs from the copy's. See Version Lines on [How Releases Work](release-model.md).
+
+!!! warning "Download `keep-current.py` again for the 1.3 line"
+    A copy of the script from the 1.2 docs stops on a 1.3 bundle: it reads only `schema_version` before the first
+    section, and a 1.3 bundle has its [root fields](../output-reference/overview.md#bundle-root) there too. Get the
+    1.3 script ([Get the script](#get-the-script)) before you start a 1.3 copy. It reads 1.2 bundles too.
 
 ### Check your copy { #check-your-copy }
 

@@ -12,7 +12,7 @@ need small rewrites.
 
 !!! note "Prerequisites"
     - **[DuckDB CLI](https://duckdb.org/docs/installation/)**, tested with **1.5.4**. No extension is needed.
-    - **The 2.0 tables**: download all 20 into one folder ([Parquet Files → Download](../data-access/parquet.md#download))
+    - **The 2.0 tables**: download all of them into one folder ([Parquet Files → Download](../data-access/parquet.md#download))
       and start `duckdb` in that folder. The queries name each table by its file name (`'scv.parquet'`) and read
       the four proposition tables with the glob `proposition*.parquet`.
     - **The 1.1 tables**, for the queries marked `-- 1.1` only: a copy you downloaded from

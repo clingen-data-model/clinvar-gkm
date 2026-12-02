@@ -21,7 +21,9 @@ Extensions on the top-level RCV `Statement` record.
 
 | Extension | Type | Description |
 |---|---|---|
-| `clinvarReviewStatus` | string | The aggregate review status derived from the submission level and aggregation outcome. Same value set as VCV. Always present. |
+| `clinvarReviewStatus` | string | The aggregate review status derived from the submission level and aggregation outcome. Same value set as VCV. Absent on the somatic priority-layer statements. |
+| `clinvarRcvId` | string | From 1.3.0. The RCV accession without its version, `rcv_accession.id` (e.g., `RCV001781420`). On every layer's statement. |
+| `clinvarRcvVersion` | string | From 1.3.0. The RCV version, `rcv_accession.version`, as a string (e.g., `1`), the number in the statement id. Always present. |
 
 </div>
 
@@ -29,7 +31,9 @@ Extensions on the top-level RCV `Statement` record.
 
 ```json
 [
-  { "name": "clinvarReviewStatus", "value": "criteria provided, conflicting classifications" }
+  { "name": "clinvarReviewStatus", "value": "criteria provided, conflicting classifications" },
+  { "name": "clinvarRcvId", "value": "RCV001781420" },
+  { "name": "clinvarRcvVersion", "value": "1" }
 ]
 ```
 
@@ -83,3 +87,13 @@ Examples:
 - `Tier II - Potential - prognostic - poor outcome (1)`
 
 The condition/tumor name is not included in the classification label because it is already represented in the proposition's `object` reference.
+
+---
+
+## Contributions
+
+From 1.3.0, `gkm_rcv_statement_proc` also writes each RCV statement's `contributions`, in every layer's temporary
+table and in the incremental carry-forward: one `evaluated` contribution, from
+`rcv_accession_classification.date_last_evaluated` for the layer's statement type, with no `contributor`. ClinVar
+gives an RCV no created or updated date. An RCV with no evaluated date has no `contributions` field. See
+[RCV Statements — Contributions](../../output-reference/rcv-statements.md#contributions).

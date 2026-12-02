@@ -396,6 +396,70 @@ $defs:
         description: The classifications and their submission counts, separated by '; '.
     required: [name, value]
 
+  ExtensionClinvarVcvId:
+    type: object
+    maturity: trial use
+    description: >-
+      The VCV accession identifier without version (e.g., VCV000012582).
+    protectedClassOf: ClinvarVcvStatement
+    properties:
+      name:
+        type: string
+        const: clinvarVcvId
+        description: Must be 'clinvarVcvId'.
+      value:
+        type: string
+        description: The VCV accession identifier without version suffix.
+    required: [name, value]
+
+  ExtensionClinvarVcvVersion:
+    type: object
+    maturity: trial use
+    description: >-
+      The version number of the VCV record (e.g., "69").
+    protectedClassOf: ClinvarVcvStatement
+    properties:
+      name:
+        type: string
+        const: clinvarVcvVersion
+        description: Must be 'clinvarVcvVersion'.
+      value:
+        type: string
+        description: The version number as a string.
+    required: [name, value]
+
+  ExtensionClinvarRcvId:
+    type: object
+    maturity: trial use
+    description: >-
+      The RCV accession identifier without version (e.g., RCV000013455).
+    protectedClassOf: ClinvarRcvStatement
+    properties:
+      name:
+        type: string
+        const: clinvarRcvId
+        description: Must be 'clinvarRcvId'.
+      value:
+        type: string
+        description: The RCV accession identifier without version suffix.
+    required: [name, value]
+
+  ExtensionClinvarRcvVersion:
+    type: object
+    maturity: trial use
+    description: >-
+      The version number of the RCV record (e.g., "12").
+    protectedClassOf: ClinvarRcvStatement
+    properties:
+      name:
+        type: string
+        const: clinvarRcvVersion
+        description: Must be 'clinvarRcvVersion'.
+      value:
+        type: string
+        description: The version number as a string.
+    required: [name, value]
+
   ClinvarAggregateClassification:
     maturity: trial use
     description: >-
@@ -574,6 +638,32 @@ $defs:
             description: >-
               What the submitter did on the date: submitted (last updated), created, or
               evaluated the record.
+
+  ClinvarAggregateContribution:
+    maturity: trial use
+    description: >-
+      A Contribution on a ClinVar VCV or RCV record: when ClinVar created the record or last
+      evaluated its classification, with the date. No contributor, id, name, description, aliases
+      or extensions.
+    allOf:
+      - $refCurie: va-spec:Contribution
+      - type: object
+        required: [activityType, date]
+        properties:
+          id: false
+          name: false
+          description: false
+          aliases: false
+          extensions: false
+          contributor: false
+          activityType:
+            type: string
+            enum:
+              - "created"
+              - "evaluated"
+            description: >-
+              What happened to the record on the date: ClinVar created it, or its classification
+              was last evaluated.
 
   ExtensionClinvarCitationText:
     type: object
@@ -1120,14 +1210,14 @@ $defs:
           layers, a non-contributing evidence line when there are non-contributing items.
           The evidence line's items point to the SCV statements (classification layer) or
           to the lower-layer aggregate statements (priority and aggregate layers).
-      extensions:
+      contributions:
         type: array
-        ordered: false
+        ordered: true
         items:
-          $ref: "#/$defs/ExtensionClinvarReviewStatus"
+          $ref: "#/$defs/ClinvarAggregateContribution"
         description: >-
-          The aggregate review status, in an ExtensionClinvarReviewStatus. Absent on the
-          somatic priority-layer statements.
+          When ClinVar created the record and when its classification was last evaluated, each
+          when ClinVar gives the date.
 
   ClinvarAggregateStatement:
     maturity: trial use
@@ -1138,7 +1228,7 @@ $defs:
       tier. Concrete aggregate statements are ClinvarVcvStatement (across all
       conditions for a variant) and ClinvarRcvStatement (scoped to a single
       condition or condition set). No name, description, aliases, method,
-      contributions, citations, score or direct evidence.
+      citations, score or direct evidence.
     allOf:
       - $refCurie: va-spec:Statement
       - $ref: "#/$defs/ClinvarAggregateStatementProperties"
@@ -1149,7 +1239,6 @@ $defs:
           description: false
           aliases: false
           specifiedBy: false
-          contributions: false
           reportedIn: false
           score: false
           hasEvidence: false
@@ -1171,6 +1260,23 @@ $defs:
       statements as evidence items.
     allOf:
       - $ref: "#/$defs/ClinvarAggregateStatement"
+      - type: object
+        required: [extensions]
+        properties:
+          extensions:
+            type: array
+            ordered: false
+            items:
+              oneOf:
+                - $ref: "#/$defs/ExtensionClinvarReviewStatus"
+                - $ref: "#/$defs/ExtensionClinvarVcvId"
+                - $ref: "#/$defs/ExtensionClinvarVcvVersion"
+            contains:
+              $ref: "#/$defs/ExtensionClinvarVcvVersion"
+            description: >-
+              The VCV accession and its version, in an ExtensionClinvarVcvId and an
+              ExtensionClinvarVcvVersion (required), and the aggregate review status, in an
+              ExtensionClinvarReviewStatus (absent on the somatic priority-layer statements).
 
   ClinvarRcvStatement:
     maturity: trial use
@@ -1187,6 +1293,34 @@ $defs:
       RCV level follow the same priority tier structure as VCV statements.
     allOf:
       - $ref: "#/$defs/ClinvarAggregateStatement"
+      - type: object
+        required: [extensions]
+        properties:
+          extensions:
+            type: array
+            ordered: false
+            items:
+              oneOf:
+                - $ref: "#/$defs/ExtensionClinvarReviewStatus"
+                - $ref: "#/$defs/ExtensionClinvarRcvId"
+                - $ref: "#/$defs/ExtensionClinvarRcvVersion"
+            contains:
+              $ref: "#/$defs/ExtensionClinvarRcvVersion"
+            description: >-
+              The RCV accession and its version, in an ExtensionClinvarRcvId and an
+              ExtensionClinvarRcvVersion (required), and the aggregate review status, in an
+              ExtensionClinvarReviewStatus (absent on the somatic priority-layer statements).
+          contributions:
+            type: array
+            ordered: true
+            items:
+              $ref: "#/$defs/ClinvarAggregateContribution"
+              properties:
+                activityType:
+                  const: evaluated
+            description: >-
+              When the RCV's classification was last evaluated, when ClinVar gives the date. RCVs
+              have no created or updated dates.
 
   ClinvarStatement:
     maturity: trial use

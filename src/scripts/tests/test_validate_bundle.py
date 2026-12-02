@@ -60,7 +60,7 @@ def test_records_keep_keys_containing_dots(tmp_path):
     )
     seen = []
     assert list(module.records(path, seen)) == [
-        ("schema_version", None, VERSION),
+        (None, "schema_version", VERSION),
         ("location", "ga4gh:SL.x", {"a": {"b": 1}}),
         ("condition", "clinvar.trait:1", {"c": [1, {"d": 2}]}),
         ("scv", "clinvar.submission:SCV1.2", {"e": 3}),
@@ -84,10 +84,13 @@ def stubbed_release(tmp_path):
         path.chmod(0o755)
     # release-gkm-delta.sh runs the two .py files with python3, so they log from Python instead.
     py = f'import os, sys\nopen({str(log)!r}, "a").write(os.path.basename(sys.argv[0]) + "\\n")\n'
-    (scripts / "assemble-gkm-dicts.py").write_text(py)
-    (scripts / "build-delta-manifest.py").write_text(py)
+    (scripts / "assemble-gkm-dicts.py").write_text(
+        py + f'open({str(tmp_path / "assemble-args")!r}, "w").write(" ".join(sys.argv[1:]))\n')
+    # --baseline prints the release's baseline (schema_on), as the real script does from BigQuery.
+    (scripts / "build-delta-manifest.py").write_text(
+        py + 'if sys.argv[1:2] == ["--baseline"]:\n    print(os.environ.get("FAKE_BASELINE", "2025-12-25"))\n')
 
-    def run(validate_exit, *args):
+    def run(validate_exit, *args, baseline="2025-12-25"):
         (scripts / "validate-bundle.sh").write_text(f'{stub}echo "$*" > "{tmp_path}/validate-args"\nexit {validate_exit}\n')
         (scripts / "validate-bundle.sh").chmod(0o755)
         log.write_text("")
@@ -95,7 +98,7 @@ def stubbed_release(tmp_path):
             [scripts / "release-gkm-delta.sh", "2026-01-01", "v0", *args],
             capture_output=True,
             text=True,
-            env={"PATH": f"{bin_dir}:/usr/bin:/bin", "STAGE_DIR": str(tmp_path)},
+            env={"PATH": f"{bin_dir}:/usr/bin:/bin", "STAGE_DIR": str(tmp_path), "FAKE_BASELINE": baseline},
         )
         return result.returncode, result.stdout + result.stderr, log.read_text().split()
 
@@ -118,7 +121,22 @@ def test_passed_validation_uploads_after_it(stubbed_release):
 def test_delta_is_validated_with_rs(stubbed_release, tmp_path):
     code, _, _ = stubbed_release(0, "--no-upload")
     assert code == 0
-    assert (tmp_path / "validate-args").read_text().split()[-2:] == ["--engine", "rs"]
+    assert (tmp_path / "validate-args").read_text().split()[1:] == [
+        "--engine", "rs", "--release", "2026-01-01", "--kind", "delta", "--baseline-release", "2025-12-25"]
+
+
+def test_delta_is_assembled_with_the_manifests_baseline(stubbed_release, tmp_path):
+    code, _, calls = stubbed_release(0, "--no-upload")
+    assert code == 0
+    assert calls[2:4] == ["build-delta-manifest.py", "assemble-gkm-dicts.py"]
+    assert (tmp_path / "assemble-args").read_text().split()[1:6] == [
+        "2026-01-01", "--kind", "delta", "--baseline-release", "2025-12-25"]
+
+
+def test_a_release_without_a_baseline_assembles_nothing(stubbed_release):
+    code, out, calls = stubbed_release(0, "--no-upload", baseline="")
+    assert code == 1 and "nothing was assembled" in out
+    assert "assemble-gkm-dicts.py" not in calls and "validate-bundle.sh" not in calls
 
 
 def test_build_then_publish_validates_once_and_uploads_once(stubbed_release):

@@ -9,7 +9,12 @@
 -- `tables` mirrors the catvar+scv+rcv/vcv-output subset of gkm_change_log's `tracked`
 -- array (name + pk expression). Keep in sync. The rcv/vcv `_agg` intermediates are
 -- intentionally excluded (same as gkm_change_log): only the published dict/proposition/
--- evidence_line outputs get delta payloads.
+-- evidence_line outputs get delta payloads. gkm_change_log's row filters need no copy here:
+-- a filtered-out row is never A or U in the log, so it is never selected.
+--
+-- Change events (1.3.0): {S}.delta_gkm_change_event = this release's rows of
+-- {S}.gkm_change_event (gkm_change_events, which must have run). An event is never updated or
+-- deleted, so a delta holds this release's events only, all as adds.
 -- ============================================================================
 CREATE OR REPLACE PROCEDURE `clinvar_ingest.gkm_delta_build`(on_date DATE)
 BEGIN
@@ -43,7 +48,7 @@ BEGIN
   DECLARE t STRUCT<name STRING, pk STRING>;
   DECLARE q STRING;
 
-  FOR rec IN (SELECT s.schema_name FROM `clinvar_ingest.schema_on`(on_date) AS s)
+  FOR rec IN (SELECT s.schema_name, s.release_date FROM `clinvar_ingest.schema_on`(on_date) AS s)
   DO
     SET i = 0;
     WHILE i < ARRAY_LENGTH(tables) DO
@@ -63,5 +68,10 @@ BEGIN
       SET q = REPLACE(q, '{S}', rec.schema_name);
       EXECUTE IMMEDIATE q;
     END WHILE;
+
+    EXECUTE IMMEDIATE FORMAT("""
+      CREATE OR REPLACE TABLE `%s.delta_gkm_change_event` AS
+      SELECT * FROM `%s.gkm_change_event` WHERE release = %T
+    """, rec.schema_name, rec.schema_name, rec.release_date);
   END FOR;
 END;
