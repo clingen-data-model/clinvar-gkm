@@ -27,7 +27,7 @@ project's Google Cloud resources, and publish to the public R2 bucket. The [Pipe
     - **GCS.** Steps 1 and 2 write NDJSON to `gs://clinvar-gkm/`, and the assembler deletes the prefix it read
       (unless `--keep-source`). `gkm-dicts/` and `gkm-deltas/` are the release scripts' staging prefixes; a hand
       run uses a prefix of its own.
-    - **R2.** Steps 3–5 write to the **live** version line (`R2_LINE`, default `v1/1.2/`) and regenerate its
+    - **R2.** Steps 3–5 write to the **live** version line (`R2_LINE`, default `v1/1.3/`) and regenerate its
       `index.json`, which every reader sees. `--dry-run` prints the writes instead, and `--no-upload` stops before R2.
 
 - **Repository** — a clone with its submodules (`git submodule update --init --recursive`); validation reads the
@@ -62,7 +62,7 @@ project's Google Cloud resources, and publish to the public R2 bucket. The [Pipe
   tree are ready.
 - **`curl` and `shasum`** — installed on macOS; on Linux, `shasum` comes with Perl.
 - **Environment variables** (all optional):
-    - `R2_LINE` — the version line written (default `v1/1.2/`)
+    - `R2_LINE` — the version line written (default `v1/1.3/`)
     - `STAGE_DIR` — where bundles and the Parquet build are staged (default `/tmp`); a full bundle is about 5 GB,
       and the Parquet build needs about 25 GB free
     - `PROJECT_ID` — the GCP project of `run-release.sh` and `check-cloud-vrsify.sh` (default `clingen-dev`)

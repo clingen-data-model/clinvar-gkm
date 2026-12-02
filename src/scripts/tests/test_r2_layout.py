@@ -117,11 +117,12 @@ def test_index_shape_and_checkpoint():
 
 
 def test_root_versions():
-    root = R.build_root("1.2.0", "t")
-    assert root["current"] == "v1/1.2"
+    root = R.build_root("1.3.0", "t")
+    assert root["current"] == "v1/1.3"
     cur = [v for v in root["versions"].values() if v["status"] == "current"]
-    assert cur == [root["versions"]["1.2"]] and cur[0]["index"] == "v1/1.2/index.json" and cur[0]["schema"] == "1.2.0"
-    v11, v10 = root["versions"]["1.1"], root["versions"]["1.0"]
+    assert cur == [root["versions"]["1.3"]] and cur[0]["index"] == "v1/1.3/index.json" and cur[0]["schema"] == "1.3.0"
+    v12, v11, v10 = root["versions"]["1.2"], root["versions"]["1.1"], root["versions"]["1.0"]
+    assert (v12["status"], v12["schema"], v12["superseded_by"]) == ("frozen", "1.2.0", "v1/1.3")
     assert (v11["status"], v11["schema"], v11["superseded_by"]) == ("frozen", "1.1.0", "v1/1.2")
     assert (v10["status"], v10["schema"], v10["superseded_by"]) == ("frozen", "1.0.1", "v1/1.1")
     assert all(v["status"] in ("current", "frozen") and "eol" not in v for v in root["versions"].values())
@@ -363,7 +364,7 @@ def _line_11_at_freeze():
 def test_freeze_refuses_the_current_line():
     state, shas, index = _line_11_at_freeze()
     try:
-        R.plan_freeze(state, N, shas=shas, index=index, now="t")
+        R.plan_freeze(state, R.CURRENT_LINE, shas=shas, index=index, now="t")
     except SystemExit as e:
         assert "not a frozen line" in str(e)
     else:
