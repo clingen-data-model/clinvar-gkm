@@ -17,7 +17,7 @@ The counts and versions shown are from the **2026-11-15 release**. ClinVar updat
 
 The console runs SQL **in your browser**, against the published Parquet tables of the current release. Open it on [Query with SQL](../parquet/index.md), paste a query below into the text box, and press **Run**.
 
-Each query names the table by its URL under `https://data.clinvar-gkm.org/v1/1.2/parquet/`, the current line's tables, so it runs unchanged in the console and in DuckDB on your machine. The console runs one query every 10 seconds and stops any query that runs longer than 15 seconds; each query in Steps 2 to 4 reads only a few small parts of the files and finishes in a few seconds. If one is stopped, wait for the countdown and press **Run** again.
+Each query names the table by its URL under `https://data.clinvar-gkm.org/v1/1.3/parquet/`, the current line's tables, so it runs unchanged in the console and in DuckDB on your machine. The console runs one query every 10 seconds and stops any query that runs longer than 15 seconds; each query in Steps 2 to 4 reads only a few small parts of the files and finishes in a few seconds. If one is stopped, wait for the countdown and press **Run** again.
 
 ## Step 2: Find the variant
 
@@ -25,7 +25,7 @@ ClinVar's variation 10 has the id `clinvar:10` in the `variation` table:
 
 ```sql
 SELECT id, name
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/variation.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/variation.parquet'
 WHERE id = 'clinvar:10';
 ```
 
@@ -44,7 +44,7 @@ ClinVar's classification of the variant, the summary at the top of its ClinVar p
 SELECT id,
        classification.name AS classification,
        quality.name AS quality
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/vcv.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/vcv.parquet'
 WHERE id >= 'VCV000000010.' AND id < 'VCV000000010/'   -- ids that start with VCV000000010.
 ORDER BY id;
 ```
@@ -77,7 +77,7 @@ The overall pathogenicity call is *Conflicting classifications of pathogenicity*
 SELECT id,
        [e.value_string FOR e IN extensions IF e.name = 'clinvarReviewStatus'][1] AS review_status,
        [e.value_string FOR e IN classification.extensions IF e.name = 'conflictingExplanation'][1] AS submissions
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/vcv.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/vcv.parquet'
 WHERE id >= 'VCV000000010.' AND id < 'VCV000000010/'
   AND id LIKE '%-G-PATH';
 ```
@@ -91,7 +91,7 @@ What a statement claims (this variant causes these conditions) is its **proposit
 
 ```sql
 SELECT id, subject, predicate, object
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/propositionPathogenicity.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/propositionPathogenicity.parquet'
 WHERE id = 'VCV000000010-G-PATH';
 ```
 
@@ -109,7 +109,7 @@ The queries run unchanged in the DuckDB CLI: start `duckdb` and paste one in, or
 ```bash
 duckdb -c "
 SELECT id, classification.name AS classification, quality.name AS quality
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/vcv.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/vcv.parquet'
 WHERE id >= 'VCV000000010.' AND id < 'VCV000000010/'
 ORDER BY id"
 ```
@@ -120,11 +120,11 @@ Joins can take longer than the console's 15-second limit, so run them on your ma
 duckdb -c "
 SELECT c.name AS condition
 FROM (SELECT object
-      FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/propositionPathogenicity.parquet'
+      FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/propositionPathogenicity.parquet'
       WHERE id = 'VCV000000010-G-PATH') p
-JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/conditionSet.parquet' cs ON cs.id = p.object
+JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/conditionSet.parquet' cs ON cs.id = p.object
 CROSS JOIN unnest(cs.concepts) AS t(member)
-JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/condition.parquet' c ON c.id = member.id
+JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/condition.parquet' c ON c.id = member.id
 ORDER BY condition"
 ```
 
@@ -150,7 +150,7 @@ The Parquet tables are built from the **bundle**: one JSON file in which each re
 A delta's path changes when its month ends, so this looks it up in the line's `index.json`, then downloads it:
 
 ```bash
-DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
 import json, sys
 index = json.load(sys.stdin)
 deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]

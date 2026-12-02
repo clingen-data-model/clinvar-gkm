@@ -101,6 +101,7 @@ own `schema_version`, and `--version-property schema_version`:
 
 | Bundle `schema_version` | `--bundle-schema` |
 | --- | --- |
+| `1.3.0` (line `v1/1.3/`) | `https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json` |
 | `1.2.0` (line `v1/1.2/`) | `https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json` |
 | `1.1.0` (line `v1/1.1/`) | `https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json` |
 
@@ -254,8 +255,8 @@ you need only part of a release, cut a mini-bundle instead.
 
 | The week | How |
 | --- | --- |
-| The newest release | Already published at `v1/1.2/parquet/`; see [Parquet Files](../data-access/parquet.md) |
-| A week in the current month | Download its weekly full from `v1/1.2/weekly/` ([Weekly Full Bundles](../data-access/weekly-full.md)) and `build --full` it |
+| The newest release | Already published at `v1/1.3/parquet/`; see [Parquet Files](../data-access/parquet.md) |
+| A week in the current month | Download its weekly full from `v1/1.3/weekly/` ([Weekly Full Bundles](../data-access/weekly-full.md)) and `build --full` it |
 | Any earlier week | Rebuild that week's full bundle from a monthly plus deltas (below), then `build --full` it |
 
 Building any full bundle takes about 3.5 hours on a 16 GB machine, or 40 minutes on a large one
@@ -269,7 +270,7 @@ Weekly fulls are kept only for the current month. For an earlier week, download
 (3.9 or later, standard library), in bash or zsh:
 
 ```bash
-curl -fsSO --retry 5 https://clinvar-gkm.org/1.2/assets/scripts/replay-bundle.py
+curl -fsSO --retry 5 https://clinvar-gkm.org/1.3/assets/scripts/replay-bundle.py
 python3 replay-bundle.py --release 2026-11-15 --plan
 ```
 

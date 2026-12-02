@@ -2,7 +2,7 @@
 
 Links: [Monthly Full Bundles](monthly-full.md) · [Weekly Full Bundles](weekly-full.md) · [Weekly Deltas](weekly-deltas.md) · [How Releases Work](release-model.md)
 
-Older release lines (1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
+Older release lines (1.2.0, 1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
 
 !!! tip "Want to query the files, not just download them?"
     This page covers where the Parquet files live and how to keep a set current. [**Query the Data**](../parquet/index.md) teaches querying them: a live in-browser console, every table's columns, how the tables join, and runnable recipes.
@@ -10,15 +10,15 @@ Older release lines (1.1.x, 1.0.1) are on [Previous Releases](previous-releases.
 !!! info "Parquet is derived from the bundle and overwritten every release"
     The JSON bundles are the release record. Parquet is a convenience: the tables hold the bundle's records, and the bundle can be rebuilt from them. **One** Parquet dataset is published per release line, rebuilt every release (weekly) from the newest weekly release and overwritten in place. There are no dated, per-delta or archived Parquet sets.
 
-!!! note "The 1.1 tables were removed when the 1.1 line was frozen"
-    The 1.1 line's set, at `v1/1.1/parquet/` (22 tables exported from BigQuery for the 2026-10-24 release), was deleted on 2026-11-23, when `v1/1.1/` was frozen: a frozen line keeps its bundles and no Parquet. To get tables for a 1.1 release, build them from its bundle; see [Parquet for Previous Releases](../parquet/previous-releases.md). The 1.1 tables had different columns; see [Moving from the 1.1 Tables](../parquet/migrating-from-1.1.md).
+!!! note "A frozen line keeps no Parquet"
+    The 1.1 line's set, at `v1/1.1/parquet/` (22 tables exported from BigQuery for the 2026-10-24 release), was deleted on 2026-11-23, when `v1/1.1/` was frozen: a frozen line keeps its bundles and no Parquet. To get tables for a 1.1 release, build them from its bundle; see [Parquet for Previous Releases](../parquet/previous-releases.md). The 1.1 tables had different columns; see [Moving from the 1.1 Tables](../parquet/migrating-from-1.1.md). The 1.2 line's set, at `v1/1.2/parquet/`, is deleted the same way once the 1.3 set is published; build tables for a 1.2 release from its bundle.
 
-    This page describes the 1.2 line's set, at `v1/1.2/parquet/`: the tables that [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) 2.0 builds from each release's bundle, one per bundle section (20 in 1.2, 21 from 1.3.0) and, from 1.3.0, `root_values`. Parquet is built only from the bundle, never from BigQuery.
+    This page describes the 1.3 line's set, at `v1/1.3/parquet/`: the tables that [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) 2.0 builds from each release's bundle, one per bundle section (21 from 1.3.0, 20 in 1.2) and, from 1.3.0, `root_values`. Parquet is built only from the bundle, never from BigQuery.
 
-The dataset lives at one stable path, `v1/1.2/parquet/`, one file per section, with a `manifest.json` and a `table-spec.json` beside it:
+The dataset lives at one stable path, `v1/1.3/parquet/`, one file per section, with a `manifest.json` and a `table-spec.json` beside it:
 
 ```text
-v1/1.2/parquet/
+v1/1.3/parquet/
   {section}.parquet      one file per bundle section: 21 from 1.3.0 (with changeEvent), 20 before
   root_values.parquet    from 1.3.0: the bundle's root fields (release, line, kind), one row each
   manifest.json          build date, source release and dataset, builder, schema version, each file's size, rows and sha256,
@@ -79,7 +79,7 @@ Download individual sections or all files at once:
 ??? example "Download sections with curl"
     ```bash
     # The one published Parquet dataset, overwritten every release; manifest.json names its release.
-    BASE="https://data.clinvar-gkm.org/v1/1.2/parquet"
+    BASE="https://data.clinvar-gkm.org/v1/1.3/parquet"
     mkdir -p clinvar-gkm-parquet && cd clinvar-gkm-parquet
     curl -fO "${BASE}/manifest.json"
     curl -fO "${BASE}/table-spec.json"

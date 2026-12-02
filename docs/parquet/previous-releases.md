@@ -1,6 +1,6 @@
 # Parquet for Previous Releases
 
-From release 1.2.0, only the current line (`v1/1.2/`) has published Parquet. A frozen line keeps its bundles and
+From release 1.2.0, only the current line (now `v1/1.3/`) has published Parquet. A frozen line keeps its bundles and
 no Parquet ([ADR 0008](../decisions/0008-bundles-are-the-public-record.md)): the bundle is the record, and the
 tables are derived from it. This page shows how to build the tables of a frozen line yourself, with
 [`gkm-bundle-parquet`](build-your-own.md) 2.0.0 and a column set ClinVar-GKM publishes, so that you get compact
@@ -8,6 +8,7 @@ tables and can prove that no value was lost.
 
 | Line | Bundle `schema_version` | Build its Parquet |
 | --- | --- | --- |
+| `v1/1.2/` | `1.2.0` | with no column set: the 1.2.0 schema's default is the 1.2 line's published tables; see [Build Your Own Tables and Mini-Bundles](build-your-own.md) |
 | `v1/1.1/` | `1.1.0` | with the [1.1.0 column set](#the-110-column-set), on this page |
 | `v1/1.0/` | `1.0.1` | not supported: build from the `v1/1.1/` bundle of the same release; see [The 1.0 line](#the-10-line) |
 
@@ -49,7 +50,7 @@ completes kept every value, and the round-trip check below proves it record by r
 | | |
 | --- | --- |
 | File | [`clinvar-gkm-1.1.0.columns.yaml`](../assets/column-sets/clinvar-gkm-1.1.0.columns.yaml) |
-| URL | `https://clinvar-gkm.org/1.2/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml` |
+| URL | `https://clinvar-gkm.org/1.3/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml` |
 | For | bundles of `schema_version` `1.1.0`: every bundle in `v1/1.1/` |
 | Schema it pairs with | `--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json` |
 | Tool | `gkm-bundle-parquet` 2.0.0 |
@@ -121,7 +122,7 @@ page hold no `#` comments: zsh, unlike bash, reads `#` in a pasted command as te
 ```bash
 uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-0928.json.gz \
     --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json \
-    --column-set https://clinvar-gkm.org/1.2/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
+    --column-set https://clinvar-gkm.org/1.3/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
     --out parquet/
 ```
 

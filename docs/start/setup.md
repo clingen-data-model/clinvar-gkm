@@ -41,7 +41,7 @@ Nothing here needs an account or credentials: the data is public at `https://dat
 Every bundle, full or delta, has a `.sha256` file beside it. This downloads the newest weekly delta of the line (a few MB; its path is looked up in `index.json`, because a delta moves when its month ends) and its checksum file, then checks it with whichever command your system has:
 
 ```bash
-DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | jq -r '.deltas | max_by(.release) | .bundle.path')
+DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | jq -r '.deltas | max_by(.release) | .bundle.path')
 curl -fO "https://data.clinvar-gkm.org/${DELTA}"
 curl -fO "https://data.clinvar-gkm.org/${DELTA}.sha256"
 

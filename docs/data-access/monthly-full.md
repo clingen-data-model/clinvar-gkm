@@ -2,13 +2,13 @@
 
 Links: [Weekly Full Bundles](weekly-full.md) · [Weekly Deltas](weekly-deltas.md) · [Parquet Files](parquet.md) · [How Releases Work](release-model.md)
 
-Older release lines (1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
+Older release lines (1.2.0, 1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
 
 The official monthly full bundle is a gzip-compressed JSON file containing every variation, statement, proposition, condition, and supporting reference record for a release. It lines up with ClinVar's monthly `ClinVarVCVRelease_YYYY-MM`: `clinvar-gkm_YYYY-MM` is built from the newest weekly release **before** ClinVar's monthly cut, and the line's `index.json` names that release as the monthly's `source_release`. For example, the `2026-11` monthly has `source_release` `2026-10-31`. From 1.3.0 the file says so itself: a monthly is a copy of the weekly full of its `source_release`, so its root has `"release"` set to that date and `"kind": "full"`, never its month label ([Bundle Root](../output-reference/overview.md#bundle-root)).
 
 `clinvar-gkm_00-latest.json.gz` is a stable URL for the newest monthly. Monthlies are kept for good: at the end of each year they move to `archive/YYYY/` ([Directory Structure](release-model.md#directory-structure), [Month and Year Rollover](release-model.md#month-and-year-rollover)). Monthlies and deltas are the durable record: every past week can be rebuilt from them ([Rebuild a past week](weekly-deltas.md#rebuild-a-past-week)).
 
-The 1.2 line starts with one **checkpoint monthly**, the first 1.2.0 full (`2026-11`), and adds a monthly for every ClinVar monthly after it. The monthlies before it (`2026-07` to `2026-10`, schema 1.1.0) stay in the frozen line `v1/1.1/`, unchanged; see [Version Lines](release-model.md#version-lines).
+The 1.3 line starts with one **checkpoint monthly**, the first 1.3.0 full (`2026-11`, the same checkpoint as 1.2: the 2026-10-31 release rebuilt with 1.3.0), and adds a monthly for every ClinVar monthly after it. The monthlies before it stay in the frozen lines, unchanged: `2026-07` to `2026-10` (schema 1.1.0) in `v1/1.1/`, and 1.2's own `2026-11` (schema 1.2.0) in `v1/1.3/`; see [Version Lines](release-model.md#version-lines).
 
 <div class="r2-browser" data-r2-type="monthly"></div>
 
@@ -20,11 +20,11 @@ The 1.2 line starts with one **checkpoint monthly**, the first 1.2.0 full (`2026
 ??? example "Download a monthly full with curl"
     ```bash
     # Newest official monthly full (stable URL)
-    curl -fO https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_00-latest.json.gz
+    curl -fO https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz
 
     # Or a specific month of the current year, with its checksum
-    curl -fO https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_2026-11.json.gz
-    curl -fO https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_2026-11.json.gz.sha256
+    curl -fO https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_2026-11.json.gz
+    curl -fO https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_2026-11.json.gz.sha256
     sha256sum -c clinvar-gkm_2026-11.json.gz.sha256      # macOS: shasum -a 256 -c
 
     # Decompress, only if you need the plain file: it is 68.5 GB, and gunzip -c streams it instead
@@ -35,7 +35,7 @@ The 1.2 line starts with one **checkpoint monthly**, the first 1.2.0 full (`2026
     ```python
     import urllib.request
 
-    BASE = "https://data.clinvar-gkm.org/v1/1.2"
+    BASE = "https://data.clinvar-gkm.org/v1/1.3"
 
     # Download the newest official monthly full bundle
     urllib.request.urlretrieve(

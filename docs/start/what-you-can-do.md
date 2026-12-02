@@ -593,14 +593,14 @@ SELECT p.subject                                  AS variant,
        p.geneContextQualifier.name                AS gene,
        p.predicate,
        coalesce(t.name, (SELECT string_agg(m.name, ' + ' ORDER BY m.name)
-                         FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/therapy.parquet' m
+                         FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/therapy.parquet' m
                          WHERE list_contains(g.concepts, m.id)))   AS therapy,
        tumor.name                                 AS tumor_type,
        count(*)                                   AS scvs
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/propositionSomaticClinicalImpact.parquet' p
-LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/therapy.parquet'      t ON t.id = p.object
-LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/therapyGroup.parquet' g ON g.id = p.object
-LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/condition.parquet'    tumor ON tumor.id = p.conditionQualifier
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/propositionSomaticClinicalImpact.parquet' p
+LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/therapy.parquet'      t ON t.id = p.object
+LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/therapyGroup.parquet' g ON g.id = p.object
+LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/condition.parquet'    tumor ON tumor.id = p.conditionQualifier
 WHERE p.type = 'VariantTherapeuticResponseProposition'
 GROUP BY ALL
 ORDER BY gene, therapy;
@@ -748,7 +748,7 @@ curl -f --retry 5 -O "https://data.clinvar-gkm.org/$M" -O "https://data.clinvar-
 shasum -a 256 -c clinvar-gkm_2026-07.json.gz.sha256
 uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm_2026-07.json.gz \
     --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json \
-    --column-set https://clinvar-gkm.org/1.2/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
+    --column-set https://clinvar-gkm.org/1.3/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
     --driver vcv --where "regexp_matches(id, '-G-PATH$')" --max-depth 0 \
     --out vcv-2026-07/
 ```
@@ -799,7 +799,7 @@ benign or likely benign. Add `AND accession = 'VCV000066284'` to the `WHERE` cla
       earlier releases transformed, which is [on the roadmap](../reference/roadmap.md).
     - **It compares two snapshots.** To see each step in between, compare consecutive releases, or read the
       weekly deltas' manifests as in [A weekly reclassification alert](#weekly-alert).
-    - **The two releases are from different lines.** The 2026-07 monthly has schema 1.1.0, today's tables 1.2.0.
+    - **The two releases are from different lines.** The 2026-07 monthly has schema 1.1.0, today's tables 1.3.0.
       The VCV ids and `classification.name` are the same in both; other columns can differ
       ([Parquet for Previous Releases](../parquet/previous-releases.md)).
 

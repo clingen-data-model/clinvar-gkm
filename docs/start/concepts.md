@@ -74,4 +74,4 @@ A new release follows each ClinVar weekly release. Each one is published as:
 - a **delta**: only the records added or changed since the previous release, usually a few MB, with a manifest that also lists the records deleted. A monthly plus the deltas after it gives the state at any later week.
 - one set of **Parquet** tables, rebuilt from the newest release.
 
-Releases belong to a **version line**, a folder such as `v1/1.2/`. A change to the format starts a new line, and the old one is frozen and kept. See [How Releases Work](../data-access/release-model.md) and [Choose Your Data](choose-your-data.md).
+Releases belong to a **version line**, a folder such as `v1/1.3/`. A change to the format starts a new line, and the old one is frozen and kept. See [How Releases Work](../data-access/release-model.md) and [Choose Your Data](choose-your-data.md).

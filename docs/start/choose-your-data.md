@@ -10,11 +10,11 @@ Sizes are from the line's `index.json` and Parquet `manifest.json` for the **202
 
 | Data | Size | Updated | Good for | Where |
 | --- | --- | --- | --- | --- |
-| **Published Parquet tables** | One table per bundle section (21 from 1.3.0), 5 KB to 1.7 GB each, 4.6 GB in all; most questions need two or three ([sizes](#parquet-table-sizes)) | Every weekly release; one set, overwritten | SQL in DuckDB, Python, R or Spark; the browser console; questions about the current data | [Parquet Files](../data-access/parquet.md) |
+| **Published Parquet tables** | One table per bundle section (21 from 1.3.0) and `root_values`, 5 KB to 1.7 GB each, 4.6 GB in all; most questions need two or three ([sizes](#parquet-table-sizes)) | Every weekly release; one set, overwritten | SQL in DuckDB, Python, R or Spark; the browser console; questions about the current data | [Parquet Files](../data-access/parquet.md) |
 | **Weekly full bundle** | 4.9 GB compressed, 68.5 GB decompressed | Every weekly release; kept for the current month only | The newest state as JSON; loading records into the GA4GH libraries | [Weekly Full Bundles](../data-access/weekly-full.md) |
 | **Official monthly full bundle** | 4.9 GB compressed, 68.5 GB decompressed | Once a month, lined up with ClinVar's monthly release; kept for good | A fixed snapshot to cite or reproduce; the starting point for deltas | [Monthly Full Bundles](../data-access/monthly-full.md) |
 | **Monthly plus weekly deltas** | One monthly (4.9 GB), then one delta a week: usually 2 to 30 MB, up to about 150 MB | Every weekly release | Keeping a local copy current without downloading 4.9 GB a week; seeing exactly what changed each week | [Weekly Deltas](../data-access/weekly-deltas.md), [Keep Your Data Current](../data-access/keep-current.md) |
-| **Previous releases** | About 4.8 GB per monthly; deltas as above | Frozen: never change | Data in an older schema (1.1.x, 1.0.1), for work that was built on it | [Previous Releases](../data-access/previous-releases.md) |
+| **Previous releases** | About 4.8 GB per monthly; deltas as above | Frozen: never change | Data in an older schema (1.2.0, 1.1.x, 1.0.1), for work that was built on it | [Previous Releases](../data-access/previous-releases.md) |
 | **Build your own** | Your choice: from a mini-bundle of one variant or one submitter to every table of a release | Whenever you run it | Parquet for an earlier release; a subset of ClinVar as a self-contained bundle; your own column set | [Build Your Own Dataset](../build/index.md) |
 
 **Where to start:** query the published Parquet. The [Quick Start](quick-start.md) runs SQL in your browser with nothing to download; after that, download the two or three tables your question needs. To see the JSON format, download a weekly delta (a few MB) before a full bundle.
@@ -62,14 +62,14 @@ These read the live index files. They need `curl` and `jq` ([Set Up Your Tools](
 
 ```bash
 # Every Parquet table: file, size in bytes, rows
-curl -fsS https://data.clinvar-gkm.org/v1/1.2/parquet/manifest.json \
+curl -fsS https://data.clinvar-gkm.org/v1/1.3/parquet/manifest.json \
   | jq -r '.tables[] | [.file, .size, .rows] | @tsv'
 
 # The full bundles of the current line, monthly and weekly: path, size in bytes
-curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json \
+curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json \
   | jq -r '(.datasets.monthly[], .datasets.weekly[]) | [.path, .size] | @tsv'
 
 # This year's weekly deltas: release, size in bytes
-curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json \
+curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json \
   | jq -r '.deltas[] | [.release, .bundle.size] | @tsv'
 ```
