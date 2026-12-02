@@ -64,7 +64,7 @@ new line folder, `v1/1.2/`, and `v1/1.1/` is frozen with `"superseded_by": "v1/1
 
 1.3.0 is a MINOR line, `v1/1.3/`, started from a checkpoint monthly like 1.2.0. It corrects codings (a correction
 that rewrites published bundles) and adds optional fields: the bundle's root fields, the `changeEvent` section, and
-the VCV and RCV version extensions and `contributions` ([Changelog](changelog.md#unreleased-130)). The schema
+the VCV and RCV version extensions and `contributions` ([Changelog](changelog.md#130)). The schema
 change is additive, but the 1.2 copies of the published scripts `keep-current.py`, `track-history.py` and
 `replay-bundle.py` stop on the root fields of a 1.3 bundle; download the 1.3 versions.
 
