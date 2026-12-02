@@ -11,7 +11,7 @@ line, without building anything ([Use the change events](#use-the-change-events)
     - **Python 3.9 or later** (tested with 3.14.5) and the **`duckdb`** Python package (tested with 1.5.4):
 
         ```bash
-        curl -fsSO https://clinvar-gkm.org/1.2/assets/scripts/track-history.py
+        curl -fsSO https://clinvar-gkm.org/1.3/assets/scripts/track-history.py
         python3 -m venv .venv
         . .venv/bin/activate
         pip install duckdb==1.5.4
@@ -176,7 +176,7 @@ version and the add of the next. Counted by submitter, with the submitters' name
 `submitter` table (a 0.1 MB file):
 
 ```bash
-curl -fO https://data.clinvar-gkm.org/v1/1.2/parquet/submitter.parquet
+curl -fO https://data.clinvar-gkm.org/v1/1.3/parquet/submitter.parquet
 python3 - <<'EOF'
 import duckdb
 con = duckdb.connect("clinvar-gkm-history.duckdb", read_only=True)

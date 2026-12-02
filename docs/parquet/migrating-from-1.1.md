@@ -5,7 +5,8 @@
     and the **2026-10-24 release** for the 1.1 tables, the last set the 1.1 line published.
 
 From release **1.2.0**, the published Parquet is built by [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet)
-2.0.0 directly from the JSON bundle, and published at `v1/1.2/parquet/`. It replaces the set exported from BigQuery
+2.0.0 directly from the JSON bundle, and published in the current line's `parquet/` folder (`v1/1.2/parquet/` in
+1.2, `v1/1.3/parquet/` from 1.3.0). It replaces the set exported from BigQuery
 for the 1.1 line, at `v1/1.1/parquet/`. This page calls them the **2.0 tables** and the **1.1 tables**. The
 records are the same; the table layout is not. Every query written for the 1.1 tables needs a review, and most
 need small rewrites.
@@ -58,8 +59,8 @@ need small rewrites.
 | | 1.1 tables | 2.0 tables |
 | --- | --- | --- |
 | Built by | BigQuery `EXPORT DATA` from the pipeline's tables | [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) 2.0.0, from the published bundle |
-| Published at | `v1/1.1/parquet/` | `v1/1.2/parquet/` |
-| Tables | 22 | 20: one per bundle section |
+| Published at | `v1/1.1/parquet/` | the current line's `parquet/`, now `v1/1.3/parquet/` |
+| Tables | 22 | one per bundle section: 20 in 1.2; from 1.3.0, 21 (with `changeEvent`) and `root_values` |
 | Evidence lines | `evidenceLine` (SCV), `vcv_evidenceLine`, `rcv_evidenceLine` | `evidenceLine`, all three kinds |
 | Column names | snake_case derived columns (`proposition_id`, `subject_variant_id`, `location_id`) | the bundle's own property names (`proposition`, `subject`, `location`) |
 | `data` column (the record as a JSON string) | on every table (`value` on `therapy`, `therapyGroup`) | none: every property is a typed column, and the tables rebuild the bundle's records exactly |
@@ -233,9 +234,9 @@ When you need JSON:
 - **The bundle's own records:** read the bundle, or rebuild it from a full set of tables:
 
     ```bash
-    # run from the folder that holds clinvar-gkm-parquet/, the 20 tables and manifest.json
+    # run from the folder that holds clinvar-gkm-parquet/, every table and manifest.json
     curl -f -o clinvar-gkm-parquet/table-spec.json \
-      "https://data.clinvar-gkm.org/v1/1.2/parquet/table-spec.json"
+      "https://data.clinvar-gkm.org/v1/1.3/parquet/table-spec.json"
     uvx gkm-bundle-parquet@2.0.0 rebuild clinvar-gkm-parquet/ -o rebuilt.json.gz
     ```
 

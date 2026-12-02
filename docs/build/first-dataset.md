@@ -42,7 +42,7 @@ changed this week", and the wrong input for "everything about X" (see [What the 
 Submitters are identified by id. Look the id up by name in the published `submitter.parquet`:
 
 ```bash
-curl -fO https://data.clinvar-gkm.org/v1/1.2/parquet/submitter.parquet
+curl -fO https://data.clinvar-gkm.org/v1/1.3/parquet/submitter.parquet
 duckdb -c "SELECT id, name FROM 'submitter.parquet' WHERE name ILIKE 'hema,%'"
 ```
 
@@ -134,7 +134,7 @@ ORDER BY scvs DESC"
 Name the conditions with the published `condition.parquet` (2 MB). The proposition's `object` is a condition id:
 
 ```bash
-curl -fO https://data.clinvar-gkm.org/v1/1.2/parquet/condition.parquet
+curl -fO https://data.clinvar-gkm.org/v1/1.3/parquet/condition.parquet
 duckdb -c "
 SELECT c.name AS condition, count(*) AS scvs
 FROM 'hema/scv.parquet' s

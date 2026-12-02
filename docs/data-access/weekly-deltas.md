@@ -2,16 +2,16 @@
 
 Links: [Monthly Full Bundles](monthly-full.md) · [Weekly Full Bundles](weekly-full.md) · [Parquet Files](parquet.md) · [How Releases Work](release-model.md)
 
-Older release lines (1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
+Older release lines (1.2.0, 1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
 
 <div class="r2-browser" data-r2-type="deltas"></div>
 
 The list groups deltas by year, newest first: the current year is open, and each earlier year is a collapsible list under **Archived years**.
 
-A weekly delta is published for every ClinVar release. Each delta is a bundle, its `.sha256` checksum and its manifest. The current month's deltas sit directly in `v1/1.2/deltas/`; earlier months of the year are in `deltas/YYYY-MM/`, and prior years in `archive/YYYY/deltas/YYYY-MM/`:
+A weekly delta is published for every ClinVar release. Each delta is a bundle, its `.sha256` checksum and its manifest. The current month's deltas sit directly in `v1/1.3/deltas/`; earlier months of the year are in `deltas/YYYY-MM/`, and prior years in `archive/YYYY/deltas/YYYY-MM/`:
 
 ```text
-v1/1.2/deltas/
+v1/1.3/deltas/
   clinvar-gkm-delta_2026-1108.json.gz             added + updated records (same section structure as the full bundle)
   clinvar-gkm-delta_2026-1108.json.gz.sha256
   clinvar-gkm-delta_2026-1108.manifest.json       per-section adds, updates, and deletes for this release
@@ -20,7 +20,7 @@ v1/1.2/deltas/
   clinvar-gkm-delta_2026-1115.manifest.json
 ```
 
-That is the 1.2 line in November 2026. When December's first release is published, November's deltas move to `v1/1.2/deltas/2026-11/`. The frozen 1.1 line shows the finished-month layout, for example `v1/1.1/deltas/2026-09/clinvar-gkm-delta_2026-0928.json.gz`.
+That is the 1.3 line in November 2026, two of its four deltas (2026-11-08 to 2026-11-29). When December's first release is published, November's deltas move to `v1/1.3/deltas/2026-11/`. The frozen 1.1 line shows the finished-month layout, for example `v1/1.1/deltas/2026-09/clinvar-gkm-delta_2026-0928.json.gz`.
 
 A delta's folder changes when its month or year rolls over; its file name and bytes do not. The line's `index.json` lists every delta with its current `bundle.path` and `manifest` path, so look paths up there rather than composing them. Deltas carry no Parquet: Parquet is derived and published only for the latest release ([Parquet Files](parquet.md)).
 
@@ -34,7 +34,7 @@ A delta's folder changes when its month or year rolls over; its file name and by
     # The newest delta, its checksum and its manifest. index.json lists every delta with its current path
     # (a delta moves to its month's folder when the month ends); pick another by its "release" date.
     HOST="https://data.clinvar-gkm.org"
-    read -r BUNDLE MANIFEST <<< "$(curl -fsS "${HOST}/v1/1.2/index.json" | python3 -c '
+    read -r BUNDLE MANIFEST <<< "$(curl -fsS "${HOST}/v1/1.3/index.json" | python3 -c '
     import json, sys
     d = max(json.load(sys.stdin)["deltas"], key=lambda d: d["release"])
     print(d["bundle"]["path"], d["manifest"])')"
@@ -51,7 +51,7 @@ A delta's folder changes when its month or year rolls over; its file name and by
     BASE = "https://data.clinvar-gkm.org"
 
     # The newest delta, from the line's release index
-    index = json.load(urllib.request.urlopen(f"{BASE}/v1/1.2/index.json"))
+    index = json.load(urllib.request.urlopen(f"{BASE}/v1/1.3/index.json"))
     newest = max(index["deltas"], key=lambda d: d["release"])
     for path in (newest["bundle"]["path"], newest["manifest"]):
         urllib.request.urlretrieve(f"{BASE}/{path}", path.rsplit("/", 1)[-1])
@@ -135,7 +135,7 @@ A monthly full plus the deltas after it rebuild the state at any weekly release.
 For each delta, apply the manifest's deletes first, then upsert every record present in the delta bundle, section by section. To keep a local copy (a database of the records, or the Parquet tables) at the newest release this way, week after week, see [Keep Your Data Current](keep-current.md).
 
 !!! warning "When the line changes, start again from the new line's monthly"
-    Deltas apply only to a copy of the **same line**. A line's first delta builds on the end of the line before it: the 1.2 line's first delta (2026-11-08) has `baseline_release` 2026-10-31, the last release of the frozen 1.1 line, and both lines have a `2026-11` monthly with `source_release` 2026-10-31. So a copy built from 1.1 bundles passes a chain check on dates alone, and applying 1.2 deltas to it mixes 1.1.0 and 1.2.0 records.
+    Deltas apply only to a copy of the **same line**. A line's first delta builds on a release the line before it also holds: the 1.3 line's first delta (2026-11-08) has `baseline_release` 2026-10-31, and the frozen 1.2 line starts at the same checkpoint, a `2026-11` monthly with `source_release` 2026-10-31, with its own deltas for 2026-11-08 to 2026-11-22. So a copy built from 1.2 bundles passes a chain check on dates alone, and applying 1.3 deltas to it mixes 1.2.0 and 1.3.0 records.
 
     Before applying a delta, check that its manifest's `schema_version` equals your copy's `schema_version` (the bundle's root property; in the frozen 1.0 line the manifests have none). From 1.3.0, also check the delta bundle's own root: its `line` equals your copy's, its `kind` is `delta`, and its `baseline_release` equals your copy's `release`. When any differs, or the root [`index.json`](https://data.clinvar-gkm.org/index.json) names a new `current` line, stop: download the new line's checkpoint monthly (the delta's `checkpoint_full`) and replay that line's deltas from it.
 
@@ -153,7 +153,7 @@ The deltas to apply are chosen by **release date, not by month**. In `v1/1.1/`, 
 A delta's `checkpoint_full` names the newest monthly whose `source_release` is on or before the delta's `baseline_release`, so it is the right base for that delta and every delta after it up to the next monthly. Its `release` is the monthly's `source_release`, the release the first delta of the chain must have as its `baseline_release`.
 
 !!! note "A line starts at its first monthly"
-    Each version line holds only its own releases. `v1/1.2/` starts with one **checkpoint monthly**, the first 1.2.0 full, and its deltas run forward from it: the first delta's `baseline_release` is that monthly's `source_release`. A week before the checkpoint is rebuilt from the frozen line that held it, `v1/1.1/` (its `index.json`), with 1.1.0 records. `replay-bundle.py` below works on any line: pass `--line`.
+    Each version line holds only its own releases. `v1/1.3/` starts with one **checkpoint monthly**, the first 1.3.0 full, and its deltas run forward from it: the first delta's `baseline_release` is that monthly's `source_release`. A week before the checkpoint is rebuilt from the frozen line that held it, `v1/1.1/` (its `index.json`), with 1.1.0 records. The frozen `v1/1.2/` holds the same checkpoint and the weeks to 2026-11-22, with 1.2.0 records. `replay-bundle.py` below works on any line: pass `--line`.
 
 !!! note "Delta manifests in the frozen `v1/1.0/` line"
     The 1.0.1 delta manifests in `v1/1.0/` are kept byte-identical, so their paths still name the pre-1.1.0 `v1/datasets/` and `v1/deltas/` keys and every `checkpoint_full` says `2026-10`. For that line, pick the monthly from `v1/1.0/index.json` (each monthly's `source_release`) as above, not from `checkpoint_full`.
@@ -161,7 +161,7 @@ A delta's `checkpoint_full` names the newest monthly whose `source_release` is o
 To write a week's full bundle to disk, use [`replay-bundle.py`](../assets/scripts/replay-bundle.py). It follows the rules above (the monthly, the deltas by release date, the chain check), checks each download's sha256 against `index.json`, keeps only the deltas' records in memory, streams the monthly once, and writes the bundle in the published layout with a `.sha256` sidecar. On a 1.3 line it also checks each delta's `baseline_release` against the release before it, and writes the result's root as a full of the last delta's release: `release` from that delta, the same `line`, `kind` `full`, and no `baseline_release`. It needs only `python3` (3.9 or later, standard library):
 
 ```bash
-curl -fsSO --retry 5 https://clinvar-gkm.org/1.2/assets/scripts/replay-bundle.py
+curl -fsSO --retry 5 https://clinvar-gkm.org/1.3/assets/scripts/replay-bundle.py
 python3 replay-bundle.py --release 2026-11-15 --plan
 python3 replay-bundle.py --release 2026-11-15
 ```

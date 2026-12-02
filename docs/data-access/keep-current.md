@@ -41,7 +41,7 @@ recipes on this page follow the same rules:
    `source_release`, or a weekly full's or a delta's `release`. The recipes also find a bundle's entry in
    `index.json` by its sha256.
 2. **Resolve the line from the root [`index.json`](https://data.clinvar-gkm.org/index.json).** Its `current`
-   names the current line (`v1/1.2`). If the copy is on another line, stop: a new line starts from its own
+   names the current line (`v1/1.3`). If the copy is on another line, stop: a new line starts from its own
    checkpoint monthly, and its deltas don't apply to the old line's records
    ([Line changes](#line-changes)).
 3. **Take every delta of that line whose `release` is later than the copy's,** oldest first, with each one's
@@ -75,7 +75,7 @@ rules above.
 ### Get the script { #get-the-script }
 
 ```bash
-curl -fsSO https://clinvar-gkm.org/1.2/assets/scripts/keep-current.py
+curl -fsSO https://clinvar-gkm.org/1.3/assets/scripts/keep-current.py
 python3 -m venv .venv
 . .venv/bin/activate
 pip install duckdb==1.5.4
@@ -91,13 +91,13 @@ its `source_release`), and refuses a file that isn't listed. For a 1.3 bundle it
 and `line` against that entry, and it refuses a delta (`"kind": "delta"`):
 
 ```bash
-curl -fO https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_00-latest.json.gz
+curl -fO https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz
 python3 keep-current.py init clinvar-gkm_00-latest.json.gz
 ```
 
 On the 1.2 line today this loads the `2026-11` monthly, so the copy is at 2026-10-31 and prints
 `loaded clinvar-gkm_2026-11.json.gz: at release 2026-10-31, line v1/1.2, schema 1.2.0` (the name of the dated
-monthly with the same sha256). The newest weekly full (`v1/1.2/weekly/clinvar-gkm_00-latest_weekly.json.gz`)
+monthly with the same sha256). The newest weekly full (`v1/1.3/weekly/clinvar-gkm_00-latest_weekly.json.gz`)
 works too, and leaves fewer deltas to apply. `init` reads the file twice, for its sha256 and then its records,
 and doesn't need it afterwards.
 
@@ -316,8 +316,9 @@ refused: the copy is on v1/1.1 (frozen, superseded by v1/1.2); the current line 
 ```
 
 The 1.3 line starts at the same checkpoint as 1.2: its first monthly, `2026-11`, is the 2026-10-31 release rebuilt
-with 1.3.0, and its deltas run from 2026-11-08 (`baseline_release` 2026-10-31). The two lines overlap: 1.2 is frozen
-at 2026-11-22, and 1.3 has its own deltas for the same November releases. A 1.3 delta holds ClinVar's changes only:
+with 1.3.0, and its deltas run from 2026-11-08 (`baseline_release` 2026-10-31): 2026-11-08, 2026-11-15, 2026-11-22
+and 2026-11-29. The two lines overlap: 1.2 is frozen at 2026-11-22 (it has no 2026-11-29 release), and 1.3 has its
+own deltas for the same November releases. A 1.3 delta holds ClinVar's changes only:
 the records 1.3.0 recodes are in the 1.3 monthly, not in a delta
 ([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)). So a 1.2 copy can't take 1.3
 deltas at all (`keep-current.py` refuses them by the line check), and if it could, every record changed only by

@@ -68,6 +68,12 @@ the VCV and RCV version extensions and `contributions` ([Changelog](changelog.md
 change is additive, but the 1.2 copies of the published scripts `keep-current.py`, `track-history.py` and
 `replay-bundle.py` stop on the root fields of a 1.3 bundle; download the 1.3 versions.
 
+- **It starts at the same checkpoint as 1.2.** `v1/1.3/` begins with monthly `2026-11`, the 2026-10-31 release
+  rebuilt with 1.3.0, followed by its own deltas for 2026-11-08, 2026-11-15, 2026-11-22 and 2026-11-29.
+- **`v1/1.2/` is frozen at 2026-11-22**, with `"superseded_by": "v1/1.3"`: it keeps its monthly `2026-11` and its
+  deltas 2026-11-08 to 2026-11-22, and has no 2026-11-29 release. A copy kept on 1.2 can't take 1.3 deltas; start
+  a new one from the 1.3 checkpoint ([Line changes](../data-access/keep-current.md#line-changes)).
+
 ## How breaking changes roll out
 
 A breaking (**MAJOR**) change opens a new line folder, `v2/2.0/`, built in full — every monthly full and delta
@@ -92,10 +98,10 @@ republish (see [1.2.0](#120-a-new-minor-line)), and the frozen line drops its we
 
 ## Finding and pinning a version
 
-Each version line lives in its own folder, `v{major}/{major}.{minor}/` (`v1/1.2/`, later `v2/2.0/`), with its
+Each version line lives in its own folder, `v{major}/{major}.{minor}/` (`v1/1.3/`, later `v2/2.0/`), with its
 own `index.json`. PATCH releases add new dated files to their line's folder; a new MINOR or MAJOR starts a new
-folder, and the line it replaces is frozen and kept indefinitely, its records unchanged (the 1.1.x releases are
-the frozen line `v1/1.1/`, the 1.0.1 generation `v1/1.0/`). Inside
+folder, and the line it replaces is frozen and kept indefinitely, its records unchanged (the 1.2.0 releases are
+the frozen line `v1/1.2/`, the 1.1.x releases `v1/1.1/`, the 1.0.1 generation `v1/1.0/`). Inside
 a line the layout mirrors NCBI's ClinVar FTP site; see [Downloads](../data-access/download.md#directory-structure).
 A small **root manifest** at the bucket root, `index.json`, lists every line, its status and schema version,
 and where its own `index.json` and feed are. Its shape, as published for 1.2.0:
@@ -175,7 +181,7 @@ include it: `https://clinvar-gkm.org/1.1/reference/changelog/`. Links to the doc
 !!! tip "Subscribe"
     - **Watch the GitHub repository** (Custom → Releases & Discussions) for release announcements and change
       proposals.
-    - **Subscribe to the release feed** (Atom, each line's `feed.xml`, e.g. `https://data.clinvar-gkm.org/v1/1.2/feed.xml`) in any feed reader.
+    - **Subscribe to the release feed** (Atom, each line's `feed.xml`, e.g. `https://data.clinvar-gkm.org/v1/1.3/feed.xml`) in any feed reader.
     - **Join the email list** [clinvar-gkm@broadinstitute.org](https://groups.google.com/a/broadinstitute.org/g/clinvar-gkm), a Google Group for release announcements, change notices and RFCs about
       the repository, the data releases, tools and documentation. No GitHub account needed; see
       [Stay Informed](../stay-informed.md) for how to join.
