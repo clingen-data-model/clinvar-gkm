@@ -74,8 +74,11 @@ Each ClinVar-GKM monthly `clinvar-gkm_YYYY-MM` lines up with ClinVar's `ClinVarV
 
 ## File Format
 
-Each file is a gzip-compressed JSON object: `schema_version` first, then the bundle sections in a fixed order,
-each a keyed collection of records of one class (see [Output Format](../output-reference/overview.md)). Each
+Each file is a gzip-compressed JSON object: `schema_version` first, then, from 1.3.0, the bundle's `release`,
+`line` and `kind` (and a delta's `baseline_release`), each on its own line
+([Bundle Root](../output-reference/overview.md#bundle-root)), then the bundle sections in a fixed order, each a keyed
+collection of records of one class (see [Output Format](../output-reference/overview.md)). The root fields say which
+release a file holds, whatever its file name: a `00-latest` copy says its release too. Each
 record is written on its own line as compact JSON (raw UTF-8) with its object keys **sorted at every depth**, and
 the lists whose order carries no meaning and is not stable in ClinVar's source (a condition's `aliases`) are
 written sorted, so a record that has not changed has the same bytes in every release. The order of records
@@ -110,4 +113,4 @@ for section, n in counts.items():
 This project is in active development and we welcome community feedback. If you encounter data quality issues, have questions about the output format, or want to suggest improvements:
 
 - Open an issue on [GitHub](https://github.com/clingen-data-model/clinvar-gkm/issues)
-- Include the release date and specific records involved
+- Include the release date (a 1.3 bundle's `release` field) and specific records involved

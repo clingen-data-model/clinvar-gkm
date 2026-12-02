@@ -10,7 +10,7 @@ Sizes are from the line's `index.json` and Parquet `manifest.json` for the **202
 
 | Data | Size | Updated | Good for | Where |
 | --- | --- | --- | --- | --- |
-| **Published Parquet tables** | 20 tables, 5 KB to 1.7 GB each, 4.6 GB in all; most questions need two or three ([sizes](#parquet-table-sizes)) | Every weekly release; one set, overwritten | SQL in DuckDB, Python, R or Spark; the browser console; questions about the current data | [Parquet Files](../data-access/parquet.md) |
+| **Published Parquet tables** | One table per bundle section (21 from 1.3.0), 5 KB to 1.7 GB each, 4.6 GB in all; most questions need two or three ([sizes](#parquet-table-sizes)) | Every weekly release; one set, overwritten | SQL in DuckDB, Python, R or Spark; the browser console; questions about the current data | [Parquet Files](../data-access/parquet.md) |
 | **Weekly full bundle** | 4.9 GB compressed, 68.5 GB decompressed | Every weekly release; kept for the current month only | The newest state as JSON; loading records into the GA4GH libraries | [Weekly Full Bundles](../data-access/weekly-full.md) |
 | **Official monthly full bundle** | 4.9 GB compressed, 68.5 GB decompressed | Once a month, lined up with ClinVar's monthly release; kept for good | A fixed snapshot to cite or reproduce; the starting point for deltas | [Monthly Full Bundles](../data-access/monthly-full.md) |
 | **Monthly plus weekly deltas** | One monthly (4.9 GB), then one delta a week: usually 2 to 30 MB, up to about 150 MB | Every weekly release | Keeping a local copy current without downloading 4.9 GB a week; seeing exactly what changed each week | [Weekly Deltas](../data-access/weekly-deltas.md), [Keep Your Data Current](../data-access/keep-current.md) |
@@ -28,7 +28,7 @@ Sizes are from the line's `index.json` and Parquet `manifest.json` for the **202
 
 ## Parquet table sizes { #parquet-table-sizes }
 
-Small tables are quick to download and to query over the network; the five largest are better downloaded once and queried locally. [The 20 Tables](../parquet/tables.md) explains what each holds.
+Small tables are quick to download and to query over the network; the five largest are better downloaded once and queried locally. [The Tables](../parquet/tables.md) explains what each holds.
 
 | Table | Rows | Size |
 | --- | ---: | ---: |

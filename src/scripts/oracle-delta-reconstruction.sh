@@ -2,6 +2,7 @@
 # oracle-delta-reconstruction.sh — prove the published delta reconstructs the full set.
 # For each tracked dict: recon = (baseline WHERE pk NOT IN deletes AND pk NOT IN delta-keys)
 #                                UNION ALL delta_<T>;  compare recon vs compare-release full.
+# A table with a row filter (row_filter below) is filtered on every side first.
 # Requires gkm_change_log + gkm_delta_build to have run for COMPARE.
 # Usage: ./oracle-delta-reconstruction.sh <baseline_date> <compare_date> <version> [<compare_version>]
 #   <compare_version> defaults to <version>; pass it when the two datasets carry different suffixes
@@ -12,12 +13,23 @@ PROJECT="${CLOUDSDK_CORE_PROJECT:-clingen-dev}"
 BDS="clinvar_${BASE//-/_}_${VER}"
 CDS="clinvar_${COMP//-/_}_${CVER}"
 RECON="clinvar_${COMP//-/_}_${CVER}_recon"
+# The compare release's rows that pass a table's row filter (only for tables that have one).
+CMP="${RECON}_cmp"
 
-# Drop the scratch recon dataset on ANY exit (including a mid-loop bq failure), not just the
-# happy path — otherwise set -e would abort before cleanup and leak the dataset.
-trap 'bq --project_id="$PROJECT" rm -r -f -d "$RECON" >/dev/null 2>&1 || true' EXIT
+# Drop the scratch datasets on ANY exit (including a mid-loop bq failure), not just the
+# happy path — otherwise set -e would abort before cleanup and leak them.
+trap 'bq --project_id="$PROJECT" rm -r -f -d "$RECON" >/dev/null 2>&1 || true; bq --project_id="$PROJECT" rm -r -f -d "$CMP" >/dev/null 2>&1 || true' EXIT
 
 bq --project_id="$PROJECT" mk -f --dataset "$RECON" >/dev/null 2>&1 || true
+
+# A table's row filter: the same predicate gkm_change_log's `tracked` list and export-gkm-dicts.sh
+# apply (1.3.0, P2), so the oracle reconstructs exactly what a bundle publishes. Keep them the same.
+row_filter() {
+  case "$1" in
+    gkm_dict_condition_set) echo "ARRAY_LENGTH(concepts) > 1" ;;
+    *) echo "TRUE" ;;
+  esac
+}
 
 # base dict table + pk expr (as "table pk" pairs — indexed array works on bash 3.2/macOS;
 # associative arrays do not). Merged sections listed per underlying table.
@@ -35,23 +47,34 @@ PAIRS=(
 
 FAIL=0
 for pair in "${PAIRS[@]}"; do
-  T="${pair%% *}"; K="${pair##* }"
+  T="${pair%% *}"; K="${pair##* }"; F="$(row_filter "${T}")"
   # reconstruct into RECON.<T>: carry forward baseline rows that are neither deleted nor in
   # the delta (the delta supplies A and the NEW content of U), then UNION the delta payload.
+  # Every side passes the row filter, as the published baseline and delta do.
   bq --project_id="$PROJECT" query --quiet --use_legacy_sql=false "
     CREATE OR REPLACE TABLE \`${RECON}.${T}\` AS
     SELECT * FROM \`${BDS}.${T}\` b
-    WHERE CAST(b.${K} AS STRING) NOT IN (
+    WHERE (${F})
+      AND CAST(b.${K} AS STRING) NOT IN (
             SELECT pk FROM \`${CDS}.gkm_change_log\` WHERE table_name='${T}' AND change_type='D')
       AND CAST(b.${K} AS STRING) NOT IN (
-            SELECT CAST(${K} AS STRING) FROM \`${CDS}.delta_${T}\`)
+            SELECT CAST(${K} AS STRING) FROM \`${CDS}.delta_${T}\` WHERE (${F}))
     UNION ALL
-    SELECT * FROM \`${CDS}.delta_${T}\`
+    SELECT * FROM \`${CDS}.delta_${T}\` WHERE (${F})
   " >/dev/null
+  # ...and is compared with the compare release's rows that pass it.
+  FULL_DS="${CDS}"
+  if [[ "${F}" != "TRUE" ]]; then
+    FULL_DS="${CMP}"
+    bq --project_id="$PROJECT" mk -f --dataset "$CMP" >/dev/null 2>&1 || true
+    bq --project_id="$PROJECT" query --quiet --use_legacy_sql=false "
+      CREATE OR REPLACE TABLE \`${CMP}.${T}\` AS SELECT * FROM \`${CDS}.${T}\` WHERE (${F})
+    " >/dev/null
+  fi
   # compare recon vs compare full via the 3-arg canonical multiset oracle (PROCEDURE -> CALL).
   # --format=csv last line = data row: table_name,a_only,b_only,canonical_diffs.
   OUT=$(bq --project_id="$PROJECT" query --quiet --use_legacy_sql=false --format=csv \
-    "CALL \`clinvar_ingest.gkm_oracle_compare\`('${RECON}','${CDS}','${T}')" | tail -1)
+    "CALL \`clinvar_ingest.gkm_oracle_compare\`('${RECON}','${FULL_DS}','${T}')" | tail -1)
   echo "  ${OUT}"
   echo "${OUT}" | awk -F, '{ if ($2+$3+$4 != 0) exit 1 }' || { echo "  MISMATCH on ${T}"; FAIL=1; }
 done

@@ -80,8 +80,9 @@ The pipeline executes in the following order. Each step is a BigQuery stored pro
                │
 ┌──────────────▼───────────────┐
 │ 8. Change log + deltas       │  gkm_change_log +
-│    A/U/D per dict + delta    │  gkm_delta_build
-│    payloads for publishing   │  → gkm_change_log, delta_<dict>
+│    A/U/D per dict, change    │  gkm_change_events +
+│    events + delta payloads   │  gkm_delta_build → gkm_change_log,
+│    for publishing            │  gkm_change_event, delta_<dict>
 └──────────────┬───────────────┘
                │
 ┌──────────────▼───────────────┐
@@ -148,6 +149,11 @@ The clinvar-ingest pipeline (v2.7.0 and later) runs everything up to the VRS tra
 
 Step 1 only checks that the upstream output, `vi-vrs-python.jsonl.gz`, is the translation of the release's current `vi.jsonl.gz`, and stops the release at once otherwise (it does not wait); run the release again once it is (see [Checking the cloud output](vrs-processing.md#checking-the-cloud-output)). `--start-step 2` runs the same check first, so every `gkm_vrs` load is checked. No step needs local SeqRepo, UTA or gene-normalizer services.
 
+Two read-only checks hold every build to the codings the [SCV statement profiles](../profiles/community-profiles.md) require:
+
+- **Step 2**, before the version stamp: `check-clinsig-lookup.sh` stops the release if the shared lookup `clinvar_ingest.clinvar_clinsig_types` lacks those codings, for example when the clinvar-ingest-bq-tools lookup change has not been applied to BigQuery yet. The procedures read the lookup as they run.
+- **Step 3**, before any export: `check-scv-codings.sh` stops the release if this release's `gkm_*` tables, or those of the release the delta is built against, have SCVs or VCV/RCV aggregates with the old codes (`tier 1`, `SVC v4`, an `(AAC)` system, an upper-case code), a strength coded in another system than its classification, or a missing tier name. A dataset built before schema 1.3.0 fails it. A run with `--bootstrap-monthly`, which publishes no delta, checks only this release. Rebuild a failing dataset in full (`--full-procs`).
+
 `--full-procs` builds the step-2 gkm procedures full (catvar, SCV, RCV, VCV); the `gkm_vrs` load still follows the data. Weekly runs after 1.1.0 use `--full-procs` until [ADR 0007](../decisions/0007-pipeline-principles-and-simplification.md) workstream 3 decides on the incremental procedures, which were seen to fall back to full builds without saying so. `--dry-run` runs the build steps but has the release steps only print what they would upload; it is not free and does not leave BigQuery untouched (see the warning above).
 
 The individual stages are documented below.
@@ -186,6 +192,7 @@ CALL `clinvar_ingest.gkm_rcv_statement_proc`(DATE '<release-date>', FALSE);
 CALL `clinvar_ingest.gkm_vcv_proc`(DATE '<release-date>', FALSE);
 CALL `clinvar_ingest.gkm_vcv_statement_proc`(DATE '<release-date>', FALSE);
 CALL `clinvar_ingest.gkm_change_log`(DATE '<release-date>');
+CALL `clinvar_ingest.gkm_change_events`(DATE '<release-date>');  -- from 1.3.0
 CALL `clinvar_ingest.gkm_delta_build`(DATE '<release-date>');
 -- NOTE: gkm_json_proc is retired (Plan 4) — its JSON-render tables were unpublished;
 -- the gkm_dict_* tables are the published product and are built by the procs above.
@@ -223,11 +230,25 @@ gsutil -m rm -r gs://clinvar-gkm/gkm-dicts-<user>/ 2>/dev/null || true
 ./src/scripts/export-gkm-dicts.sh clinvar_<yyyy>_<mm>_<dd>_<version> clinvar-gkm gkm-dicts-<user>
 
 # 2. Assemble NDJSON into JSON bundle (deletes the shards), then validate it strictly
-venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py gs://clinvar-gkm/gkm-dicts-<user>/ <yyyy-mm-dd>
-./src/scripts/validate-bundle.sh /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --engine rs
+venv/3.12/bin/python3 ./src/scripts/assemble-gkm-dicts.py gs://clinvar-gkm/gkm-dicts-<user>/ <yyyy-mm-dd> --kind full
+./src/scripts/validate-bundle.sh /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --engine rs --release <yyyy-mm-dd> --kind full
 
 # 3. Upload the validated bundle to R2 as the weekly full (writes to the live line)
 ./src/scripts/upload-gkm-to-r2.sh <yyyy-mm-dd> <version> /tmp/clinvar-gkm-<yyyy-mm-dd>.json.gz --weekly
 ```
 
 See [Export](export.md) for details on each step.
+
+### Dataset retention
+
+Each release's BigQuery dataset is kept whole while it is on or after the **retention floor**: the earlier of the
+newest monthly's source release and the newest delta's baseline. Below the floor, the working tables (`gkm_dict_*`,
+`gkm_vrs` and the carried-forward intermediates) are dropped and the build record (`gkm_pipeline_version`,
+`gkm_change_log`, `delta_gkm_*`, the changed-id sets) is kept; the published bundles hold the content. Datasets are
+never deleted. See [ADR 0014](../decisions/0014-bigquery-release-dataset-retention.md) for the reasons and the full
+table list. After a release is published:
+
+```text
+./src/scripts/prune-release-datasets.sh            # print the plan (bq ls only, nothing billed)
+./src/scripts/prune-release-datasets.sh --apply    # drop the tables in the plan
+```

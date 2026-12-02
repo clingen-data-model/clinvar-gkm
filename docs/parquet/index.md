@@ -4,8 +4,8 @@
     Counts on this page are from the **2026-11-15 release** (the Parquet set published 2026-11-20). The Parquet tables are built from the JSON bundle and rebuilt each release, and one set is published per release line, overwritten every release, so the console's numbers are today's and may be higher than this page's.
 
 !!! warning "New tables from release 1.2.0"
-    From release 1.2.0 the tables are built by `gkm-bundle-parquet` 2.0 and published at `v1/1.2/parquet/`: 20 tables
-    with different columns from the 22 BigQuery-exported tables the 1.1 line published at `v1/1.1/parquet/` (since
+    From release 1.2.0 the tables are built by `gkm-bundle-parquet` 2.0 and published at `v1/1.2/parquet/`: one table per bundle section
+    (20; 21 from 1.3.0, with `root_values`), with different columns from the 22 BigQuery-exported tables the 1.1 line published at `v1/1.1/parquet/` (since
     removed). This track describes the new tables. If you have queries for the old ones, see [Moving from the 1.1 Tables](migrating-from-1.1.md).
 
 ClinVar-GKM publishes all of ClinVar as **Parquet** — 20 typed tables you query with SQL, with no database server and no data-loading step. This page gets a real answer from real ClinVar data in about five minutes: no joins, no genomics background, and — to begin — nothing to install.
@@ -88,7 +88,7 @@ duckdb -c "COPY (SELECT id, name FROM 'condition.parquet') TO 'conditions.csv' (
 
 ## Where to go next
 
-`condition.parquet` is 1 of 20 tables. The rest hold the variants, the clinical assertions (SCVs), and the ClinVar aggregates (VCVs and RCVs) — and they reference each other. The [table map](tables.md) shows all 20 at a glance; from there, pick by the question you have:
+`condition.parquet` is one of the tables. The rest hold the variants, the clinical assertions (SCVs), and the ClinVar aggregates (VCVs and RCVs) — and they reference each other. The [table map](tables.md) shows them at a glance; from there, pick by the question you have:
 
 - **What columns does a table have?** — [Anatomy of a Table](table-anatomy.md)
 - **How do the tables join?** — [Joining Tables](joining.md)

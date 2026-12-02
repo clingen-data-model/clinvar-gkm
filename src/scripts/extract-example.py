@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Extract example fragments from a published ClinVar-GKM bundle (.json.gz).
 
-Each example is a small bundle fragment, ``{"schema_version": ..., "<section>": {"<key>": record}, ...}``. It holds
+Each example is a small bundle fragment, ``{"schema_version": ..., "<section>": {"<key>": record}, ...}``, with the
+bundle's root values first (``schema_version``, and from 1.3.0 ``release``, ``line`` and ``kind``). It holds
 one top record exactly as the bundle has it (pointer form), plus every record that the top record references,
 followed transitively, EXCEPT records in ``scv`` and ``variation``. For a VCV or RCV top statement that includes the
 nested statements of every aggregation layer below it (``#/vcv/…-CP``, ``#/rcv/…-CP-T1``), each with its proposition,
@@ -102,7 +103,7 @@ EXAMPLES = [
 
 POINTER = re.compile(r"^#/([A-Za-z]+)/(.+)$")
 SECTION_LINE = re.compile(rb'^  "([A-Za-z]+)": \{\n$')
-SCHEMA_VERSION_LINE = re.compile(rb'^  "schema_version": ("(?:[^"\\]|\\.)*"),?\n$')
+ROOT_VALUE_LINE = re.compile(rb'^  "([A-Za-z_]+)": ("(?:[^"\\]|\\.)*"),?\n$')
 
 
 def key_pattern(section: str, accession: str, suffix: str) -> re.Pattern:
@@ -173,9 +174,10 @@ def closure(top: tuple[str, str], lookup) -> tuple[dict, set, set]:
     return records, missing, kept
 
 
-def fragment(schema_version: str, records: dict, section_order: list[str]) -> dict:
-    """The example document: schema_version, then the sections in bundle order, keys sorted within each."""
-    doc = {"schema_version": schema_version}
+def fragment(root: dict, records: dict, section_order: list[str]) -> dict:
+    """The example document: the root values (schema_version first), then the sections in bundle order, keys sorted
+    within each."""
+    doc = dict(root)
     for section in section_order:
         keys = sorted(k for s, k in records if s == section)
         if keys:
@@ -186,11 +188,11 @@ def fragment(schema_version: str, records: dict, section_order: list[str]) -> di
 def scan(bundle: Path, keep, state: dict):
     """Stream the bundle once; return {(section, key): record line} for every record `keep(section, key)` accepts.
 
-    Records `state["schema_version"]` and `state["sections"]` (in bundle order). Stops on any line outside the
-    assembler's layout."""
+    Records `state["root"]` (the root values, which come before the first section) and `state["sections"]` (in
+    bundle order). Stops on any line outside the assembler's layout."""
     dec = subprocess.Popen([shutil.which("pigz") or "gzip", "-dc", str(bundle)], stdout=subprocess.PIPE,
                            bufsize=1 << 24)
-    found, section, sections = {}, None, []
+    found, section, sections, root = {}, None, [], {}
     try:
         for line in dec.stdout:
             if line.startswith(b'    "'):
@@ -205,9 +207,9 @@ def scan(bundle: Path, keep, state: dict):
                 section = m.group(1).decode()
                 sections.append(section)
                 continue
-            m = SCHEMA_VERSION_LINE.match(line)
-            if m:
-                state["schema_version"] = json.loads(m.group(1))
+            m = ROOT_VALUE_LINE.match(line)
+            if m and not sections and m.group(1).decode() not in root:
+                root[m.group(1).decode()] = json.loads(m.group(2))
                 continue
             if line.rstrip(b"\n") in (b"{", b"}", b"  }", b"  },"):
                 continue
@@ -216,7 +218,7 @@ def scan(bundle: Path, keep, state: dict):
         dec.stdout.close()
         if dec.wait() != 0:
             raise SystemExit(f"ERROR: {bundle} could not be decompressed")
-    state["sections"] = sections
+    state["sections"], state["root"] = sections, root
     return found
 
 
@@ -224,7 +226,7 @@ def extract(bundle: Path, tops: dict, accessions: list[str], log=print) -> tuple
     """Build one fragment per entry of `tops` {name: (section, key pattern)}, in as few passes as the references need.
 
     `accessions` are the statement accessions whose statements, evidence lines and propositions the first pass keeps.
-    Returns ({name: (top key, records, kept pointers)}, section order, schema_version)."""
+    Returns ({name: (top key, records, kept pointers)}, section order, root values)."""
     by_section: dict[str, list] = {}
     for section, pattern in tops.values():
         by_section.setdefault(section, []).append(pattern)
@@ -269,7 +271,7 @@ def extract(bundle: Path, tops: dict, accessions: list[str], log=print) -> tuple
             parsed.pop(ref, None)
         lines.update(found)
     return ({name: (top_keys[name][1], results[name][0], results[name][2]) for name in tops}, state["sections"],
-            state["schema_version"])
+            state["root"])
 
 
 def dumps(doc: dict) -> str:
@@ -290,15 +292,18 @@ def main() -> None:
 
     if not args.all:
         acc = re.findall(r"[SVR]CV\d+", args.key)
-        results, order, sv = extract(args.bundle, {"one": (args.section, re.compile(rf"^{re.escape(args.key)}$"))},
-                                     acc, log=lambda m: print(m, file=sys.stderr))
-        sys.stdout.write(dumps(fragment(args.schema_version or sv, results["one"][1], order)))
+        results, order, root = extract(args.bundle, {"one": (args.section, re.compile(rf"^{re.escape(args.key)}$"))},
+                                       acc, log=lambda m: print(m, file=sys.stderr))
+        if args.schema_version:
+            root["schema_version"] = args.schema_version
+        sys.stdout.write(dumps(fragment(root, results["one"][1], order)))
         return
 
     tops = {(d, sec, acc, suf): (sec, key_pattern(sec, acc, suf)) for d, sec, acc, suf, _ in EXAMPLES}
     accessions = sorted({acc for _, sec, acc, _, _ in EXAMPLES if sec != "variation"})
-    results, order, sv = extract(args.bundle, tops, accessions)
-    sv = args.schema_version or sv
+    results, order, root = extract(args.bundle, tops, accessions)
+    if args.schema_version:
+        root["schema_version"] = args.schema_version
     for directory, sec, acc, suf, ext in EXAMPLES:
         top, records, kept = results[(directory, sec, acc, suf)]
         out_dir = args.examples_dir / directory
@@ -306,7 +311,7 @@ def main() -> None:
         for old in superseded(out_dir, acc, suf, name):
             old.unlink()
             print(f"renamed: {directory}/{old.name} -> {directory}/{name}")
-        (out_dir / name).write_text(dumps(fragment(sv, records, order)), encoding="utf-8")
+        (out_dir / name).write_text(dumps(fragment(root, records, order)), encoding="utf-8")
         kinds: dict[str, int] = {}
         for s, _ in kept:
             kinds[s] = kinds.get(s, 0) + 1

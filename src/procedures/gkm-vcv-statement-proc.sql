@@ -50,6 +50,13 @@
 --   Version-invalidation: the guard falls back to a full rebuild when the baseline is
 --   missing/incomplete, the impacted set / required inputs are absent, or the pipeline
 --   gate_key mismatches. Call the *_incremental wrapper only when carry-forward is safe.
+--
+--   VCV id, version and dates (1.3.0, C3): every layer record of gkm_dict_vcv carries the
+--   clinvarVcvId / clinvarVcvVersion extensions and `contributions` (record_* below), joined
+--   from variation_archive / variation_archive_classification in the per-layer temps. Carry-forward assumes
+--   they change only when the VCV is impacted (a variation_archive diff or a member SCV change); the classification
+--   tables are not diffed, so the full-vs-incremental oracle must confirm it. A pre-1.3.0 baseline
+--   has no `contributions` column; its gate_key differs, so the first 1.3.0 build is full.
 -------------------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE `clinvar_ingest.gkm_vcv_statement_build`(on_date DATE, debug BOOL, incremental BOOL)
 BEGIN
@@ -76,6 +83,30 @@ BEGIN
   DECLARE el_head STRING;      -- gkm_dict_vcv_evidence_line target (real table vs stg temp)
   DECLARE prop_head STRING;    -- gkm_dict_vcv_proposition target
   DECLARE vcv_head STRING;     -- gkm_dict_vcv target
+
+  -- C3 (1.3.0): the VCV record's id, version and dates, the same on every layer record.
+  -- The joins are 1:1: variation_archive has one row per id, and variation_archive_classification
+  -- one row per (vcv_id, statement_type) (both checked on clinvar_2026_11_22_v2_7_1). A layer's
+  -- ClinVar statement type is its proposition type's clinvar_proposition_types.statement_type_code
+  -- (G -> GermlineClassification, S-SCI -> SomaticClinicalImpact, S-ONCO -> OncogenicityClassification).
+  -- The version is required, so a layer whose VCV is missing from variation_archive stops the build.
+  -- A missing date drops only that contribution; none at all leaves [] (the assembler omits it).
+  DECLARE record_extensions STRING DEFAULT """[
+            STRUCT('clinvarVcvId' AS name, agg.vcv_accession AS value),
+            STRUCT('clinvarVcvVersion' AS name,
+              IF(va.id IS NULL,
+                ERROR(FORMAT('VCV %s (layer %s) is not in variation_archive', agg.vcv_accession, agg.id)),
+                CAST(va.version AS STRING)) AS value)
+          ]""";
+  DECLARE record_contributions STRING DEFAULT """ARRAY_CONCAT(
+          IF(va.date_created IS NULL, [],
+            [STRUCT('Contribution' AS type, va.date_created AS date, 'created' AS activityType)]),
+          IF(vac.date_last_evaluated IS NULL, [],
+            [STRUCT('Contribution' AS type, vac.date_last_evaluated AS date, 'evaluated' AS activityType)])
+        ) AS contributions""";
+  DECLARE record_joins STRING DEFAULT """LEFT JOIN `{S}.variation_archive` va ON va.id = agg.vcv_accession
+      LEFT JOIN `{S}.variation_archive_classification` vac
+        ON vac.vcv_id = agg.vcv_accession AND vac.statement_type = cpt.statement_type_code""";
 
   IF debug THEN
     SET temp_create = 'CREATE OR REPLACE TABLE';
@@ -222,20 +253,30 @@ BEGIN
           `clinvar_ingest.gkm_proposition_section`(IFNULL(cpt.gks_type, 'ClinvarUndefinedProposition')),
           agg.prop_id) AS proposition,
 
-        IF(
-          agg.aggregate_review_status IS NOT NULL,
-          [STRUCT('clinvarReviewStatus' AS name, agg.aggregate_review_status AS value)],
-          CAST(NULL AS ARRAY<STRUCT<name STRING, value STRING>>)
+        -- C3: the VCV id and version on every layer record, then the review status
+        ARRAY_CONCAT(
+          {RECORD_EXTENSIONS},
+          IF(
+            agg.aggregate_review_status IS NOT NULL,
+            [STRUCT('clinvarReviewStatus' AS name, agg.aggregate_review_status AS value)],
+            []
+          )
         ) AS extensions,
+
+        {RECORD_CONTRIBUTIONS},
 
         [FORMAT('#/evidenceLine/%s.contributing', agg.id)] AS hasEvidenceLines
 
       FROM `{S}.gkm_vcv_classification_agg` agg
       LEFT JOIN `clinvar_ingest.clinvar_proposition_types` cpt ON agg.prop_type = cpt.code
+      {RECORD_JOINS}
       LEFT JOIN `clinvar_ingest.submission_level` sl ON agg.submission_level = sl.code
       WHERE TRUE
         {PFILTER}
     """, '{PFILTER}', pf_agg);
+    SET query_classification = REPLACE(query_classification, '{RECORD_EXTENSIONS}', record_extensions);
+    SET query_classification = REPLACE(query_classification, '{RECORD_CONTRIBUTIONS}', record_contributions);
+    SET query_classification = REPLACE(query_classification, '{RECORD_JOINS}', record_joins);
     SET query_classification = REPLACE(query_classification, '{S}', rec.schema_name);
     SET query_classification = REPLACE(query_classification, '{CT}', temp_create);
     SET query_classification = REPLACE(query_classification, '{P}', IF(debug, rec.schema_name, '_SESSION'));
@@ -284,11 +325,17 @@ BEGIN
           `clinvar_ingest.gkm_proposition_section`(IFNULL(cpt.gks_type, 'ClinvarUndefinedProposition')),
           agg.prop_id) AS proposition,
 
-        IF(
-          agg.aggregate_review_status IS NOT NULL,
-          [STRUCT('clinvarReviewStatus' AS name, agg.aggregate_review_status AS value)],
-          CAST(NULL AS ARRAY<STRUCT<name STRING, value STRING>>)
+        -- C3: the VCV id and version on every layer record, then the review status
+        ARRAY_CONCAT(
+          {RECORD_EXTENSIONS},
+          IF(
+            agg.aggregate_review_status IS NOT NULL,
+            [STRUCT('clinvarReviewStatus' AS name, agg.aggregate_review_status AS value)],
+            []
+          )
         ) AS extensions,
+
+        {RECORD_CONTRIBUTIONS},
 
         ARRAY_CONCAT(
           [FORMAT('#/evidenceLine/%s.contributing', agg.id)],
@@ -300,10 +347,14 @@ BEGIN
 
       FROM `{S}.gkm_vcv_priority_agg` agg
       LEFT JOIN `clinvar_ingest.clinvar_proposition_types` cpt ON agg.prop_type = cpt.code
+      {RECORD_JOINS}
       LEFT JOIN `clinvar_ingest.submission_level` sl ON agg.submission_level = sl.code
       WHERE TRUE
         {PFILTER}
     """, '{PFILTER}', pf_agg);
+    SET query_priority = REPLACE(query_priority, '{RECORD_EXTENSIONS}', record_extensions);
+    SET query_priority = REPLACE(query_priority, '{RECORD_CONTRIBUTIONS}', record_contributions);
+    SET query_priority = REPLACE(query_priority, '{RECORD_JOINS}', record_joins);
     SET query_priority = REPLACE(query_priority, '{S}', rec.schema_name);
     SET query_priority = REPLACE(query_priority, '{CT}', temp_create);
     SET query_priority = REPLACE(query_priority, '{P}', IF(debug, rec.schema_name, '_SESSION'));
@@ -351,11 +402,17 @@ BEGIN
           `clinvar_ingest.gkm_proposition_section`(IFNULL(cpt.gks_type, 'ClinvarUndefinedProposition')),
           agg.prop_id) AS proposition,
 
-        IF(
-          agg.aggregate_review_status IS NOT NULL,
-          [STRUCT('clinvarReviewStatus' AS name, agg.aggregate_review_status AS value)],
-          CAST(NULL AS ARRAY<STRUCT<name STRING, value STRING>>)
+        -- C3: the VCV id and version on every layer record, then the review status
+        ARRAY_CONCAT(
+          {RECORD_EXTENSIONS},
+          IF(
+            agg.aggregate_review_status IS NOT NULL,
+            [STRUCT('clinvarReviewStatus' AS name, agg.aggregate_review_status AS value)],
+            []
+          )
         ) AS extensions,
+
+        {RECORD_CONTRIBUTIONS},
 
         ARRAY_CONCAT(
           [FORMAT('#/evidenceLine/%s.contributing', agg.id)],
@@ -367,9 +424,13 @@ BEGIN
 
       FROM `{S}.gkm_vcv_aggregate_contribution` agg
       LEFT JOIN `clinvar_ingest.clinvar_proposition_types` cpt ON agg.prop_type = cpt.code
+      {RECORD_JOINS}
       WHERE TRUE
         {PFILTER}
     """, '{PFILTER}', pf_agg);
+    SET query_agg_contribution = REPLACE(query_agg_contribution, '{RECORD_EXTENSIONS}', record_extensions);
+    SET query_agg_contribution = REPLACE(query_agg_contribution, '{RECORD_CONTRIBUTIONS}', record_contributions);
+    SET query_agg_contribution = REPLACE(query_agg_contribution, '{RECORD_JOINS}', record_joins);
     SET query_agg_contribution = REPLACE(query_agg_contribution, '{S}', rec.schema_name);
     SET query_agg_contribution = REPLACE(query_agg_contribution, '{CT}', temp_create);
     SET query_agg_contribution = REPLACE(query_agg_contribution, '{P}', IF(debug, rec.schema_name, '_SESSION'));
@@ -718,7 +779,7 @@ BEGIN
         CREATE OR REPLACE TABLE `{S}.gkm_dict_vcv` AS
         SELECT
           b.id, b.type, b.direction, b.strength, b.quality, b.classification,
-          b.proposition, b.extensions, b.hasEvidenceLines
+          b.proposition, b.extensions, b.contributions, b.hasEvidenceLines
         FROM `{BASE}.gkm_dict_vcv` b
         LEFT JOIN `{S}.vcv_impacted_ids` imp ON imp.vcv_accession = SPLIT(b.id, '.')[OFFSET(0)]
         WHERE imp.vcv_accession IS NULL
@@ -726,7 +787,7 @@ BEGIN
         UNION ALL
         SELECT
           id, type, direction, strength, quality, classification,
-          proposition, extensions, hasEvidenceLines
+          proposition, extensions, contributions, hasEvidenceLines
         FROM `{P}.stg_gkm_dict_vcv`
       """, '{BASE}', baseline_schema);
       SET query_merge = REPLACE(query_merge, '{P}', IF(debug, rec.schema_name, '_SESSION'));

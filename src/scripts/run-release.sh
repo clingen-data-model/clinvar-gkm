@@ -15,11 +15,13 @@
 #                            runs before a --start-step 2 run, so every gkm_vrs load is checked.
 #   2. vrs-to-bq             version stamp (gkm_pipeline_version), then src/scripts/vrs-to-bq-table.sh
 #                            (Cloud Run transform of vi-vrs-python.jsonl.gz -> load gkm_vrs -> gkm_* procs)
-#   3. release               publish to the version line R2_LINE (default v1/1.2/; layout in r2_layout.py):
+#   3. release               publish to the version line R2_LINE (default v1/1.3/; layout in r2_layout.py):
 #                            release-gkm-delta.sh --no-upload (build and strictly validate the DELTA) and
 #                            release-gkm.sh --weekly --no-upload (build and strictly validate this release's
 #                            weekly FULL), both with jsonschema-rs; a failure of either stops
 #                            here, with R2 untouched,
+#                            the replay gate (replay-gate.py: the previous weekly full + the staged delta must
+#                            replay to the staged weekly full, record for record; a difference stops here too),
 #                            r2-rollover.sh (month/year rollover now that this release is posted),
 #                            release-gkm.sh --weekly --start-step=3 (the weekly FULL -> weekly/),
 #                            any due official monthly (a server-side copy of its ADR 0002 source
@@ -48,6 +50,11 @@
 # delta has no monthly to replay onto in this line). The next release's delta is the line's first; its
 # baseline_release must be <date> (upload-gkm-delta-to-r2.sh refuses it otherwise). Step 4 still runs: with no
 # weekly full, release-gkm-parquet.sh builds the line's first Parquet set from that checkpoint monthly.
+#
+# The replay gate reads the previous full (the full of the delta's baseline_release: its weekly full, or the monthly
+# built from it) from the line's index.json on the public CDN (R2_PUBLIC_URL), read only, into STAGE_DIR, and deletes
+# it after; REPLAY_PREVIOUS_FULL=<path> gives a local copy instead. It is skipped, with a message, on a
+# --bootstrap-monthly release (no delta) and when no previous full is available.
 #
 # Steps 3 and 4 publish to the public R2 bucket. Use --dry-run to run everything but have the
 # release steps only print what they would upload (no R2 writes) — use it for test runs.
@@ -145,6 +152,9 @@ if (( START_STEP <= 2 )); then
   # These values are spliced into a single-quoted SQL literal below; a stray single quote
   # would break out of it. Abort rather than emit malformed SQL.
   case "${AUDIT_STAMP}${GATE_KEY}" in *\'*) echo "ERROR: version stamp contains a single quote" >&2; exit 1;; esac
+  # The procs read the shared classification lookup live: stop before any build if it lacks the profile codings.
+  echo ">>> [2/4] check-clinsig-lookup.sh (the lookup must carry the SCV statement profile codings)"
+  "${SCRIPT_DIR}/check-clinsig-lookup.sh"
   echo ">>> [2/4] stamping pipeline_version audit=${AUDIT_STAMP} gate=${GATE_KEY}"
   bq query --project_id="${PROJECT_ID}" --use_legacy_sql=false \
     "CALL \`clinvar_ingest.gkm_pipeline_version\`(DATE '${DATE}', '${AUDIT_STAMP}', '${GATE_KEY}')"
@@ -163,7 +173,7 @@ fi
 # ClinVar, content from our build). See superpowers/specs/2026-08-24-clinvar-index-
 # monthly-trigger-design.md.
 CLINVAR_XML_INDEX="https://ftp.ncbi.nlm.nih.gov/pub/clinvar/xml/"
-R2_LINE="${R2_LINE:-v1/1.2/}"
+R2_LINE="${R2_LINE:-v1/1.3/}"
 export R2_LINE
 # shellcheck source=r2-common.sh
 . "${REPO_ROOT}/src/scripts/r2-common.sh"
@@ -244,6 +254,10 @@ publish_due_monthly_fulls() {
         || echo "WARNING: monthly ${month} copy from ${src_key} failed; continuing" >&2
     else
       echo ">>> [3/4] ClinVar monthly ${month} (released ${cv_dt}) -> re-export from ${src_date} (no weekly full)"
+      "${SCRIPT_DIR}/check-scv-codings.sh" "${src_date}" || {
+        echo "WARNING: monthly ${month}: ${src_date} lacks the profile codings; rebuild it in full first" >&2
+        continue
+      }
       local full_args=("${src_date}" "${DATASET_VERSION}" "--month-label=${month}")
       $DRY_RUN && full_args+=("--dry-run")
       "${REPO_ROOT}/src/scripts/release-gkm.sh" "${full_args[@]}" \
@@ -278,10 +292,33 @@ bootstrap_line() {
     exit 1
   fi
   echo ">>> [3/4] bootstrap ${R2_LINE}: checkpoint monthly ${BOOTSTRAP_MONTH} <- ${DATE} (ClinVar released ${cv_dt})"
+  echo "    replay gate: skipped (--bootstrap-monthly: a line's checkpoint has no delta to replay)"
   "${REPO_ROOT}/src/scripts/release-gkm.sh" "${REL_ARGS[@]}" "--month-label=${BOOTSTRAP_MONTH}" --no-upload
   "${REPO_ROOT}/src/scripts/release-gkm.sh" "${REL_ARGS[@]}" "--month-label=${BOOTSTRAP_MONTH}" --start-step=3
   echo "    ${R2_LINE} started. No weekly full and no delta for ${DATE}: the next release's delta is the line's"
   echo "    first, with baseline_release ${DATE}."
+}
+
+# The replay gate: the previous weekly full + the staged delta must replay to the staged weekly full (exit 3 of
+# replay-gate.py = no previous full available: skipped). Read-only on R2 (the public CDN); stops the release otherwise.
+replay_gate() {
+  local stage="${STAGE_DIR:-/tmp}" rc=0
+  local gate_args=(--delta "${stage}/clinvar-gkm-delta-${DATE}.json.gz"
+    --manifest "${stage}/clinvar-gkm-delta-${DATE}-manifest.json"
+    --full "${stage}/clinvar-gkm-${DATE}.json.gz"
+    --line "${R2_LINE}" --base-url "${R2_PUBLIC_URL}" --work-dir "${stage}")
+  [[ -n "${REPLAY_PREVIOUS_FULL:-}" ]] && gate_args+=(--previous-full "${REPLAY_PREVIOUS_FULL}")
+  if $DRY_RUN; then
+    echo "  [dry-run] replay-gate.py ${gate_args[*]}"
+    return 0
+  fi
+  "${ASSEMBLE_PYTHON}" "${SCRIPT_DIR}/replay-gate.py" "${gate_args[@]}" || rc=$?
+  case "${rc}" in
+    0) ;;
+    3) echo "    replay gate: SKIPPED (no previous full of the delta's baseline in ${R2_LINE}; see above)" ;;
+    *) echo "ERROR: the replay gate failed for ${DATE}; nothing was uploaded. The staged bundles are kept in ${stage}." >&2
+       exit 1 ;;
+  esac
 }
 
 # --- Steps 3 and 4 need the dataset version (e.g. v2_5_0); derive it from the dataset name. ---
@@ -302,6 +339,11 @@ fi
 if (( START_STEP <= 3 )); then
   echo ">>> [3/4] release to ${R2_LINE} (rollover, weekly full, monthly, delta)"
   ROLL_ARGS=("${DATE}"); $DRY_RUN && ROLL_ARGS+=("--dry-run")
+
+  # Before any export: this release's tables, and the delta's baseline (a line's checkpoint has no delta), must
+  # carry the profile codings.
+  CODING_ARGS=("${DATE}"); [[ -n "${BOOTSTRAP_MONTH}" ]] || CODING_ARGS+=("--with-baseline")
+  "${SCRIPT_DIR}/check-scv-codings.sh" "${CODING_ARGS[@]}"
 
   # A new line starts with one checkpoint monthly (--bootstrap-monthly); every other release needs one in the line.
   LINE_STATE="$(r2_line_state)"
@@ -325,6 +367,8 @@ if (( START_STEP <= 3 )) && [[ -z "${BOOTSTRAP_MONTH}" ]]; then
   "${REPO_ROOT}/src/scripts/release-gkm-delta.sh" "${REL_ARGS[@]}" --no-upload
   echo ">>> [3/4] building and validating the weekly FULL for ${DATE}"
   "${REPO_ROOT}/src/scripts/release-gkm.sh" "${REL_ARGS[@]}" --weekly --no-upload
+  echo ">>> [3/4] replay gate: previous weekly full + the ${DATE} delta must equal the ${DATE} weekly full"
+  replay_gate
 
   # Month/year rollover first: posting this release may start a new month (or year).
   echo ">>> [3/4] rollover for ${DATE}"

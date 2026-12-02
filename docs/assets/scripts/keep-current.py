@@ -4,7 +4,8 @@
 The copy is a DuckDB database with two tables:
 
   records(section, key, json)   one row per bundle record, its JSON text as published
-  state(...)                    one row: the release the copy is at, its line and its schema_version
+  state(...)                    one row: the release the copy is at, its line, its schema_version and its root
+                                (from 1.3.0 a bundle's root also holds its release, line and kind)
 
   python3 keep-current.py init FULL.json.gz      load a monthly or weekly full you downloaded
   python3 keep-current.py update                 apply every delta published since the copy's release
@@ -40,7 +41,9 @@ import duckdb
 
 BASE = "https://data.clinvar-gkm.org"
 SECTION = re.compile(rb'^  "([A-Za-z0-9_]+)": \{\n$')
-SCHEMA_VERSION = re.compile(rb'^  "schema_version": ("[^"]*"),?\n$')
+ROOT_VALUE = re.compile(rb'^  "([A-Za-z_]+)": ("(?:[^"\\]|\\.)*"),?\n$')
+RELEASE_FIELDS = ("release", "line", "kind")  # in the root from 1.3.0 on
+ROOT_VALUES = "root_values.parquet"  # gkm-bundle-parquet's table of the root values: name and JSON text
 BATCH = 200_000
 
 
@@ -100,11 +103,13 @@ def current_line():
 # --- the bundle layout -------------------------------------------------------------------------------------------
 
 def read_bundle(path):
-    """Yield ("schema_version", value) and ("record", section, key, json_text) from a published bundle.
+    """Yield ("root", {name: value}) first, then ("record", section, key, json_text), from a published bundle.
 
-    Reads the layout the bundles are written in: a `"schema_version"` line, each section opened by
-    `  "<section>": {`, one `    "<key>": {...}` record per line, closed by `  }`. Any other line stops it."""
-    section = None
+    Reads the layout the bundles are written in: the root's string values one per line before the first section
+    (`"schema_version"`; from 1.3.0 also `"release"`, `"line"`, `"kind"` and, in a delta, `"baseline_release"`), each
+    section opened by `  "<section>": {`, one `    "<key>": {...}` record per line, closed by `  }`. Any other line
+    stops it."""
+    section, root, started = None, {}, False
     with gzip.open(path, "rb") as f:
         for n, line in enumerate(f, 1):
             if line.startswith(b'    "') and section:
@@ -114,13 +119,52 @@ def read_bundle(path):
                     raise ValueError(f"{path}: line {n}: not a record line")
                 yield "record", section, key, body[end + 2:].decode()
             elif m := SECTION.match(line):
+                if not started:
+                    started = True
+                    yield "root", root
                 section = m.group(1).decode()
             elif line in (b"  }\n", b"  },\n"):
                 section = None
-            elif m := SCHEMA_VERSION.match(line):
-                yield "schema_version", json.loads(m.group(1))
+            elif (m := ROOT_VALUE.match(line)) and not started and m.group(1).decode() not in root:
+                root[m.group(1).decode()] = json.loads(m.group(2))
             elif line.rstrip(b"\n") not in (b"{", b"}"):
                 raise ValueError(f"{path}: line {n}: not the published bundle layout")
+    if not started:
+        yield "root", root
+
+
+def read_root(path):
+    """The root values of a bundle, reading only up to its first section."""
+    return next(read_bundle(path))[1]
+
+
+def check_delta_root(root, release, last_release, line, kept_root):
+    """A delta bundle's root against its manifest's release and the copy: the same layout and line, kind delta, and
+    built on the copy's release. A bundle from before 1.3.0 carries none of these, and nothing is checked."""
+    if root.get("kind", "delta") != "delta":
+        raise Refused(f"the {release} delta bundle says kind {root['kind']}")
+    mine, theirs = [f for f in RELEASE_FIELDS if f in root], [f for f in RELEASE_FIELDS if f in kept_root]
+    if mine != theirs:
+        raise Refused(f"the {release} delta bundle has {mine or 'none'} of {list(RELEASE_FIELDS)} in its root, the "
+                      f"copy {theirs or 'none'}: start a new copy on the current line")
+    if root.get("release", release) != release:
+        raise Refused(f"the {release} delta bundle says release {root['release']}")
+    if root.get("baseline_release", last_release) != last_release:
+        raise Refused(f"broken chain: the {release} delta bundle builds on {root['baseline_release']}, the copy is "
+                      f"at {last_release}")
+    if root.get("line", line) != line:
+        raise Refused(f"the {release} delta bundle is of line {root['line']}, the copy of {line}")
+
+
+def advance_root(kept, delta, full="full"):
+    """The copy's root after a delta: the delta's release and line, kind `full`, and no baseline_release."""
+    root = {k: v for k, v in kept.items() if k != "baseline_release"}
+    for name in ("release", "line"):
+        if name in delta:
+            root[name] = delta[name]
+    if "kind" in root:
+        root["kind"] = full
+    return root
 
 
 def copy_rows(con, table, rows):
@@ -136,18 +180,18 @@ def copy_rows(con, table, rows):
 
 
 def load_bundle(con, table, path):
-    """Load every record of a bundle into `table`; return the bundle's schema_version."""
-    schema_version, batch = None, []
+    """Load every record of a bundle into `table`; return the bundle's root values."""
+    root, batch = {}, []
     for event in read_bundle(path):
-        if event[0] == "schema_version":
-            schema_version = event[1]
+        if event[0] == "root":
+            root = event[1]
             continue
         batch.append(event[1:])
         if len(batch) == BATCH:
             copy_rows(con, table, batch)
             batch = []
     copy_rows(con, table, batch)
-    return schema_version
+    return root
 
 
 # --- the copy ----------------------------------------------------------------------------------------------------
@@ -157,26 +201,35 @@ def connect(db):
     con.execute("CREATE TABLE IF NOT EXISTS records (section VARCHAR, key VARCHAR, json VARCHAR)")
     con.execute("CREATE TABLE IF NOT EXISTS state (last_release VARCHAR, line VARCHAR, schema_version VARCHAR,"
                 " base VARCHAR, updated_at VARCHAR)")
+    con.execute("ALTER TABLE state ADD COLUMN IF NOT EXISTS root VARCHAR")  # a copy made before 1.3.0 has none
     return con
 
 
 def get_state(con):
-    row = con.execute("SELECT last_release, line, schema_version, base FROM state").fetchone()
+    row = con.execute("SELECT last_release, line, schema_version, base, root FROM state").fetchone()
     if row is None:
         raise Refused("the copy has no state: run init first")
-    return dict(zip(("last_release", "line", "schema_version", "base"), row))
+    state = dict(zip(("last_release", "line", "schema_version", "base"), row))
+    state["root"] = json.loads(row[4]) if row[4] else {"schema_version": state["schema_version"]}
+    return state
 
 
-def set_state(con, last_release, line, schema_version, base):
+def set_state(con, last_release, line, schema_version, base, root):
     con.execute("DELETE FROM state")
-    con.execute("INSERT INTO state VALUES (?, ?, ?, ?, ?)",
-                [last_release, line, schema_version, base, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())])
+    con.execute("INSERT INTO state (last_release, line, schema_version, base, updated_at, root) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                [last_release, line, schema_version, base, time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                 json.dumps(root)])
 
 
 def cmd_init(con, args):
-    """Load a full bundle. Its release comes from index.json (the bundle holds none), found by its sha256."""
+    """Load a full bundle, found in index.json by its sha256. Its release is index.json's, which a bundle from 1.3.0
+    on also carries in its root."""
     if con.execute("SELECT count(*) FROM records").fetchone()[0]:
         raise Refused(f"{args.db} already holds records: init a new database file")
+    root = read_root(args.full)
+    if root.get("kind", "full") != "full":
+        raise Refused(f"{args.full} is a {root['kind']} bundle: init takes a monthly or weekly full")
     line = args.line or current_line()[1]
     index = line_index(line)
     sha = sha256_file(args.full)
@@ -184,12 +237,16 @@ def cmd_init(con, args):
     if entry is None:
         raise Refused(f"{args.full} (sha256 {sha[:12]}...) is not a monthly or weekly full listed in {line}/index.json")
     release = entry.get("source_release") or entry["release"]  # a monthly is at its source_release
+    if root.get("release", release) != release or root.get("line", line) != line:
+        raise Refused(f"{args.full} holds release {root.get('release')} of {root.get('line')}; {line}/index.json "
+                      f"lists it as release {release}")
     con.execute("BEGIN")
     try:
-        schema_version = load_bundle(con, "records", args.full)
+        root = load_bundle(con, "records", args.full)
+        schema_version = root.get("schema_version")
         if schema_version != index["schema_version"]:
             raise Refused(f"the bundle is schema {schema_version}, line {line} is {index['schema_version']}")
-        set_state(con, release, line, schema_version, entry["name"])
+        set_state(con, release, line, schema_version, entry["name"], root)
         con.execute("COMMIT")
     except BaseException:
         con.execute("ROLLBACK")
@@ -228,16 +285,18 @@ def apply_delta(con, d, path, state):
     con.execute("BEGIN")
     con.execute("CREATE OR REPLACE TEMP TABLE delta (section VARCHAR, key VARCHAR, json VARCHAR)")
     con.execute("CREATE OR REPLACE TEMP TABLE gone (section VARCHAR, key VARCHAR, json VARCHAR)")
-    schema_version = load_bundle(con, "delta", path)
-    if schema_version != state["schema_version"]:
-        raise Refused(f"the {manifest['release']} delta bundle is schema {schema_version}")
+    root = load_bundle(con, "delta", path)
+    if root.get("schema_version") != state["schema_version"]:
+        raise Refused(f"the {manifest['release']} delta bundle is schema {root.get('schema_version')}")
+    check_delta_root(root, manifest["release"], state["last_release"], state["line"], state["root"])
+    kept = advance_root(state["root"], root)
     copy_rows(con, "gone", ((s, k, "") for s, info in manifest["sections"].items() for k in info["deleted"]))
     con.execute("INSERT INTO gone SELECT section, key, '' FROM delta")
     con.execute("DELETE FROM records USING gone WHERE records.section = gone.section AND records.key = gone.key")
     con.execute("INSERT INTO records SELECT * FROM delta")
-    set_state(con, manifest["release"], state["line"], state["schema_version"], state["base"])
+    set_state(con, manifest["release"], state["line"], state["schema_version"], state["base"], kept)
     con.execute("COMMIT")
-    state["last_release"] = manifest["release"]
+    state["last_release"], state["root"] = manifest["release"], kept
 
 
 def cmd_update(con, args):
@@ -313,9 +372,10 @@ def _lines(rows):
     return [(json.dumps(k, ensure_ascii=False), sha(canonical(json.loads(j)))) for k, j in rows]
 
 
-def records_sha256(con, schema_version):
+def records_sha256(con, root):
     """The copy's records sha256: per section, the sorted lines `"<key>" TAB <record sha256>`; then the sorted
-    lines `"<section>" TAB <section sha256>` and `$ TAB <root sha256>`. Records are hashed on every CPU."""
+    lines `"<section>" TAB <section sha256>` and `$ TAB <root sha256>`, the root holding the copy's root values
+    (schema_version, and from 1.3.0 its release, line and kind). Records are hashed on every CPU."""
     sections = [s for (s,) in con.execute("SELECT DISTINCT section FROM records ORDER BY section").fetchall()]
     lines = []
     with ProcessPoolExecutor() as pool:
@@ -338,8 +398,7 @@ def records_sha256(con, schema_version):
             while rows := cur.fetchmany(BATCH):
                 h.update("".join(line + "\n" for (line,) in rows).encode("utf-8"))
             lines.append(f"{json.dumps(s)}\t{h.hexdigest()}\n")
-    root = sha(canonical({"schema_version": schema_version, **{s: {} for s in sections}}))
-    lines.append(f"$\t{root}\n")
+    lines.append(f"$\t{sha(canonical({**root, **{s: {} for s in sections}}))}\n")
     return hashlib.sha256("".join(sorted(lines)).encode("utf-8")).hexdigest()
 
 
@@ -349,7 +408,7 @@ def cmd_verify(con, args):
     if pq["source_release"] != state["last_release"] or pq["schema_version"] != state["schema_version"]:
         raise Refused(f"the published Parquet is release {pq['source_release']}; the copy is at "
                       f"{state['last_release']}. Only a copy at the newest release can be checked")
-    mine = records_sha256(con, state["schema_version"])
+    mine = records_sha256(con, state["root"])
     ok = mine == pq["records_sha256"]
     print(f"{'match' if ok else 'DIFFERENT'}: copy {mine}, published Parquet {pq['records_sha256']}")
     if not ok:
@@ -393,11 +452,32 @@ def cmd_parquet_init(con, args):
     print(f"downloaded {len(wanted)} tables at release {state['last_release']}")
 
 
-def merge_tables(base, built, manifest, out):
-    """Each table of `base`, less the rows whose id the manifest deletes or the delta holds, plus the delta's rows."""
+def merge_root_values(db, base, built, out, release, last_release, line):
+    """root_values (name, JSON text): the copy's, with the delta's release and line and kind full, after checking
+    the delta's against the copy. A line before 1.3.0 has no such table, and parquet-init --only may leave it out."""
+    def read(path):
+        return dict(db.execute(f"SELECT name, value FROM read_parquet('{path}')").fetchall())
+
+    if not os.path.exists(os.path.join(base, ROOT_VALUES)):
+        return
+    kept = read(os.path.join(base, ROOT_VALUES))
+    delta = read(os.path.join(built, ROOT_VALUES)) if os.path.exists(os.path.join(built, ROOT_VALUES)) else {}
+    check_delta_root({k: json.loads(v) for k, v in delta.items()}, release, last_release, line,
+                     {k: json.loads(v) for k, v in kept.items()})
+    rows = sorted(advance_root(kept, delta, full='"full"').items())
+    db.execute("CREATE OR REPLACE TEMP TABLE rv (name VARCHAR, value VARCHAR)")
+    db.executemany("INSERT INTO rv VALUES (?, ?)", rows)
+    db.execute(f"COPY (SELECT * FROM rv ORDER BY name) TO '{os.path.join(out, ROOT_VALUES)}' "
+               "(FORMAT parquet, COMPRESSION zstd)")
+
+
+def merge_tables(base, built, manifest, out, last_release, line):
+    """Each table of `base`, less the rows whose id the manifest deletes or the delta holds, plus the delta's rows;
+    root_values as merge_root_values says."""
     db = duckdb.connect()
     os.makedirs(out)
-    for file in sorted(f for f in os.listdir(base) if f.endswith(".parquet")):
+    merge_root_values(db, base, built, out, manifest["release"], last_release, line)
+    for file in sorted(f for f in os.listdir(base) if f.endswith(".parquet") and f != ROOT_VALUES):
         section = file.removesuffix(".parquet")
         deleted = manifest["sections"].get(section, {}).get("deleted", [])
         db.execute("CREATE OR REPLACE TEMP TABLE gone AS SELECT unnest(?::VARCHAR[]) AS id", [deleted])
@@ -424,7 +504,8 @@ def cmd_parquet_check(con, args):
     names = [n for n, t in manifest["tables"].items() if os.path.exists(os.path.join(args.tables, t["file"]))]
     for name in names:
         t = manifest["tables"][name]
-        rows, ids = db.execute(f"SELECT count(*), count(DISTINCT id) FROM read_parquet("
+        key = "name" if t["file"] == ROOT_VALUES else "id"
+        rows, ids = db.execute(f"SELECT count(*), count(DISTINCT {key}) FROM read_parquet("
                                f"'{os.path.join(args.tables, t['file'])}')").fetchone()
         if rows != t["rows"] or ids != rows:
             bad += 1
@@ -461,7 +542,7 @@ def cmd_parquet_update(con, args):
             raise Refused(f"the delta's tables have table spec {spec[:12]}..., yours "
                           f"{state['table_spec_sha256'][:12]}...: build them with {state['builder']}")
         shutil.rmtree(tables + ".next", ignore_errors=True)
-        merge_tables(tables, built, d["manifest_json"], tables + ".next")
+        merge_tables(tables, built, d["manifest_json"], tables + ".next", state["last_release"], state["line"])
         state["last_release"] = d["release"]
         with open(os.path.join(tables + ".next", "keep-current.json"), "w") as f:
             json.dump(state, f, indent=2)
@@ -486,7 +567,7 @@ def main():
         t = sub.add_parser(name)
         t.add_argument("tables", help="the directory of Parquet tables")
         t.add_argument("--tool", default=TOOL, help=f"how to run gkm-bundle-parquet (default: {TOOL})")
-        t.add_argument("--only", help="parquet-init: a comma-separated subset of tables (default: all 20)")
+        t.add_argument("--only", help="parquet-init: a comma-separated subset of tables (default: all)")
     args = p.parse_args()
     con = None if args.cmd.startswith("parquet") else connect(args.db)
     try:

@@ -7,7 +7,7 @@
 
 ## Overview
 
-The `vcv` bundle section contains one record per variation-level aggregate classification. Each record is a `Statement` that aggregates individual [SCV](../reference/glossary.md#scv) submissions into a hierarchical summary — combining classifications across submission levels to produce a single variation-level result. [VCV](../reference/glossary.md#vcv) is ClinVar's variant-level record; the aggregate [review status](../reference/glossary.md#review-status) is carried in the `clinvarReviewStatus` extension.
+The `vcv` bundle section contains one record per variation-level aggregate classification. Each record is a `Statement` that aggregates individual [SCV](../reference/glossary.md#scv) submissions into a hierarchical summary — combining classifications across submission levels to produce a single variation-level result. [VCV](../reference/glossary.md#vcv) is ClinVar's variant-level record; the aggregate [review status](../reference/glossary.md#review-status) is carried in the `clinvarReviewStatus` extension. From 1.3.0, every VCV statement also carries its VCV accession and version in extensions and ClinVar's dates for the VCV in `contributions`.
 
 VCV statements use `#/` references for [propositions](../reference/glossary.md#proposition), contributing SCVs, and lower-level VCV groupings. They are produced by the [VCV Procedures](../pipeline/vcv-statements/vcv-proc.md).
 
@@ -50,7 +50,8 @@ Each record is a `Statement` with the following top-level fields:
 | `strength` | object | MappableConcept — the aggregate evidence strength. See [Strength](#strength) |
 | `direction` | string | `supports`, `disputes`, or `neutral` — the direction the SCVs carry for the aggregate classification. See [Direction](#direction) |
 | `quality` | object | Concept struct with `conceptType: "Quality"` and `name` (the submission level label, e.g., `criteria provided`, `expert panel`) |
-| `extensions` | array of [Extension](#extensions) | ClinVar-specific aggregate metadata (0..*). See [Extensions](#extensions) |
+| `extensions` | array of [Extension](#extensions) | ClinVar-specific aggregate metadata: the review status and, from 1.3.0, the VCV accession and version. See [Extensions](#extensions) |
+| `contributions` | array | From 1.3.0: ClinVar's created and evaluated dates for the VCV. See [Contributions](#contributions) |
 | `hasEvidenceLines` | array | `#/evidenceLine/` references to contributing and non-contributing evidence. See [Evidence Lines](#evidence-lines) |
 
 </div>
@@ -81,7 +82,7 @@ The `extensions` array includes a `conflictingExplanation` when multiple contrib
 `primaryCoding` (from schema 1.2.0) codes the label. A label that is one classification term has the coding
 its SCVs carry, with the code in lower case (`Pathogenic` → `pathogenic` / `ACMG Guidelines, 2015`). A somatic
 clinical impact label is coded by its tier, without the tumor-type text (`Tier I (Strong) for 2 tumor types` →
-`tier 1` / `AMP/ASCO/CAP (AAC) Guidelines, 2017`). Any other label, such as a combination, a conflicting
+`tier i` / `AMP/ASCO/CAP Guidelines, 2017`). Any other label, such as a combination, a conflicting
 classification or `no classifications from unflagged records`, is a ClinVar-defined term: the label in lower
 case as the code and `ClinVar` as the system. See
 [`classification.primaryCoding`](../pipeline/vcv-statements/vcv-aggregation-rules.md#classification-primarycoding)
@@ -107,6 +108,9 @@ the same `clinvar_clinsig_types` row that gives the classification its `primaryC
 | Likely pathogenic; Likely benign; Likely oncogenic; Likely pathogenic, low penetrance; Likely risk allele | Likely |
 | Tier I (Strong) | Strong |
 | Tier II (Potential) | Potential |
+| VUS-high | High |
+| VUS-mid | Mid |
+| VUS-low | Low |
 | Tier III; Tier IV; Uncertain significance; Conflicting; combinations such as Pathogenic/Likely pathogenic; any other label | *null (omitted)* |
 
 A somatic clinical impact statement takes its tier's strength (at the priority and aggregate layers, the top
@@ -189,9 +193,22 @@ See [VCV Extensions (Pipeline)](../pipeline/vcv-statements/vcv-extensions.md) fo
 
 | Extension Name | Value Type | Description |
 |---|---|---|
-| `clinvarReviewStatus` | `string` | The aggregate review status derived from the submission level and aggregation outcome. Always present. Values: `practice guideline`, `reviewed by expert panel`, `criteria provided, single submitter`, `criteria provided, multiple submitters, no conflicts`, `criteria provided, conflicting classifications`, `no assertion criteria provided`, `no classification provided`, `flagged submission`. |
+| `clinvarReviewStatus` | `string` | The aggregate review status derived from the submission level and aggregation outcome. Absent on the somatic priority-layer statements. Values: `practice guideline`, `reviewed by expert panel`, `criteria provided, single submitter`, `criteria provided, multiple submitters, no conflicts`, `criteria provided, conflicting classifications`, `no assertion criteria provided`, `no classification provided`, `flagged submission`. |
+| `clinvarVcvId` | `string` | From 1.3.0. The VCV accession without its version (e.g., `VCV000012582`). On every layer's statement. |
+| `clinvarVcvVersion` | `string` | From 1.3.0. The VCV version (e.g., `63`), the number after the `.` in the statement id. Always present. |
 
 </div>
+
+```json
+[
+  {"name": "clinvarReviewStatus", "value": "criteria provided, multiple submitters, no conflicts"},
+  {"name": "clinvarVcvId", "value": "VCV000012582"},
+  {"name": "clinvarVcvVersion", "value": "63"}
+]
+```
+
+The version is a string, as `clinvarScvVersion` is on an SCV. The layer statements of one VCV (classification,
+priority and aggregate contribution) each carry the same id and version.
 
 ### Classification Extensions
 
@@ -204,6 +221,35 @@ Extensions on the `classification` MappableConcept within the Statement.
 | `conflictingExplanation` | `string` | A formatted breakdown of conflicting classification counts (e.g., `Pathogenic(3); Likely pathogenic(2)`). Present only when the classification is conflicting — multiple distinct significance values exist for a conflict-detectable proposition type. |
 
 </div>
+
+---
+
+## Contributions { #contributions }
+
+From 1.3.0, a VCV statement's `contributions` carry ClinVar's dates for the VCV record, as an SCV's carry the
+submission's. Each is a [ClinvarAggregateContribution](classes/ClinvarAggregateContribution.md), a `Contribution` with an `activityType` and a `date`, and no `contributor`: the aggregate is
+ClinVar's.
+
+```json
+[
+  {"activityType": "created", "date": "2012-08-13", "type": "Contribution"},
+  {"activityType": "evaluated", "date": "2025-06-01", "type": "Contribution"}
+]
+```
+
+| `activityType` | Date | ClinVar source |
+| --- | --- | --- |
+| `created` | When ClinVar created the VCV record | `variation_archive.date_created` |
+| `evaluated` | When the VCV's classification of this statement type was last evaluated | `variation_archive_classification.date_last_evaluated`, for the statement type of the layer (germline, somatic clinical impact or oncogenicity) |
+
+A date ClinVar doesn't give has no contribution, and a statement with no dates has no `contributions`. Every layer
+statement of one VCV carries the same dates for its statement type. These are ClinVar's dates, not release dates:
+the release a statement first appeared in is in the [change events](change-events.md).
+
+There is no `updated` contribution. ClinVar moves a VCV's last-updated date (`variation_archive.date_last_updated`)
+without a new version, for about 100,000 VCVs in a week, so carrying it would put those statements in every weekly
+delta with nothing else changed. A change to a statement's content shows in its
+[change events](change-events.md) as `updated` or `versioned`.
 
 ---
 

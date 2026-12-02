@@ -6,8 +6,8 @@ derived from them.
 
 | Path | What you get | Releases | Machine | Provenance and citation |
 | --- | --- | --- | --- | --- |
-| **Query the published Parquet** | 20 typed tables you query with SQL; download only the tables a question reads | The newest release only; the set is overwritten every release | A laptop: the tables a question reads, from 2 MB (`condition`) to 1.7 GB (`variation`), 4.6 GB for all 20 | Rows derived from the bundle; `manifest.json` names the release and the bundle's sha256 |
-| **Build tables with `gkm-bundle-parquet`** | The same 20 tables, or only some of them, or only the rows of a selection | Any release whose bundle you have: a monthly, a weekly full, a rebuilt past week, a delta | Seconds for a delta or a selection; about 3.5 hours for a full bundle on a 16 GB machine, 40 minutes on a large one | Every file records the tool, the schema set and the source bundle's sha256; `verify` checks them |
+| **Query the published Parquet** | Typed tables, one per bundle section, that you query with SQL; download only the tables a question reads | The newest release only; the set is overwritten every release | A laptop: the tables a question reads, from 2 MB (`condition`) to 1.7 GB (`variation`), 4.6 GB for all 20 | Rows derived from the bundle; `manifest.json` names the release and the bundle's sha256 |
+| **Build tables with `gkm-bundle-parquet`** | The same tables, or only some of them, or only the rows of a selection | Any release whose bundle you have: a monthly, a weekly full, a rebuilt past week, a delta | Seconds for a delta or a selection; about 3.5 hours for a full bundle on a 16 GB machine, 40 minutes on a large one | Every file records the tool, the schema set and the source bundle's sha256; `verify` checks them |
 | **Cut a mini-bundle with `select`** | The records of one submitter, gene, variant or condition, and the records they point to, byte for byte as published | Any release whose bundle you have | Under 100 MB of memory; about 11 minutes to stream a full bundle, about 1 second for a delta | The records themselves, as published; the mini-bundle validates against the schema and records its selection |
 | **Read the JSON bundle** | Every record of a release, the format of record | Every release: monthly fulls, weekly fulls of the current month, weekly deltas | About 4.9 GB compressed for a full bundle; stream it, don't load it | The published file and its sha256; what the [GA4GH libraries](../working-in-python.md) read |
 
@@ -38,7 +38,7 @@ Three questions settle most choices:
   from that release's bundle, or cut a mini-bundle from it. [Previous Releases](../data-access/previous-releases.md)
   lists what each line keeps.
 - **How big a machine?** Querying a few published tables, building from a delta and cutting a mini-bundle all
-  run on a laptop. Building all 20 tables from a full bundle needs about 10 GiB of memory and 30 GB of free disk,
+  run on a laptop. Building every table from a full bundle needs about 10 GiB of memory and 30 GB of free disk,
   or a selection instead.
 - **Rows or records?** Parquet rows are for analysis: joins, counts, exports. When the result must carry the
   records as ClinVar-GKM published them, with every identifier and pointer intact, cut a mini-bundle.

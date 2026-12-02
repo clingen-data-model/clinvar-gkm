@@ -117,11 +117,12 @@ def test_index_shape_and_checkpoint():
 
 
 def test_root_versions():
-    root = R.build_root("1.2.0", "t")
-    assert root["current"] == "v1/1.2"
+    root = R.build_root("1.3.0", "t")
+    assert root["current"] == "v1/1.3"
     cur = [v for v in root["versions"].values() if v["status"] == "current"]
-    assert cur == [root["versions"]["1.2"]] and cur[0]["index"] == "v1/1.2/index.json" and cur[0]["schema"] == "1.2.0"
-    v11, v10 = root["versions"]["1.1"], root["versions"]["1.0"]
+    assert cur == [root["versions"]["1.3"]] and cur[0]["index"] == "v1/1.3/index.json" and cur[0]["schema"] == "1.3.0"
+    v12, v11, v10 = root["versions"]["1.2"], root["versions"]["1.1"], root["versions"]["1.0"]
+    assert (v12["status"], v12["schema"], v12["superseded_by"]) == ("frozen", "1.2.0", "v1/1.3")
     assert (v11["status"], v11["schema"], v11["superseded_by"]) == ("frozen", "1.1.0", "v1/1.2")
     assert (v10["status"], v10["schema"], v10["superseded_by"]) == ("frozen", "1.0.1", "v1/1.1")
     assert all(v["status"] in ("current", "frozen") and "eol" not in v for v in root["versions"].values())
@@ -281,6 +282,67 @@ def test_patch_manifest_refuses_first_delta_without_checkpoint(tmp_path):
     assert out["checkpoint_full"]["month"] == "2026-11" and out["schema_version"] == "1.2.0"
 
 
+def _layout_bundle(path, root, sections=(("gene", {"g1": {"name": "A"}}),)):
+    """A bundle in the assembler's layout: the root values on their own lines, then the sections."""
+    import gzip
+    import json
+    lines = ["{"] + [f'  "{k}": {json.dumps(v)},' for k, v in root.items()]
+    for i, (name, records) in enumerate(sections):
+        lines.append(f'  "{name}": {{')
+        lines.append(",\n".join(f"    {json.dumps(k)}: {json.dumps(r)}" for k, r in records.items()))
+        lines.append("  }" + ("," if i < len(sections) - 1 else ""))
+    if not sections:
+        lines[-1] = lines[-1].rstrip(",")
+    with gzip.open(path, "wt") as fh:
+        fh.write("\n".join(lines) + "\n}\n")
+    return path
+
+
+DELTA_ROOT = {"schema_version": "1.3.0", "release": "2026-12-06", "line": "v1/1.3", "kind": "delta",
+              "baseline_release": "2026-11-29"}
+
+
+def _patch(tmp_path, root, manifest=None):
+    import json
+    bundle = _layout_bundle(tmp_path / "d.json.gz", root)
+    man = tmp_path / "m.json"
+    man.write_text(json.dumps(manifest or {"release": "2026-12-06", "baseline_release": "2026-11-29",
+                                           "compare_release": "2026-12-06"}))
+    idx = tmp_path / "index.json"
+    idx.write_text(json.dumps(_checkpoint_index("2026-12", "2026-11-29")))
+    return ["patch-manifest", "--manifest", str(man), "--bundle", str(bundle), "--dir", f"{N}deltas/",
+            "--index", str(idx)], man
+
+
+def test_patch_manifest_accepts_a_delta_whose_root_matches(tmp_path):
+    import json
+    args, man = _patch(tmp_path, DELTA_ROOT)
+    assert R.main(args) == 0
+    assert json.loads(man.read_text())["schema_version"] == "1.3.0"
+
+
+@pytest.mark.parametrize("change,text", [
+    ({"release": "2026-12-13"}, "root release is '2026-12-13', expected '2026-12-06'"),
+    ({"baseline_release": "2026-11-22"}, "root baseline_release is '2026-11-22', expected '2026-11-29'"),
+    ({"kind": "full"}, "root kind is 'full', expected 'delta'"),
+    ({"line": "v1/1.2"}, "root line is 'v1/1.2', expected 'v1/1.3'"),
+    ({"release": None}, "root release is missing"),
+    ({"baseline_release": None}, "root baseline_release is missing"),
+])
+def test_patch_manifest_refuses_a_delta_whose_root_differs_from_its_manifest(tmp_path, change, text):
+    root = {k: v for k, v in {**DELTA_ROOT, **change}.items() if v is not None}
+    args, man = _patch(tmp_path, root)
+    before = man.read_text()
+    _refused(R.main, args, text=text)
+    assert man.read_text() == before  # nothing patched
+
+
+def test_patch_manifest_skips_the_root_check_of_a_1_2_bundle(tmp_path, capsys):
+    args, man = _patch(tmp_path, {"schema_version": "1.2.0"})
+    assert R.main(args) == 0
+    assert "no root release values to check" in capsys.readouterr().err
+
+
 # --- freezing a superseded line ----------------------------------------------------------------------------------
 
 def _line_11_at_freeze():
@@ -302,7 +364,7 @@ def _line_11_at_freeze():
 def test_freeze_refuses_the_current_line():
     state, shas, index = _line_11_at_freeze()
     try:
-        R.plan_freeze(state, N, shas=shas, index=index, now="t")
+        R.plan_freeze(state, R.CURRENT_LINE, shas=shas, index=index, now="t")
     except SystemExit as e:
         assert "not a frozen line" in str(e)
     else:

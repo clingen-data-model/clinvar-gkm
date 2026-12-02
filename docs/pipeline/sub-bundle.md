@@ -127,6 +127,9 @@ full release, ordered `sequenceReference` → … → `scv`/`vcv`/`rcv`. Every `
 to a key present in the file.
 
 The file starts with `schema_version`, read from the bundle schema's `schema_version` const, so a sub-bundle is a complete bundle that validates against the ClinVar-GKM bundle schema as-is.
+The bundle schema's other root fields, `release`, `line`, `kind` and `baseline_release` (from 1.3.0;
+[Bundle Root](../output-reference/overview.md#bundle-root)), are optional, so a sub-bundle validates without them.
+A sub-bundle has no `changeEvent` section: no statement points to a change event.
 
 Records are written **one per line** — each section is keyed on its own line and every object *value* is
 emitted as a single compact line. The file stays one valid JSON document, but has roughly one line per
