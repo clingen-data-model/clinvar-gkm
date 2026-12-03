@@ -4542,10 +4542,10 @@
 
 
 <h1 id="downloads">Downloads<a class="headerlink" href="#downloads" title="Permanent link">&para;</a></h1>
-<p>ClinVar-GKM is distributed as monthly and weekly full bundles plus weekly deltas (JSON), with one typed Parquet dataset of the latest release built from the bundle, free from Cloudflare R2 — no authentication, no egress fees. The layout follows NCBI's ClinVar FTP site. New here? See <a href="../release-model/">How Releases Work</a>. Releases of older lines (1.1.x, 1.0.1) are under <a href="#previous-releases">Previous Releases</a> below.</p>
+<p>ClinVar-GKM is distributed as monthly and weekly full bundles plus weekly deltas (JSON), with one typed Parquet dataset of the latest release built from the bundle, free from Cloudflare R2 — no authentication, no egress fees. The layout follows NCBI's ClinVar FTP site. New here? See <a href="../release-model/">How Releases Work</a>. Releases of older lines (1.2.0, 1.1.x, 1.0.1) are under <a href="#previous-releases">Previous Releases</a> below.</p>
 <div class="admonition warning">
-<p class="admonition-title">1.2.0 starts a new version line, <code>v1/1.2/</code></p>
-<p>1.2.0 publishes into a new line folder, <code>v1/1.2/</code>, which starts with one checkpoint monthly and adds deltas from there. The 1.1.x releases stay, unchanged, in the frozen line <code>v1/1.1/</code> (monthlies, deltas and archive; its weekly fulls and Parquet set are removed at the freeze). Change <code>v1/1.1/</code> to <code>v1/1.2/</code> in your scripts, or read the current line from the root <code>index.json</code>. See <a href="../release-model/#version-lines">Version Lines</a> and the <a href="../../reference/changelog/">changelog</a>.</p>
+<p class="admonition-title">1.3.0 starts a new version line, <code>v1/1.3/</code></p>
+<p>1.3.0 publishes into a new line folder, <code>v1/1.3/</code>, which starts with one checkpoint monthly, <code>2026-11</code> (the 2026-10-31 release rebuilt with 1.3.0), and adds deltas from 2026-11-08. The 1.2.0 releases stay, unchanged, in the frozen line <code>v1/1.3/</code> (its monthly <code>2026-11</code> and its deltas 2026-11-08 to 2026-11-22; its weekly fulls and Parquet set are removed at the freeze). Change <code>v1/1.3/</code> to <code>v1/1.3/</code> in your scripts, or read the current line from the root <code>index.json</code>, and download the 1.3 versions of the scripts these docs provide. See <a href="../release-model/#version-lines">Version Lines</a> and the <a href="../../reference/changelog/#130">changelog</a>.</p>
 </div>
 <div class="admonition info">
 <p class="admonition-title">Before you use or share the data</p>
@@ -4561,16 +4561,16 @@
 
 <noscript>
 The interactive release table needs JavaScript. Without it, fetch the release index directly:
-<code>curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -m json.tool</code>
+<code>curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -m json.tool</code>
 — or grab the newest monthly and weekly fulls:
-<code>curl -fO https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_00-latest.json.gz</code>
-<code>curl -fO https://data.clinvar-gkm.org/v1/1.2/weekly/clinvar-gkm_00-latest_weekly.json.gz</code>
+<code>curl -fO https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz</code>
+<code>curl -fO https://data.clinvar-gkm.org/v1/1.3/weekly/clinvar-gkm_00-latest_weekly.json.gz</code>
 </noscript>
 
 <p>Browse history and archives: <a href="../monthly-full/">Monthly Full Bundles</a> · <a href="../weekly-full/">Weekly Full Bundles</a> · <a href="../weekly-deltas/">Weekly Deltas</a> · <a href="../parquet/">Parquet Files</a>. Earlier release lines: <a href="../previous-releases/">Previous Releases</a>.</p>
 <hr />
 <h2 id="previous-releases">Previous Releases<a class="headerlink" href="#previous-releases" title="Permanent link">&para;</a></h2>
-<p>These docs describe the current line, <code>v1/1.2/</code>. The release lines frozen <strong>before</strong> it are listed here; each keeps its official monthlies and weekly deltas, unchanged, at the paths they had. Their files are listed on <a href="../previous-releases/">Previous Releases</a>.</p>
+<p>These docs describe the current line, <code>v1/1.3/</code>. The release lines frozen <strong>before</strong> it are listed here; each keeps its official monthlies and weekly deltas, unchanged, at the paths they had. Their files are listed on <a href="../previous-releases/">Previous Releases</a>.</p>
 <div class="r2-browser" data-r2-type="previous-summary"></div>
 
 <noscript>
@@ -4580,7 +4580,7 @@ The list of earlier lines needs JavaScript. Without it, read the root version ma
 
 <hr />
 <h2 id="directory-structure">Directory Structure<a class="headerlink" href="#directory-structure" title="Permanent link">&para;</a></h2>
-<p>Each release line has its own folder, <code>v{major}/{major}.{minor}/</code>; the current line is <code>v1/1.2/</code>, and the root <code>index.json</code> lists every line. The full directory tree, and the stable <code>00-latest</code> names, are on <a href="../release-model/#directory-structure">How Releases Work</a>.</p>
+<p>Each release line has its own folder, <code>v{major}/{major}.{minor}/</code>; the current line is <code>v1/1.3/</code>, and the root <code>index.json</code> lists every line. The full directory tree, and the stable <code>00-latest</code> names, are on <a href="../release-model/#directory-structure">How Releases Work</a>.</p>
 <p id="when-files-move">Dated files move to another folder, or are deleted, when a month or year ends; <a href="../release-model/#month-and-year-rollover">Month and Year Rollover</a> says which and when. Look up a dated file's current path in the line's <code>index.json</code> rather than writing it into a script.</p>
 <h3 id="how-the-layout-mirrors-ncbi">How the layout mirrors NCBI<a class="headerlink" href="#how-the-layout-mirrors-ncbi" title="Permanent link">&para;</a></h3>
 <p>The bundles are built from ClinVar's XML releases, so the layout follows <a href="https://ftp.ncbi.nlm.nih.gov/pub/clinvar/xml/">NCBI's ClinVar XML folder</a>:</p>
@@ -4588,7 +4588,7 @@ The list of earlier lines needs JavaScript. Without it, read the root version ma
 <thead>
 <tr>
 <th>NCBI ClinVar XML</th>
-<th>ClinVar-GKM <code>v1/1.2/</code></th>
+<th>ClinVar-GKM <code>v1/1.3/</code></th>
 </tr>
 </thead>
 <tbody>

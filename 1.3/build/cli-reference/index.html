@@ -4666,12 +4666,12 @@ timings on a full bundle.</p>
   <code>uvx gkm-bundle-parquet@2.0.0</code>, or the tool installed as in
   <a href="../../parquet/build-your-own/#install">Install</a>. Python 3.10 or later (tested with 3.14.5).</li>
 <li><strong>bash or zsh</strong> on macOS or Linux (tested in zsh 5.9 and bash 5.2).</li>
-<li><strong>Data:</strong> the examples read the 2026-11-15 weekly delta, <code>clinvar-gkm-delta_2026-1115.json.gz</code> (5 MB), and
-  its <code>.sha256</code> sidecar, in the folder you run them from. <a href="../first-dataset/#get-the-input">Your First Dataset</a>
-  downloads both. Each example finishes in under 15 seconds.</li>
+<li><strong>Data:</strong> the examples read the 1.3 line's 2026-11-15 weekly delta, <code>clinvar-gkm-delta_2026-1115.json.gz</code>
+  (6 MB), and its <code>.sha256</code> sidecar, in the folder you run them from.
+  <a href="../first-dataset/#get-the-input">Your First Dataset</a> downloads both. Each example finishes in under 15 seconds.</li>
 <li>
 <p>The examples use the shell array <code>P</code> for the schema options; set it once:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">P</span><span class="o">=(</span>--bundle-schema<span class="w"> </span>https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json<span class="w"> </span>--version-property<span class="w"> </span>schema_version<span class="o">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">P</span><span class="o">=(</span>--bundle-schema<span class="w"> </span>https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json<span class="w"> </span>--version-property<span class="w"> </span>schema_version<span class="o">)</span>
 </code></pre></div>
 </li>
 </ul>
@@ -4719,9 +4719,9 @@ timings on a full bundle.</p>
 </tbody>
 </table>
 <p><strong>Exit codes.</strong> <code>0</code> success. <code>1</code> a check failed: <code>verify</code> found a problem, <code>validate</code> found a failing record (or
-the bundle lacks a root property the schema requires), <code>generate --check</code> found a difference. <code>2</code> anything else:
-a missing or unreadable input, an unknown option or section, a missing <code>--bundle-schema</code>, a refused column set,
-a selection with no driver keys.</p>
+the bundle lacks a root property the schema requires; in 2.0.0 also on every 1.3.0 delta, see
+<a href="#validate"><code>validate</code></a>), <code>generate --check</code> found a difference. <code>2</code> anything else: a missing or unreadable input,
+an unknown option or section, a missing <code>--bundle-schema</code>, a refused column set, a selection with no driver keys.</p>
 <hr />
 <h2 id="options-shared-by-several-commands">Options shared by several commands<a class="headerlink" href="#options-shared-by-several-commands" title="Permanent link">&para;</a></h2>
 <h3 id="the-bundle">The bundle<a class="headerlink" href="#the-bundle" title="Permanent link">&para;</a></h3>
@@ -4873,7 +4873,8 @@ table and follows the bundle's <code>#/…</code> pointers.</p>
 walk that reaches a pointer into an omitted section keeps reading the bundle and does not finish: for
 example <code>--follow out</code> from <code>scv</code> with no <code>--max-depth</code> reaches <code>location</code> and then <code>sequenceReference</code>. A
 full bundle has every section and is not affected. On a delta, stop the walk before it gets there: from
-<code>scv</code>, <code>--follow out --max-depth 4</code> ends at <code>location</code> (tested on the 2026-11-15 delta).</p>
+<code>scv</code>, <code>--follow out --max-depth 3</code> ends at <code>location</code>, and <code>--max-depth 4</code> was still running after 5 minutes
+(tested on the 1.3 2026-11-15 delta).</p>
 </div>
 <hr />
 <h2 id="build">build<a class="headerlink" href="#build" title="Permanent link">&para;</a></h2>
@@ -4915,21 +4916,23 @@ full bundle has every section and is not affected. On a delta, stop the walk bef
 </table>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span>build<span class="w"> </span>--full<span class="w"> </span>clinvar-gkm-delta_2026-1115.json.gz<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">P</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--out<span class="w"> </span>parquet/
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>built 20 table(s) of spec sections 2.0, 39062 rows
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  sequenceReference                               0  e3e7d2b96baf
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>built 22 table(s) of spec sections 2.0, 62347 rows
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  sequenceReference                               0  c3b241b72cd1
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  …
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  scv                                         17562  333222b90a40
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  vcv                                          2941  ca684960ee57
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  rcv                                          2548  b7796596ea52
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>manifest: parquet/manifest.json
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  scv                                         17562  481f779f0bf3
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  vcv                                          2951  ed548edc4adb
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>  rcv                                          2548  8a96c6c55f19
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>  changeEvent                                 23271  f9ff0f359657
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  root_values                                     4  6c19638e129e
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>manifest: parquet/manifest.json
 </code></pre></div>
 <p>Two tables only, with the engine options:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span>build<span class="w"> </span>--full<span class="w"> </span>clinvar-gkm-delta_2026-1115.json.gz<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">P</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>--out<span class="w"> </span>two/<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">    </span>--tables<span class="w"> </span>submitter,scv<span class="w"> </span>--threads<span class="w"> </span><span class="m">4</span><span class="w"> </span>--memory-limit<span class="w"> </span>2GB<span class="w"> </span>--work-dir<span class="w"> </span>work/<span class="w"> </span>--keep-work
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>built 2 table(s) of spec sections 2.0, 17572 rows
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  submitter                                      10  6451c8a350e0
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  scv                                         17562  333222b90a40
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  submitter                                      10  676e7e5f754b
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  scv                                         17562  481f779f0bf3
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>manifest: two/manifest.json
 </code></pre></div>
 <p>The files are the same bytes as the full build's <code>submitter</code> and <code>scv</code> (same sha256): the engine options don't
@@ -4937,7 +4940,8 @@ change the output. <code>--keep-work</code> left the staging directory under <co
 <hr />
 <h2 id="select">select<a class="headerlink" href="#select" title="Permanent link">&para;</a></h2>
 <p>Writes the mini-bundle of a selection: the selected records, verbatim, in the bundle's own layout (<code>.json.gz</code>;
-the file must not exist). The same inputs and options give the same bytes.</p>
+the file must not exist), with the source's root values (in 2.0.0, all but <code>schema_version</code> come after the
+sections). The same inputs and options give the same bytes.</p>
 <table>
 <thead>
 <tr>
@@ -4973,7 +4977,7 @@ the file must not exist). The same inputs and options give the same bytes.</p>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">    </span>--driver<span class="w"> </span>scv<span class="w"> </span>--where<span class="w"> </span><span class="s2">"classification.name = 'Pathogenic'"</span><span class="w"> </span>--max-depth<span class="w"> </span><span class="m">0</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span>--out<span class="w"> </span>pathogenic-scvs.json.gz
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>selected 2242 record(s) in 1 section(s) from clinvar-gkm-delta_2026-1115.json.gz: pathogenic-scvs.json.gz (491629 bytes, sha256 2253d30d…)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>selected 2242 record(s) in 1 section(s) from clinvar-gkm-delta_2026-1115.json.gz: pathogenic-scvs.json.gz (489127 bytes, sha256 7515efef…)
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>  scv                                          2242
 </code></pre></div>
 <p>One submitter and the SCVs that point to it, writing only those two sections:</p>
@@ -4981,7 +4985,7 @@ the file must not exist). The same inputs and options give the same bytes.</p>
 <a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span>--driver<span class="w"> </span>submitter<span class="w"> </span>--ids<span class="w"> </span>clinvar.submitter:510823<span class="w"> </span>--follow<span class="w"> </span><span class="k">in</span><span class="w"> </span>--max-depth<span class="w"> </span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span>--sections<span class="w"> </span>submitter,scv<span class="w"> </span>--out<span class="w"> </span>hema-scvs.json.gz
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>selected 288 record(s) in 2 section(s) from clinvar-gkm-delta_2026-1115.json.gz: hema-scvs.json.gz (64432 bytes, sha256 bc89e6be…)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>selected 288 record(s) in 2 section(s) from clinvar-gkm-delta_2026-1115.json.gz: hema-scvs.json.gz (63881 bytes, sha256 0ce7f40d…)
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  submitter                                       1
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>  scv                                           287
 </code></pre></div>
@@ -5017,7 +5021,7 @@ build with <code>--tables</code>.</p>
 </table>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span>rebuild<span class="w"> </span>parquet/<span class="w"> </span>-o<span class="w"> </span>rebuilt.json.gz
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rebuilt rebuilt.json.gz: bundle schema 1.2.0, 14 section(s), 39062 records, 68660443 bytes of text, records sha256 473016fd… (matches the manifest's records_sha256 and every section's section_records_sha256: record-identical to the source)
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>rebuilt rebuilt.json.gz: bundle schema 1.3.0, 15 section(s), 62343 records, 76534553 bytes of text, records sha256 ae138414… (matches the manifest's records_sha256 and every section's section_records_sha256: record-identical to the source)
 </code></pre></div>
 <hr />
 <h2 id="verify">verify<a class="headerlink" href="#verify" title="Permanent link">&para;</a></h2>
@@ -5123,11 +5127,22 @@ are checked too.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span>validate<span class="w"> </span>clinvar-gkm-delta_2026-1115.json.gz<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">P</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">    </span>--workers<span class="w"> </span><span class="m">4</span><span class="w"> </span>--failures<span class="w"> </span>bad.jsonl<span class="w"> </span>--json<span class="w"> </span>validate.json<span class="w"> </span>--max-print<span class="w"> </span><span class="m">5</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>…
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>records: 39,062  failing: 0  (8.3 s)
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>PASS
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>  FAIL kind: /: "baseline_release" is a required property
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>  FAIL baseline_release: /: False schema does not allow "2026-11-08"
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>bundle: clinvar-gkm-delta_2026-1115.json.gz (sha256 78468d22…, sidecar)
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>version: 1.3.0; schema set sha256 a44b2411…
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>engine: rs; 4 workers
+<a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>…
+<a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>records: 62,347  failing: 2  (3.6 s)
+<a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>FAIL
 </code></pre></div>
-<p><code>bad.jsonl</code> is empty when nothing fails. <code>validate.json</code> holds <code>bundle</code>, <code>bundle_sha256</code>, <code>engine</code>, <code>failing</code>,
+<p>Every record passes; the exit code is 1. The two failures are the delta's root values, and they are the tool's,
+not the bundle's: 2.0.0 checks each root value on its own, and the 1.3.0 bundle schema's rule for a delta root
+needs two of them at once (<code>"kind": "delta"</code> requires a <code>baseline_release</code>, and only a delta may have one). Every
+1.3.0 delta, and every mini-bundle cut from one, reports exactly these two (the date is the delta's
+<code>baseline_release</code>); a full bundle passes.</p>
+<p><code>bad.jsonl</code> holds the two, one line each (<code>"section": "kind"</code> and <code>"section": "baseline_release"</code>, <code>"key": null</code>),
+and is empty when nothing fails. <code>validate.json</code> holds <code>bundle</code>, <code>bundle_sha256</code>, <code>engine</code>, <code>failing</code>,
 <code>records</code>, <code>schema_set_sha256</code>, <code>seconds</code>, <code>sections</code>, <code>version</code> and <code>workers</code>. The <code>python</code> engine wasn't run
 for this page.</p>
 <hr />
@@ -5162,7 +5177,7 @@ On stderr it lists every position kept as JSON text and every IRI with no declar
 </table>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span>generate<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">P</span><span class="p">[@]</span><span class="si">}</span><span class="s2">"</span><span class="w"> </span>-o<span class="w"> </span>cols.yaml
 <a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span>generate<span class="w"> </span>--check<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span>--bundle-schema<span class="w"> </span>https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span>--bundle-schema<span class="w"> </span>https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="w">    </span>--column-set<span class="w"> </span>cols.yaml
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>cols.yaml: complies: it compiles to the default (policy 2.0)
@@ -5190,9 +5205,9 @@ table, column and type, and the three sha256s each Parquet file records.</p>
 <a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>head<span class="w"> </span>-5<span class="w"> </span>spec.yaml
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a># Table spec sections 2.0, compiled (ADR 0006): the default (policy 2.0).
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a># schema_set_sha256: 3b3920180d08f3343d7466ce55bbcb95f5cbc467c505a4e03797b8f3c48d6798
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a># column_set_sha256: e07436add989762e1ffaefe157565e660a5b5ee57178fcffdeb23b3826e7a6fd
-<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a># table_spec_sha256: 8f87c3bcc6cc4ee22da9c3c0f2b8a2cf666d848fbafee2d949ea17ab0a9a3b32 (of what affects the tables, compiler.table_spec_sha256)
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a># schema_set_sha256: a44b2411d34321869e7407f0c79afb7ab9f5ea50fb243cc0a660d8be8579e44f
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a># column_set_sha256: bb7648aef8485d50c68bf156319663e2db6d1f34380a90b035475c7cbf36570f
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a># table_spec_sha256: 663dd2c7034c5b6a8eefe2a98a5e59fa7f148167d0a3d6685645c50e9e6971af (of what affects the tables, compiler.table_spec_sha256)
 <a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>name: sections
 </code></pre></div>
 <hr />

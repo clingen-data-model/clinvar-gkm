@@ -4831,15 +4831,15 @@ serializes the models back to JSON.</p>
 <a href="../parquet/tables/">The Tables</a>.</p>
 <div class="admonition info">
 <p class="admonition-title">Tested with</p>
-<p>Every code block on this page was run on <strong>2026-11-21</strong> with:</p>
 <ul>
 <li>Python 3.14.5 (an earlier run, on 1.1.0 data, used 3.12.8), <code>ga4gh.vrs</code> 2.4.0a6, <code>ga4gh.cat_vrs</code>
   0.8.0a6, <code>ga4gh.va_spec</code> 0.5.0a7, <code>ga4gh.gkm</code> 0.4.1, <code>pydantic</code> 2.14.4, <code>duckdb</code> 1.5.4, <code>pyarrow</code>
-  26.0.1, <code>ijson</code> 3.6.0, <code>requests</code> 2.34.2, <code>gkm-bundle-parquet</code> 2.0.0 (through uv 0.6.14), and the
-  ClinVar-GKM schema tree at tag <code>1.2.0</code>.</li>
-<li><strong>Bundle examples:</strong> 1.2.0 data, the 2026-11-15 weekly delta.</li>
-<li><strong>Parquet examples:</strong> the published 2.0 tables at <code>v1/1.2/parquet/</code> (2026-11-15 release), and a mini-bundle
-  cut from the 2026-11 full bundle.</li>
+  26.0.1, <code>ijson</code> 3.6.0, <code>requests</code> 2.34.2 and <code>gkm-bundle-parquet</code> 2.0.0 (through uv 0.6.14).</li>
+<li><strong>Bundle examples:</strong> run on <strong>2026-12-03</strong> on 1.3.0 data, the 1.3 line's 2026-11-15 weekly delta, with
+  the ClinVar-GKM schema tree at tag <code>1.3.0</code>.</li>
+<li><strong>Parquet examples:</strong> run on <strong>2026-12-03</strong> on the published tables at <code>v1/1.3/parquet/</code> (2026-11-29
+  release). The mini-bundle example needs a full bundle, so it was last run on <strong>2026-11-21</strong>, cut from the
+  1.2 line's 2026-11 full bundle; the lookup that finds the full bundle was run on 2026-12-03.</li>
 </ul>
 <p>The Parquet files are written with DuckDB 1.5.4: the <code>duckdb_version</code> in their <code>manifest.json</code>.</p>
 </div>
@@ -4854,7 +4854,7 @@ serializes the models back to JSON.</p>
   <code>pip install gkm-bundle-parquet==2.0.0</code> instead.</li>
 <li><strong>Network access</strong> to <code>data.clinvar-gkm.org</code> (the delta, and the Parquet tables, which the examples read
   remotely) and <code>w3id.org</code> (schemas fetched on demand).</li>
-<li><strong>Data:</strong> the 5 MB weekly delta from <a href="#get-the-example-files">Get the example files</a>. Only the
+<li><strong>Data:</strong> the 6 MB weekly delta from <a href="#get-the-example-files">Get the example files</a>. Only the
   <code>gkm-bundle-parquet select</code> example reads a full bundle: 4.9 GB compressed (68.5 GB decompressed), streamed
   from disk, about 10 minutes.</li>
 </ul>
@@ -4863,8 +4863,8 @@ serializes the models back to JSON.</p>
 </div>
 <hr />
 <h2 id="install">Install<a class="headerlink" href="#install" title="Permanent link">&para;</a></h2>
-<p>ClinVar-GKM 1.2.0, like 1.1.0, is written to <strong>VRS 2.1.1</strong>, <strong>Cat-VRS 1.1.1</strong>, <strong>VA-Spec 1.1.0</strong> and
-<strong>GKM-Core 1.3.0</strong>, so the same library versions read both. The library releases that implement exactly those
+<p>ClinVar-GKM 1.3.0, like 1.2.0 and 1.1.0, is written to <strong>VRS 2.1.1</strong>, <strong>Cat-VRS 1.1.1</strong>, <strong>VA-Spec 1.1.0</strong> and
+<strong>GKM-Core 1.3.0</strong>, so the same library versions read all three. The library releases that implement exactly those
 versions are, as of this writing, <strong>pre-releases</strong>:</p>
 <table>
 <thead>
@@ -4931,21 +4931,23 @@ the same three pre-releases.</p>
 </code></pre></div>
 <hr />
 <h2 id="get-the-example-files">Get the example files<a class="headerlink" href="#get-the-example-files" title="Permanent link">&para;</a></h2>
-<p>The bundle examples use one small file, <strong><code>clinvar-gkm-delta_2026-1115.json.gz</code></strong> (5 MB): the published
-2026-11-15 <a href="../data-access/weekly-deltas/">weekly delta</a>, a 1.2.0 bundle of every record that changed that week.</p>
+<p>The bundle examples use one small file, <strong><code>clinvar-gkm-delta_2026-1115.json.gz</code></strong> (6 MB): the published
+2026-11-15 <a href="../data-access/weekly-deltas/">weekly delta</a>, a 1.3.0 bundle of every record that changed that week.</p>
 <p>Its path changes when its month ends (it moves to <code>deltas/2026-11/</code>), so the commands look it up in the line's
 <code>index.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">DELTA</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/index.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nv">DELTA</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/index.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="s1">import json, sys</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s1">print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))'</span><span class="k">)</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>curl<span class="w"> </span>-fsO<span class="w"> </span><span class="s2">"https://data.clinvar-gkm.org/</span><span class="si">${</span><span class="nv">DELTA</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s1">index = json.load(sys.stdin)</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s1">deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="s1">print(next(d["bundle"]["path"] for d in deltas if d["release"] == "2026-11-15"))'</span><span class="k">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>curl<span class="w"> </span>-fsO<span class="w"> </span><span class="s2">"https://data.clinvar-gkm.org/</span><span class="si">${</span><span class="nv">DELTA</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div>
 <p>The full bundles are about 4.9 GB compressed (68.5 GB decompressed). Don't <code>json.load</code> one; see
 <a href="#large-bundles">Large bundles</a>.</p>
 <p>The repository also has <strong><code>nch-igm-bundle.json.gz</code></strong> (1.6 MB), a self-contained 1.1.0 sub-bundle of every SCV
 from one submitter, cut with <a href="../pipeline/sub-bundle/">Sub-Bundle Extraction</a>, in which every pointer resolves
-inside the file (<code>curl -fsLO https://github.com/clingen-data-model/clinvar-gkm/raw/1.3.0/nch-igm-bundle.json.gz</code>).
-The same libraries read it; validate it against the schema tree at tag <code>1.1.0</code>, not <code>1.2.0</code>.</p>
+inside the file (<code>curl -fsLO https://github.com/clingen-data-model/clinvar-gkm/raw/913d834963720c17a3c2e693658c29e7dec9cd3e/nch-igm-bundle.json.gz</code>).
+The same libraries read it; validate it against the schema tree at tag <code>1.1.0</code>, not <code>1.3.0</code>.</p>
 <hr />
 <h2 id="load-a-bundle-and-follow-pointers">Load a bundle and follow pointers<a class="headerlink" href="#load-a-bundle-and-follow-pointers" title="Permanent link">&para;</a></h2>
 <p>A bundle is one JSON object whose sections map an id to a record. <code>json.load</code> is enough to read one:</p>
@@ -4964,8 +4966,8 @@ The same libraries read it; validate it against the schema tree at tag <code>1.1
 <a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="n">section</span><span class="p">,</span> <span class="n">key</span> <span class="o">=</span> <span class="n">pointer</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"#/"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 <a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="k">return</span> <span class="n">bundle</span><span class="p">[</span><span class="n">section</span><span class="p">][</span><span class="n">key</span><span class="p">]</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>1.2.0
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>{'location': 176, 'allele': 230, 'copyNumberChange': 3, 'gene': 5, 'variation': 5471, 'condition': 190, 'conditionSet': 138, 'submitter': 10, 'propositionPathogenicity': 3399, 'propositionClinvarCustom': 325, 'evidenceLine': 6064, 'scv': 17562, 'vcv': 2941, 'rcv': 2548}
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>1.3.0
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>{'location': 176, 'allele': 230, 'copyNumberChange': 3, 'gene': 5, 'variation': 5471, 'condition': 190, 'conditionSet': 138, 'submitter': 10, 'propositionPathogenicity': 3399, 'propositionClinvarCustom': 325, 'evidenceLine': 6064, 'scv': 17562, 'vcv': 2951, 'rcv': 2548, 'changeEvent': 23271}
 </code></pre></div>
 <p>Records point to each other with <code>#/section/id</code> strings. Continuing from the block above (<code>bundle</code>,
 <code>resolve</code>), follow one SCV down toward its reference sequence: statement → proposition → variation → defining
@@ -5073,25 +5075,27 @@ copy-number variants, a <code>location</code>) record. Continuing with <code>var
   <a href="../output-reference/cat-vrs/">Variations</a> document each one.</li>
 <li><strong>ClinVar custom propositions</strong> have no class in va-spec-python yet. The <code>propositionClinvarCustom</code> section
   holds ClinVar's own germline proposition types (<code>ClinvarOtherProposition</code>, <code>ClinvarRiskFactorProposition</code>,
-  …). Work with them as plain JSON, as the bundle provides them. Every other
+  …). Work with them as plain JSON, as the bundle provides them.</li>
+<li><strong>Change events</strong>, from 1.3.0 in a delta's <code>changeEvent</code> section, are ClinVar-GKM's own records, not GA4GH
+  classes, so they are plain JSON too (<a href="../output-reference/change-events/">Change Events</a>). Every other
   section loads into a library class without loss; see <a href="#round-trip">Round trip</a>.</li>
 </ul>
 <hr />
 <h2 id="the-gkm-toolkit">The GKM Toolkit<a class="headerlink" href="#the-gkm-toolkit" title="Permanent link">&para;</a></h2>
 <p>The <a href="https://ga4gh.github.io/gkm-starter-kit/latest/tools/gkm-toolkit/">GKM Toolkit</a> (<code>ga4gh.gkm</code>) validates a
 producer's bundle against that producer's schemas. That is its intended way to validate producer data: you supply
-the schemas, and it checks every record against them. Validation works on ClinVar-GKM 1.2.0 and 1.1.0 bundles
-today; the toolkit's loader does not yet read them (see <a href="#loading-bundles">Loading bundles</a>).</p>
+the schemas, and it checks every record against them. Validation works on ClinVar-GKM 1.3.0, 1.2.0 and 1.1.0
+bundles today; the toolkit's loader does not yet read them (see <a href="#loading-bundles">Loading bundles</a>).</p>
 <h3 id="validate-a-bundle">Validate a bundle<a class="headerlink" href="#validate-a-bundle" title="Permanent link">&para;</a></h3>
-<p>Call <code>validate_bundle_schema</code> with a <code>validator=</code> whose <code>referencing</code> registry holds the ClinVar-GKM 1.2.0
-schemas and the GA4GH schemas they reference, taken from the <code>schema/</code> tree of this repository at tag <code>1.2.0</code>
-(for a 1.1.0 bundle, use tag <code>1.1.0</code>). The release checks use the same schemas;
+<p>Call <code>validate_bundle_schema</code> with a <code>validator=</code> whose <code>referencing</code> registry holds the ClinVar-GKM 1.3.0
+schemas and the GA4GH schemas they reference, taken from the <code>schema/</code> tree of this repository at tag <code>1.3.0</code>
+(for a 1.2.0 or 1.1.0 bundle, use that version's tag). The release checks use the same schemas;
 <a href="../reference/release-validation/">Release Validation</a> lists the results, and its
 <a href="../reference/release-validation/#verification-reports">verification reports</a> record, per
 published file, the schemas and tool versions used.</p>
 <p>Get the schema tree. The GA4GH schemas come in through the <code>va-spec</code> submodule:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>git<span class="w"> </span>-c<span class="w"> </span>advice.detachedHead<span class="o">=</span><span class="nb">false</span><span class="w"> </span>clone<span class="w"> </span>-q<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>--branch<span class="w"> </span><span class="m">1</span>.2.0<span class="w"> </span>--recurse-submodules<span class="w"> </span>--shallow-submodules<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span>https://github.com/clingen-data-model/clinvar-gkm.git<span class="w"> </span>clinvar-gkm-1.2.0
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>git<span class="w"> </span>-c<span class="w"> </span>advice.detachedHead<span class="o">=</span><span class="nb">false</span><span class="w"> </span>clone<span class="w"> </span>-q<span class="w"> </span>--depth<span class="w"> </span><span class="m">1</span><span class="w"> </span>--branch<span class="w"> </span><span class="m">1</span>.3.0<span class="w"> </span>--recurse-submodules<span class="w"> </span>--shallow-submodules<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">    </span>https://github.com/clingen-data-model/clinvar-gkm.git<span class="w"> </span>clinvar-gkm-1.3.0
 </code></pre></div>
 <p>Register every schema in the tree by its <code>$id</code>, then validate the delta (<code>bundle</code>, and <code>scv</code> from the pointer
 walk):</p>
@@ -5104,9 +5108,9 @@ walk):</p>
 <a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ga4gh.gkm.bundles</span><span class="w"> </span><span class="kn">import</span> <span class="n">BundleValidationError</span>
 <a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="kn">from</span><span class="w"> </span><span class="nn">ga4gh.gkm.bundles.schema_validation</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_bundle_schema</span>
 <a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>
-<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># Every schema in the 1.2.0 tree, keyed by $id: ClinVar-GKM's own and the GA4GH schemas they reference</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="c1"># Every schema in the 1.3.0 tree, keyed by $id: ClinVar-GKM's own and the GA4GH schemas they reference</span>
 <a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="n">schemas</span> <span class="o">=</span> <span class="p">{}</span>
-<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="k">for</span> <span class="n">directory</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="s2">"clinvar-gkm-1.2.0/schema"</span><span class="p">,</span> <span class="n">followlinks</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="k">for</span> <span class="n">directory</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">files</span> <span class="ow">in</span> <span class="n">os</span><span class="o">.</span><span class="n">walk</span><span class="p">(</span><span class="s2">"clinvar-gkm-1.3.0/schema"</span><span class="p">,</span> <span class="n">followlinks</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
 <a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
 <a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>        <span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>            <span class="n">document</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
@@ -5116,33 +5120,33 @@ walk):</p>
 <a id="__codelineno-15-19" name="__codelineno-15-19" href="#__codelineno-15-19"></a>            <span class="n">schemas</span><span class="p">[</span><span class="n">document</span><span class="p">[</span><span class="s2">"$id"</span><span class="p">]]</span> <span class="o">=</span> <span class="n">Resource</span><span class="o">.</span><span class="n">from_contents</span><span class="p">(</span><span class="n">document</span><span class="p">)</span>
 <a id="__codelineno-15-20" name="__codelineno-15-20" href="#__codelineno-15-20"></a><span class="nb">print</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">Counter</span><span class="p">(</span><span class="s2">"/"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">uri</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)[</span><span class="mi">5</span><span class="p">:</span><span class="mi">7</span><span class="p">])</span> <span class="k">for</span> <span class="n">uri</span> <span class="ow">in</span> <span class="n">schemas</span><span class="p">)</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
 <a id="__codelineno-15-21" name="__codelineno-15-21" href="#__codelineno-15-21"></a>
-<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="n">bundle_schema</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"clinvar-gkm-1.2.0/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
+<a id="__codelineno-15-22" name="__codelineno-15-22" href="#__codelineno-15-22"></a><span class="n">bundle_schema</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="s2">"clinvar-gkm-1.3.0/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">())</span>
 <a id="__codelineno-15-23" name="__codelineno-15-23" href="#__codelineno-15-23"></a><span class="n">validator</span> <span class="o">=</span> <span class="n">Draft202012Validator</span><span class="p">(</span><span class="n">bundle_schema</span><span class="p">,</span> <span class="n">registry</span><span class="o">=</span><span class="n">Registry</span><span class="p">()</span><span class="o">.</span><span class="n">with_resources</span><span class="p">(</span><span class="n">schemas</span><span class="o">.</span><span class="n">items</span><span class="p">()))</span>
 <a id="__codelineno-15-24" name="__codelineno-15-24" href="#__codelineno-15-24"></a>
-<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="c1"># The first 100 records of each section: the whole delta takes about 17 minutes (see below)</span>
+<a id="__codelineno-15-25" name="__codelineno-15-25" href="#__codelineno-15-25"></a><span class="c1"># The first 100 records of each section: the whole delta takes about 27 minutes (see below)</span>
 <a id="__codelineno-15-26" name="__codelineno-15-26" href="#__codelineno-15-26"></a><span class="n">part</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"schema_version"</span><span class="p">:</span> <span class="n">bundle</span><span class="p">[</span><span class="s2">"schema_version"</span><span class="p">]}</span> <span class="o">|</span> <span class="p">{</span>
 <a id="__codelineno-15-27" name="__codelineno-15-27" href="#__codelineno-15-27"></a>    <span class="n">section</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">records</span><span class="o">.</span><span class="n">items</span><span class="p">())[:</span><span class="mi">100</span><span class="p">])</span> <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">bundle</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span>
 <a id="__codelineno-15-28" name="__codelineno-15-28" href="#__codelineno-15-28"></a><span class="p">}</span>
 <a id="__codelineno-15-29" name="__codelineno-15-29" href="#__codelineno-15-29"></a><span class="n">validate_bundle_schema</span><span class="p">(</span><span class="n">part</span><span class="p">,</span> <span class="n">bundle_schema</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validator</span><span class="p">)</span>  <span class="c1"># raises BundleValidationError on a violation</span>
 <a id="__codelineno-15-30" name="__codelineno-15-30" href="#__codelineno-15-30"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"valid:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span> <span class="k">for</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">part</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)),</span> <span class="s2">"records"</span><span class="p">)</span>
 <a id="__codelineno-15-31" name="__codelineno-15-31" href="#__codelineno-15-31"></a>
-<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a><span class="n">broken</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"schema_version"</span><span class="p">:</span> <span class="s2">"1.2.0"</span><span class="p">,</span> <span class="s2">"scv"</span><span class="p">:</span> <span class="p">{</span><span class="n">scv</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">scv</span><span class="p">}}))</span>
+<a id="__codelineno-15-32" name="__codelineno-15-32" href="#__codelineno-15-32"></a><span class="n">broken</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"schema_version"</span><span class="p">:</span> <span class="s2">"1.3.0"</span><span class="p">,</span> <span class="s2">"scv"</span><span class="p">:</span> <span class="p">{</span><span class="n">scv</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">scv</span><span class="p">}}))</span>
 <a id="__codelineno-15-33" name="__codelineno-15-33" href="#__codelineno-15-33"></a><span class="n">broken</span><span class="p">[</span><span class="s2">"scv"</span><span class="p">][</span><span class="n">scv</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]][</span><span class="s2">"direction"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"sideways"</span>  <span class="c1"># not a VA-Spec direction</span>
 <a id="__codelineno-15-34" name="__codelineno-15-34" href="#__codelineno-15-34"></a><span class="k">try</span><span class="p">:</span>
 <a id="__codelineno-15-35" name="__codelineno-15-35" href="#__codelineno-15-35"></a>    <span class="n">validate_bundle_schema</span><span class="p">(</span><span class="n">broken</span><span class="p">,</span> <span class="n">bundle_schema</span><span class="p">,</span> <span class="n">validator</span><span class="o">=</span><span class="n">validator</span><span class="p">)</span>
 <a id="__codelineno-15-36" name="__codelineno-15-36" href="#__codelineno-15-36"></a><span class="k">except</span> <span class="n">BundleValidationError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
 <a id="__codelineno-15-37" name="__codelineno-15-37" href="#__codelineno-15-37"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>[('cat-vrs/1.1.1', 16), ('clinvar-gkm/1.2.0', 76), ('gkm-core/1.3.0', 11), ('va-spec/1.1.0', 40), ('vrs/2.1.1', 26)]
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>valid: 1118 records
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>[('cat-vrs/1.1.1', 16), ('clinvar-gkm/1.3.0', 82), ('gkm-core/1.3.0', 11), ('va-spec/1.1.0', 40), ('vrs/2.1.1', 26)]
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>valid: 1218 records
 <a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Bundle does not match its JSON Schema at scv/clinvar.submission:SCV008145211.1/direction: 'sideways' is not one of ['supports', 'neutral', 'disputes']
 </code></pre></div>
 <p>Records are validated as published, <code>#/…</code> pointers included, against the full ClinVar-GKM profiles. The
-1,118-record slice takes about 30 seconds on one core; the whole delta, 39,062 records, validates in about 17
+1,218-record slice takes about 30 seconds on one core; the whole delta, 62,343 records, validates in about 27
 minutes (pass <code>bundle</code> instead of <code>part</code>).</p>
 <p>The same schemas resolve by <code>$id</code> through <a href="https://w3id.org/">w3id.org</a>, so a registry can fetch them on demand
 instead of reading a local tree. The bundle schema itself can be fetched the same way, from
-<code>https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json</code>. Fetching makes one request
+<code>https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json</code>. Fetching makes one request
 per schema, so validate a slice, here the first 25 records of each section. This continues from the block above
 (<code>bundle_schema</code>, <code>Resource</code>, <code>Draft202012Validator</code>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
@@ -5163,7 +5167,7 @@ per schema, so validate a slice, here the first 25 records of each section. This
 <a id="__codelineno-17-16" name="__codelineno-17-16" href="#__codelineno-17-16"></a><span class="nb">print</span><span class="p">(</span><span class="s2">"valid:"</span><span class="p">,</span> <span class="nb">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">records</span><span class="p">)</span> <span class="k">for</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">part</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)),</span> <span class="s2">"records;"</span><span class="p">,</span>
 <a id="__codelineno-17-17" name="__codelineno-17-17" href="#__codelineno-17-17"></a>      <span class="n">fetch</span><span class="o">.</span><span class="n">cache_info</span><span class="p">()</span><span class="o">.</span><span class="n">currsize</span><span class="p">,</span> <span class="s2">"schemas fetched"</span><span class="p">)</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>valid: 293 records; 104 schemas fetched
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>valid: 318 records; 108 schemas fetched
 </code></pre></div>
 <p><code>validate_bundle_schema</code> takes a whole bundle in memory. For multi-GB full bundles, the release used a streaming,
 multi-process wrapper around it; that wrapper is proposed for the toolkit, as <code>gkm-validate-bundle</code>, in
@@ -5177,9 +5181,9 @@ as the toolkit, and each version release also runs the toolkit on a sample of a 
 <div class="admonition note">
 <p class="admonition-title">The toolkit's loader needs upstream updates for ClinVar-GKM bundles</p>
 <p>The toolkit's loader tools (<code>load_bundle</code>, <code>Bundle.resolve</code>, <code>Bundle.export</code> and its model conversion) do
-not yet read ClinVar-GKM 1.1.0 or 1.2.0 bundles. They need updating upstream in two ways:</p>
+not yet read ClinVar-GKM 1.1.0, 1.2.0 or 1.3.0 bundles. They need updating upstream in two ways:</p>
 <ol>
-<li><strong>The most recent GKM spec versions</strong>, which 1.1.0 and 1.2.0 data use: GKM-Core 1.3.0, VRS 2.1.1,
+<li><strong>The most recent GKM spec versions</strong>, which 1.1.0, 1.2.0 and 1.3.0 data use: GKM-Core 1.3.0, VRS 2.1.1,
    Cat-VRS 1.1.1 and VA-Spec 1.1.0. <code>ga4gh.gkm</code> 0.4.1 matches these only through the pre-release libraries above, and
    it accepts a schema version only when it equals the installed library's.</li>
 <li><strong>A way to handle producer-specific classes outside VA-Spec.</strong> The loader resolves schema references
@@ -5188,8 +5192,10 @@ not yet read ClinVar-GKM 1.1.0 or 1.2.0 bundles. They need updating upstream in 
    propositions (<code>ClinvarAffectsProposition</code> … <code>ClinvarUndefinedProposition</code>), <code>ClinvarGeneContextQualifier</code>,
    the statement profiles <code>ClinvarScvStatement</code>, <code>ClinvarVcvStatement</code> and <code>ClinvarRcvStatement</code>, the
    variant profile <code>ClinvarCategoricalVariant</code> (with <code>ClinvarCanonicalAllele</code>,
-   <code>ClinvarCategoricalCnvChange</code>, <code>ClinvarCategoricalCnvCount</code> and <code>ClinvarNonConstrainedVariant</code>) and
-   <code>ClinvarSomaticEvidenceLine</code>. <code>load_bundle</code> stops at the first of these references.</li>
+   <code>ClinvarCategoricalCnvChange</code>, <code>ClinvarCategoricalCnvCount</code> and <code>ClinvarNonConstrainedVariant</code>),
+   <code>ClinvarSomaticEvidenceLine</code> and, from 1.3.0, the SCV profiles by claim (<code>ClinvarScvPathogenicityStatement</code>,
+   <code>ClinvarScvOncogenicityStatement</code>, <code>ClinvarScvClinicalSignificanceStatement</code>) and the change event
+   <code>ClinvarChangeEvent</code>. <code>load_bundle</code> stops at the first of these references.</li>
 </ol>
 <p>Until then, use the model libraries for the standard classes and plain JSON for the extended ones, as on
 this page. Related work: <a href="https://github.com/ga4gh/gkm-starter-kit/pull/128">ga4gh/gkm-starter-kit#128</a>.</p>
@@ -5215,7 +5221,7 @@ builds the tables and cuts mini-bundles.</p>
 variants: <code>variation.members</code> gives each member's id and the table it is in.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">duckdb</span>
 <a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
-<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">P</span> <span class="o">=</span> <span class="s2">"https://data.clinvar-gkm.org/v1/1.2/parquet"</span>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a><span class="n">P</span> <span class="o">=</span> <span class="s2">"https://data.clinvar-gkm.org/v1/1.3/parquet"</span>
 <a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>
 <a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>
 <a id="__codelineno-19-6" name="__codelineno-19-6" href="#__codelineno-19-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">strip_nulls</span><span class="p">(</span><span class="n">value</span><span class="p">):</span>
@@ -5300,24 +5306,31 @@ covers every hop), with <code>rows</code>, <code>by_id</code> and <code>P</code>
 <a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>clinvar.submission:SCV001142520.1 risk factor
 <a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>clinvar:10 NM_000410.4(HFE):c.187C&gt;G (p.His63Asp)
 </code></pre></div>
-<p>To load these records into the library models, take them from the bundle the tables were built from: the
-weekly full of the manifest's <code>source_release</code>, which is <code>weekly/clinvar-gkm_00-latest_weekly.json.gz</code> while the
-tables are current. <code>gkm-bundle-parquet select</code> cuts a mini-bundle from it: the SCV and every record it points
+<p>To load these records into the library models, take them from the bundle the tables were built from: the full
+bundle of the tables' <code>source_release</code>, a weekly full while its month is current and the monthly built from it
+after that. The command below looks it up in the line's <code>index.json</code>. <code>gkm-bundle-parquet select</code> cuts a mini-bundle from it: the SCV and every record it points
 to, directly or through other records, so every pointer in it resolves inside the file.</p>
 <p><code>select</code> reads the whole bundle, 4.9 GB compressed, so download it once and pass the local path; <code>--full</code> also
 takes a URL, but then streams the whole file on every run. <code>uvx</code> comes with
 <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>; without it, <code>pip install gkm-bundle-parquet==2.0.0</code>
 and run <code>gkm-bundle-parquet</code> in its place. <code>--out</code> must not exist yet: delete it to run again.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/weekly/clinvar-gkm_00-latest_weekly.json.gz
-<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">    </span>--full<span class="w"> </span>clinvar-gkm_00-latest_weekly.json.gz<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">    </span>--bundle-schema<span class="w"> </span>https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">    </span>--driver<span class="w"> </span>scv<span class="w"> </span>--ids<span class="w"> </span>clinvar.submission:SCV001142520.1<span class="w"> </span>--out<span class="w"> </span>SCV001142520.json.gz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="nv">FULL</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/index.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="s1">import json, sys</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="s1">index = json.load(sys.stdin)</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="s1">release = index["parquet"]["source_release"]  # the release the tables were built from</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="s1">fulls = index["datasets"]["weekly"] + index["datasets"]["monthly"]</span>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="s1">print(next(f["path"] for f in fulls if release in (f["release"], f.get("source_release")) and not f["latest"]))'</span><span class="k">)</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a>curl<span class="w"> </span>-fO<span class="w"> </span><span class="s2">"https://data.clinvar-gkm.org/</span><span class="si">${</span><span class="nv">FULL</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-25-8" name="__codelineno-25-8" href="#__codelineno-25-8"></a>uvx<span class="w"> </span>gkm-bundle-parquet@2.0.0<span class="w"> </span><span class="k">select</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-9" name="__codelineno-25-9" href="#__codelineno-25-9"></a><span class="w">    </span>--full<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>basename<span class="w"> </span><span class="s2">"</span><span class="si">${</span><span class="nv">FULL</span><span class="si">}</span><span class="s2">"</span><span class="k">)</span><span class="s2">"</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-10" name="__codelineno-25-10" href="#__codelineno-25-10"></a><span class="w">    </span>--bundle-schema<span class="w"> </span>https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-25-11" name="__codelineno-25-11" href="#__codelineno-25-11"></a><span class="w">    </span>--driver<span class="w"> </span>scv<span class="w"> </span>--ids<span class="w"> </span>clinvar.submission:SCV001142520.1<span class="w"> </span>--out<span class="w"> </span>SCV001142520.json.gz
 </code></pre></div>
 <p>One id costs about as much as many: pass every id you need in one run (<code>--ids</code> takes a comma-separated list,
-<code>--ids-file</code> a file of ids). On a local copy of the 2026-11 full bundle, this selection took about 9 minutes,
-including the first <code>uvx</code> install and hashing the file. The mini-bundle loads like the delta; this block
-continues from the Parquet blocks above (<code>scv_row</code>) and the model blocks (<code>va</code>, <code>catvrs</code>):</p>
+<code>--ids-file</code> a file of ids). On a local copy of the 1.2 line's 2026-11 full bundle, this selection took about 9
+minutes, including the first <code>uvx</code> install and hashing the file. The mini-bundle loads like the delta; this block
+continues from the Parquet blocks above (<code>scv_row</code>) and the model blocks (<code>va</code>, <code>catvrs</code>); its output is from the
+1.2 run:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-26-1" name="__codelineno-26-1" href="#__codelineno-26-1"></a><span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"SCV001142520.json.gz"</span><span class="p">,</span> <span class="s2">"rt"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
 <a id="__codelineno-26-2" name="__codelineno-26-2" href="#__codelineno-26-2"></a>    <span class="n">mini</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 <a id="__codelineno-26-3" name="__codelineno-26-3" href="#__codelineno-26-3"></a>
@@ -5366,22 +5379,23 @@ record of the delta with its round trip (this uses <code>vrs</code>, <code>catvr
 <a id="__codelineno-28-10" name="__codelineno-28-10" href="#__codelineno-28-10"></a>    <span class="s2">"variation"</span><span class="p">:</span> <span class="n">catvrs</span><span class="o">.</span><span class="n">CategoricalVariant</span><span class="p">,</span> <span class="s2">"evidenceLine"</span><span class="p">:</span> <span class="n">va</span><span class="o">.</span><span class="n">EvidenceLine</span><span class="p">,</span>
 <a id="__codelineno-28-11" name="__codelineno-28-11" href="#__codelineno-28-11"></a>    <span class="s2">"scv"</span><span class="p">:</span> <span class="n">va</span><span class="o">.</span><span class="n">Statement</span><span class="p">,</span> <span class="s2">"vcv"</span><span class="p">:</span> <span class="n">va</span><span class="o">.</span><span class="n">Statement</span><span class="p">,</span> <span class="s2">"rcv"</span><span class="p">:</span> <span class="n">va</span><span class="o">.</span><span class="n">Statement</span><span class="p">,</span>
 <a id="__codelineno-28-12" name="__codelineno-28-12" href="#__codelineno-28-12"></a><span class="p">}</span>
-<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a>
+<a id="__codelineno-28-13" name="__codelineno-28-13" href="#__codelineno-28-13"></a><span class="n">PLAIN_JSON</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"propositionClinvarCustom"</span><span class="p">,</span> <span class="s2">"changeEvent"</span><span class="p">)</span>  <span class="c1"># ClinVar-GKM's own classes: no library class</span>
 <a id="__codelineno-28-14" name="__codelineno-28-14" href="#__codelineno-28-14"></a>
-<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a><span class="k">def</span><span class="w"> </span><span class="nf">model_for</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">record</span><span class="p">):</span>
-<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a>    <span class="k">if</span> <span class="n">section</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"proposition"</span><span class="p">):</span>
-<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">va</span><span class="p">,</span> <span class="n">record</span><span class="p">[</span><span class="s2">"type"</span><span class="p">])</span>
-<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a>    <span class="k">return</span> <span class="n">MODELS</span><span class="p">[</span><span class="n">section</span><span class="p">]</span>
-<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>
+<a id="__codelineno-28-15" name="__codelineno-28-15" href="#__codelineno-28-15"></a>
+<a id="__codelineno-28-16" name="__codelineno-28-16" href="#__codelineno-28-16"></a><span class="k">def</span><span class="w"> </span><span class="nf">model_for</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">record</span><span class="p">):</span>
+<a id="__codelineno-28-17" name="__codelineno-28-17" href="#__codelineno-28-17"></a>    <span class="k">if</span> <span class="n">section</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"proposition"</span><span class="p">):</span>
+<a id="__codelineno-28-18" name="__codelineno-28-18" href="#__codelineno-28-18"></a>        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">va</span><span class="p">,</span> <span class="n">record</span><span class="p">[</span><span class="s2">"type"</span><span class="p">])</span>
+<a id="__codelineno-28-19" name="__codelineno-28-19" href="#__codelineno-28-19"></a>    <span class="k">return</span> <span class="n">MODELS</span><span class="p">[</span><span class="n">section</span><span class="p">]</span>
 <a id="__codelineno-28-20" name="__codelineno-28-20" href="#__codelineno-28-20"></a>
-<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a><span class="n">tally</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
-<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a><span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">bundle</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">section</span> <span class="o">!=</span> <span class="s2">"propositionClinvarCustom"</span><span class="p">:</span>  <span class="c1"># plain JSON, no library class</span>
-<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a>        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
-<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a>            <span class="n">dumped</span> <span class="o">=</span> <span class="n">model_for</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">record</span><span class="p">)(</span><span class="o">**</span><span class="n">record</span><span class="p">)</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span> <span class="n">exclude_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a>            <span class="n">tally</span><span class="p">[</span><span class="n">section</span><span class="p">,</span> <span class="s2">"identical"</span> <span class="k">if</span> <span class="n">dumped</span> <span class="o">==</span> <span class="n">record</span> <span class="k">else</span> <span class="s2">"differs"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a><span class="k">for</span> <span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">result</span><span class="p">),</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">tally</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">section</span><span class="si">:</span><span class="s2">33</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">result</span><span class="si">:</span><span class="s2">9</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">5</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-28-21" name="__codelineno-28-21" href="#__codelineno-28-21"></a>
+<a id="__codelineno-28-22" name="__codelineno-28-22" href="#__codelineno-28-22"></a><span class="n">tally</span> <span class="o">=</span> <span class="n">Counter</span><span class="p">()</span>
+<a id="__codelineno-28-23" name="__codelineno-28-23" href="#__codelineno-28-23"></a><span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">records</span> <span class="ow">in</span> <span class="n">bundle</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-28-24" name="__codelineno-28-24" href="#__codelineno-28-24"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">records</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">section</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PLAIN_JSON</span><span class="p">:</span>
+<a id="__codelineno-28-25" name="__codelineno-28-25" href="#__codelineno-28-25"></a>        <span class="k">for</span> <span class="n">record</span> <span class="ow">in</span> <span class="n">records</span><span class="o">.</span><span class="n">values</span><span class="p">():</span>
+<a id="__codelineno-28-26" name="__codelineno-28-26" href="#__codelineno-28-26"></a>            <span class="n">dumped</span> <span class="o">=</span> <span class="n">model_for</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">record</span><span class="p">)(</span><span class="o">**</span><span class="n">record</span><span class="p">)</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span> <span class="n">exclude_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-28-27" name="__codelineno-28-27" href="#__codelineno-28-27"></a>            <span class="n">tally</span><span class="p">[</span><span class="n">section</span><span class="p">,</span> <span class="s2">"identical"</span> <span class="k">if</span> <span class="n">dumped</span> <span class="o">==</span> <span class="n">record</span> <span class="k">else</span> <span class="s2">"differs"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+<a id="__codelineno-28-28" name="__codelineno-28-28" href="#__codelineno-28-28"></a><span class="k">for</span> <span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">result</span><span class="p">),</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">tally</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+<a id="__codelineno-28-29" name="__codelineno-28-29" href="#__codelineno-28-29"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">section</span><span class="si">:</span><span class="s2">33</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">result</span><span class="si">:</span><span class="s2">9</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">n</span><span class="si">:</span><span class="s2">5</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a>location                          identical   176
 <a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>allele                            identical   230
@@ -5394,8 +5408,9 @@ record of the delta with its round trip (this uses <code>vrs</code>, <code>catvr
 <a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>propositionPathogenicity          identical  3399
 <a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>evidenceLine                      identical  6064
 <a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>scv                               differs   17562
-<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>vcv                               identical  2941
-<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>rcv                               identical  2548
+<a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a>vcv                               differs    2951
+<a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>rcv                               differs    2413
+<a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a>rcv                               identical   135
 </code></pre></div>
 <p>Every record comes back identical except for one field:</p>
 <ul>
@@ -5407,8 +5422,9 @@ record of the delta with its round trip (this uses <code>vrs</code>, <code>catvr
 </code></pre></div>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a>2026-11-14 -&gt; 2026-11-14T00:00:00
 </code></pre></div>
-<p>Every SCV has contribution dates, so every SCV differs in those fields only. Compare dates by their
-first ten characters, or restore them after dumping.</p>
+<p>Every SCV has contribution dates, and from 1.3.0 every VCV and most RCVs do too (2,413 of the delta's
+2,548), so each of those differs in those fields only. Compare dates by their first ten characters, or
+restore them after dumping.</p>
 </li>
 </ul>
 <p>The same sweep over the 1.1.0 sample sub-bundle (<code>nch-igm-bundle.json.gz</code>) gives the same result: every SCV

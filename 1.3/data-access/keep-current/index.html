@@ -4654,7 +4654,7 @@
 <h1 id="keep-your-data-current">Keep Your Data Current<a class="headerlink" href="#keep-your-data-current" title="Permanent link">&para;</a></h1>
 <p>Links: <a href="../weekly-deltas/">Weekly Deltas</a> · <a href="../monthly-full/">Monthly Full Bundles</a> · <a href="../weekly-full/">Weekly Full Bundles</a> · <a href="../parquet/">Parquet Files</a> · <a href="../release-model/">How Releases Work</a></p>
 <p>ClinVar-GKM publishes a release every week. This page keeps a local copy at the newest release by applying each
-weekly delta, instead of downloading a 4.9 GB full bundle or a 4.6 GB Parquet set every week. It covers:</p>
+weekly delta, instead of downloading a 5.3 GB full bundle or a 4.7 GB Parquet set every week. It covers:</p>
 <ul>
 <li>a <strong>bundle copy</strong>: every record of a full bundle in a DuckDB table, updated in place;</li>
 <li><strong>Parquet tables</strong>: the published tables, with each delta's rows merged in;</li>
@@ -4673,10 +4673,11 @@ is always the newest release (<a href="../parquet/">Parquet Files</a>). To rebui
 <li><strong><a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a></strong>, for the Parquet recipe only: it runs
   <a href="../../parquet/build-your-own/"><code>gkm-bundle-parquet</code></a> 2.0.0 as <code>uvx gkm-bundle-parquet@2.0.0</code>.</li>
 <li><strong>curl</strong>, for the downloads in the shell examples. macOS and Linux both have it.</li>
-<li><strong>Disk and time.</strong> A bundle copy starts from a full bundle: a 4.9 GB download, and a DuckDB database of
+<li><strong>Disk and time.</strong> A bundle copy starts from a full bundle: a 5.3 GB download, and a DuckDB database of
   about 40 GB that takes about 15 minutes to load (estimated from the measured load of a 1.8-million-record
-  delta; the full load was not run for this page). A Parquet copy starts from the published set: a 4.6 GB
-  download, and up to 5 GB more while a week is merged. A weekly delta is 5 to 60 MB.</li>
+  delta on the 1.2 line; the full load was not run for this page). A Parquet copy starts from the published
+  set: a 4.7 GB download, and up to 5 GB more while a week is merged. A weekly delta is usually under 10 MB;
+  the first of a line is larger (92 MB for the 1.3 line's 2026-11-08).</li>
 <li>Run every command from one working directory: later blocks use the script and files earlier blocks
   leave there.</li>
 </ul>
@@ -4692,7 +4693,7 @@ recipes on this page follow the same rules:</p>
    <code>source_release</code>, or a weekly full's or a delta's <code>release</code>. The recipes also find a bundle's entry in
    <code>index.json</code> by its sha256.</li>
 <li><strong>Resolve the line from the root <a href="https://data.clinvar-gkm.org/index.json"><code>index.json</code></a>.</strong> Its <code>current</code>
-   names the current line (<code>v1/1.2</code>). If the copy is on another line, stop: a new line starts from its own
+   names the current line (<code>v1/1.3</code>). If the copy is on another line, stop: a new line starts from its own
    checkpoint monthly, and its deltas don't apply to the old line's records
    (<a href="#line-changes">Line changes</a>).</li>
 <li><strong>Take every delta of that line whose <code>release</code> is later than the copy's,</strong> oldest first, with each one's
@@ -4720,7 +4721,7 @@ record's JSON text as published, and a table <code>state</code> holding the copy
 <code>schema_version</code>. <a href="../../assets/scripts/keep-current.py"><code>keep-current.py</code></a> loads it and applies the deltas, by the
 rules above.</p>
 <h3 id="get-the-script">Get the script<a class="headerlink" href="#get-the-script" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-fsSO<span class="w"> </span>https://clinvar-gkm.org/1.2/assets/scripts/keep-current.py
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>curl<span class="w"> </span>-fsSO<span class="w"> </span>https://clinvar-gkm.org/1.3/assets/scripts/keep-current.py
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>.<span class="w"> </span>.venv/bin/activate
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="nv">duckdb</span><span class="o">==</span><span class="m">1</span>.5.4
@@ -4731,12 +4732,13 @@ rules above.</p>
 sha256, so it knows the release even for a bundle before 1.3.0, which has no date in the file (a monthly is at
 its <code>source_release</code>), and refuses a file that isn't listed. For a 1.3 bundle it also checks the root's <code>release</code>
 and <code>line</code> against that entry, and it refuses a delta (<code>"kind": "delta"</code>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_00-latest.json.gz
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>python3<span class="w"> </span>keep-current.py<span class="w"> </span>init<span class="w"> </span>clinvar-gkm_00-latest.json.gz
 </code></pre></div>
-<p>On the 1.2 line today this loads the <code>2026-11</code> monthly, so the copy is at 2026-10-31 and prints
-<code>loaded clinvar-gkm_2026-11.json.gz: at release 2026-10-31, line v1/1.2, schema 1.2.0</code> (the name of the dated
-monthly with the same sha256). The newest weekly full (<code>v1/1.2/weekly/clinvar-gkm_00-latest_weekly.json.gz</code>)
+<p>On the 1.3 line today <code>00-latest</code> is the <code>2026-12</code> monthly, built from the 2026-11-29 release, so the copy is at
+2026-11-29 and <code>init</code> names it as <code>clinvar-gkm_2026-12.json.gz</code>, the dated monthly with the same sha256
+(<code>loaded clinvar-gkm_2026-12.json.gz: at release 2026-11-29, line v1/1.3, schema 1.3.0</code>; this line is the script's
+message for that index entry, not a run: <code>init</code> on a full bundle was not run for this page). The newest weekly full (<code>v1/1.3/weekly/clinvar-gkm_00-latest_weekly.json.gz</code>)
 works too, and leaves fewer deltas to apply. <code>init</code> reads the file twice, for its sha256 and then its records,
 and doesn't need it afterwards.</p>
 <h3 id="apply-the-new-deltas">Apply the new deltas<a class="headerlink" href="#apply-the-new-deltas" title="Permanent link">&para;</a></h3>
@@ -4745,9 +4747,13 @@ since the last:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>python3<span class="w"> </span>keep-current.py<span class="w"> </span>update
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>python3<span class="w"> </span>keep-current.py<span class="w"> </span>status
 </code></pre></div>
-<p>From the <code>2026-11</code> monthly, <code>update</code> applies the 2026-11-08 and 2026-11-15 deltas. The 2026-11-15 one prints:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>applied 2026-11-15: {'A': 16335, 'U': 22738, 'D': 8296}
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>at release 2026-11-15
+<p>From the 1.3 line's first monthly, <code>2026-11</code> (the 2026-10-31 release), <code>update</code> applies the 2026-11-08 to
+2026-11-29 deltas; from the <code>2026-12</code> monthly there is nothing to apply until the next release. From 2026-11-08 it
+prints:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>applied 2026-11-15: {'A': 39595, 'U': 22748, 'D': 8296}
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>applied 2026-11-22: {'A': 49757, 'U': 14128, 'D': 18468}
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>applied 2026-11-29: {'A': 9345, 'U': 623, 'D': 2519}
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>at release 2026-11-29
 </code></pre></div>
 <p><code>A</code>, <code>U</code> and <code>D</code> are the manifest's added, updated and deleted counts; <code>status</code> prints the state and the number
 of records. The deltas are downloaded into <code>gkm-cache/</code> and kept, so a rerun after an interruption doesn't
@@ -4775,34 +4781,36 @@ sha256 is checked, so the copy is always at one release.</p>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>│ VCV000183114.35-G-PATH │ Uncertain significance │
 <a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>└────────────────────────┴────────────────────────┘
 </code></pre></div>
-<p>That is the copy at 2026-11-15. The key carries the VCV's version, so match the accession with <code>LIKE</code>, not the
+<p>That is the copy at 2026-11-29. The key carries the VCV's version, so match the accession with <code>LIKE</code>, not the
 key. To query typed columns instead of JSON text, keep the Parquet tables current (<a href="#keep-parquet-current">below</a>).</p>
 <div class="admonition info">
 <p class="admonition-title">How the bundle recipe was tested</p>
 <ul>
-<li><strong>Seeded copy.</strong> A copy was seeded with the records of the 2026-11-08 delta (1,779,702 records) and its
-  state set to 2026-11-08: a <strong>test seed</strong>, not a full bundle, so the test ran in seconds. <code>update</code> applied
-  the 2026-11-15 delta in 1.2 s. The copy then held 1,815,952 records, each equal, key and text, to an
-  independent replay of the two deltas in Python dictionaries.</li>
-<li><strong>Refusals.</strong> <code>update</code> refused a copy on the frozen <code>v1/1.1</code> line, a copy whose <code>schema_version</code> is 1.1.0,
-  and a copy at a release no delta builds on (a broken chain); <code>init</code> refused a file not listed in
-  <code>index.json</code>.</li>
-<li><strong>Records sha256.</strong> <code>verify</code> computed the seeded copy's records sha256 as <code>gkm-bundle-parquet</code> 2.0.0 did
-  for a build of the same records (<code>f59fae5f…</code>), and the same hashing over the 2026-11-15 weekly full gave
-  the published value; see <a href="#check-your-copy">Check your copy</a>.</li>
-<li><strong>The bundle layout.</strong> The reader <code>init</code> and <code>update</code> use was run over the whole 2026-11-15 weekly full
-  (91,973,603 records, the longest 0.5 MB) without an unexpected line.</li>
-<li><strong>Not run on a full bundle.</strong> The 15-minute and 40 GB figures for <code>init</code> are estimates from the seeded
-  load (17.5 s and 664 MB for 1.8 million records; a full bundle holds about 92 million). The cost of
-  <code>update</code> on a full copy was measured on a synthetic table of 92 million rows: the deletes and inserts of a
-  delta the size of 2026-11-08's (1.7 million of each) took about 1 s, so reading the delta (17 s for
-  2026-11-08) is most of it.</li>
+<li><strong>Seeded copy (1.3 line, 2026-12-03).</strong> A copy was seeded with the records of the 1.3 line's 2026-11-08
+  delta (2,704,484 records, loaded in 13 s) and its state set to 2026-11-08, line <code>v1/1.3</code>, schema 1.3.0: a
+  <strong>test seed</strong>, not a full bundle, so the test ran in seconds. <code>update</code> then downloaded and applied the
+  2026-11-15, 2026-11-22 and 2026-11-29 deltas in 2.5 s. The copy then held 2,826,592 records, each equal,
+  key and value, to an independent replay of the four deltas in Python dictionaries, with no key twice.</li>
+<li><strong>Refusals.</strong> <code>update</code> refused a copy on the frozen <code>v1/1.2</code> line (below), a copy whose <code>schema_version</code> is
+  1.2.0, and a copy at a release no delta builds on (a broken chain); <code>init</code> refused a delta and a file not
+  listed in <code>index.json</code>.</li>
+<li><strong>Records sha256.</strong> <code>verify</code> computed the seeded copy's records sha256 (<code>13912b0a…</code>, in 30 s) as
+  <code>gkm-bundle-parquet</code> 2.0.0 did for a build of the same records written as a bundle, and on the 1.2 line the
+  same hashing over the 2026-11-15 weekly full gave the published value; see
+  <a href="#check-your-copy">Check your copy</a>.</li>
+<li><strong>The bundle layout.</strong> The reader <code>init</code> and <code>update</code> use was run over the whole 1.2 line's 2026-11-15
+  weekly full (91,973,603 records, the longest 0.5 MB) without an unexpected line; on the 1.3 line, over the
+  four deltas.</li>
+<li><strong>Not run on a full bundle.</strong> The 15-minute and 40 GB figures for <code>init</code> are estimates from a seeded load
+  on the 1.2 line (17.5 s and 664 MB for 1.8 million records; a 1.3 full bundle holds about 93 million). The
+  cost of <code>update</code> on a full copy was measured on a synthetic table of 92 million rows: the deletes and
+  inserts of a delta of 1.7 million records of each took about 1 s, so reading the delta is most of it.</li>
 </ul>
 </div>
 <hr />
 <h2 id="keep-parquet-current">Keep Parquet current<a class="headerlink" href="#keep-parquet-current" title="Permanent link">&para;</a></h2>
 <p>The published Parquet set is built for one release, the newest, and replaced every week
-(<a href="../parquet/">Parquet Files</a>). To keep your own tables current without downloading the 4.6 GB set every week,
+(<a href="../parquet/">Parquet Files</a>). To keep your own tables current without downloading the 4.7 GB set every week,
 start from the published set once, then merge each week's delta into it.</p>
 <p>Each section's table holds <strong>one row per bundle record</strong>, and its <code>id</code> column is the record's bundle key (the
 same text). The <code>changeEvent</code> table is merged like the others: a delta's events are all new rows. The one table
@@ -4811,7 +4819,7 @@ but rewritten with the new release's <code>release</code>, and keeps <code>kind<
 record's row. So a delta's change to a record is a change to exactly one row of one table, and the merge works
 table by table, by <code>id</code>:</p>
 <ol>
-<li>Build the delta's tables with <code>gkm-bundle-parquet</code> (9 s for the 2026-11-15 delta), with the same tool version
+<li>Build the delta's tables with <code>gkm-bundle-parquet</code> (9 s for the 1.3 line's 2026-11-15 delta), with the same tool version
    and bundle schema as the published set, so the columns match.</li>
 <li>For each table, keep every row of your table whose <code>id</code> is neither in the manifest's <code>deleted</code> list for that
    section nor in the delta's table, and add every row of the delta's table.</li>
@@ -4821,8 +4829,8 @@ table by table, by <code>id</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>python3<span class="w"> </span>keep-current.py<span class="w"> </span>parquet-init<span class="w"> </span>clinvar-gkm-tables
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>python3<span class="w"> </span>keep-current.py<span class="w"> </span>parquet-update<span class="w"> </span>clinvar-gkm-tables
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>downloaded 20 tables at release 2026-11-15
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>up to date at 2026-11-15
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>downloaded 22 tables at release 2026-11-29
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>up to date at 2026-11-29
 </code></pre></div>
 <p><code>parquet-init</code> downloads the published tables, checks each file's sha256 against the published
 <code>parquet/manifest.json</code>, and writes <code>clinvar-gkm-tables/keep-current.json</code> with the release, line, schema
@@ -4835,8 +4843,9 @@ updates then merge only them.</p>
 </code></pre></div>
 <p><strong>What it guarantees.</strong> Each merged table has the rows a build of the full bundle at the new release would
 have, as long as the tables you started from were exact and every delta in the chain was applied. Tested on real
-tables: tables built from the 2026-11-08 delta, with the 2026-11-15 delta merged in, held the same rows, in all
-20 tables, as tables built from the 2026-11-08 and 2026-11-15 records replayed together, with no <code>id</code> twice.</p>
+tables of the 1.3 line: tables built from the 2026-11-08 delta, with the 2026-11-15, 2026-11-22 and 2026-11-29
+deltas merged in, held the same rows, in all 22 tables (<code>root_values</code> included), as tables built from the four
+deltas' records replayed together, with no <code>id</code> twice.</p>
 <p><strong>What it doesn't.</strong> Nothing checks the merged set's content. The files are not the bytes the tool would write:
 the row order, row groups and compression differ, so their sha256 never matches the published files. They carry
 no <code>manifest.json</code> of the tool's, so <code>gkm-bundle-parquet verify</code> and <code>rebuild</code> don't apply to them. At the newest
@@ -4844,16 +4853,17 @@ release, <code>parquet-check</code> compares each table's row count with the pub
 appears twice. That catches a missed or doubled delta, not a changed value:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>python3<span class="w"> </span>keep-current.py<span class="w"> </span>parquet-check<span class="w"> </span>clinvar-gkm-tables
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>20 of 20 tables match the published row counts
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>22 of 22 tables match the published row counts
 </code></pre></div>
 <p>To start again from exact tables, delete the folder and run <code>parquet-init</code> again.</p>
 <div class="admonition info">
 <p class="admonition-title">Measured runs</p>
-<p>On an Apple M2 Pro laptop (16 GB of memory, 10 cores): <code>parquet-init</code> downloaded the 2026-11-15 set (20
-files, 4.6 GB) in 60 s. Merging a delta into the full published tables takes about <strong>3 minutes</strong> (193 s,
-6.2 GB peak memory, measured by merging the 2026-11-15 delta into the 2026-11-15 tables, which also showed
-that re-applying a delta changes nothing: every table kept the same rows). The merged files are smaller than
-the published ones (2.5 GB), because DuckDB's default Parquet settings differ from the tool's.</p>
+<p>On an Apple M2 Pro laptop (16 GB of memory, 10 cores), on 2026-12-03: <code>parquet-init</code> downloaded the
+2026-11-29 set (22 files, 4.7 GB) in 59 s. Merging a delta into the full published tables takes <strong>3 to 7
+minutes</strong> (186 s and 408 s in two runs, 5.5 GB peak memory), measured by merging the 2026-11-29 delta into the
+2026-11-29 tables, which also showed that re-applying a delta changes nothing: every table kept the same rows.
+The merged files are smaller than the published ones (2.7 GB), because DuckDB's default Parquet settings differ
+from the tool's.</p>
 </div>
 <hr />
 <h2 id="keep-a-custom-dataset-current">Keep a custom dataset current<a class="headerlink" href="#keep-a-custom-dataset-current" title="Permanent link">&para;</a></h2>
@@ -4902,14 +4912,15 @@ the year's monthlies and deltas move to <code>archive/YYYY/</code> (see Month an
 <a href="../release-model/">How Releases Work</a>). The file names and bytes don't change. Read every path from <code>index.json</code> (<code>deltas</code> and <code>archives.&lt;year&gt;.deltas</code>),
 as <code>keep-current.py</code> does, and a rollover changes nothing for a copy.</p>
 <h3 id="line-changes">Line changes<a class="headerlink" href="#line-changes" title="Permanent link">&para;</a></h3>
-<p>Deltas apply only to a copy of the same line. The 1.2 line's first delta (2026-11-08) has <code>baseline_release</code>
-2026-10-31, the last release of the frozen 1.1 line, so a 1.1 copy at 2026-10-31 passes a chain check on dates
-alone; applying 1.2 deltas to it would mix 1.1.0 and 1.2.0 records. <code>keep-current.py</code> refuses:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>refused: the copy is on v1/1.1 (frozen, superseded by v1/1.2); the current line is v1/1.2. Its deltas don't apply to this copy: start a new one on v1/1.2
+<p>Deltas apply only to a copy of the same line. The 1.3 line's first delta (2026-11-08) has <code>baseline_release</code>
+2026-10-31, the release the frozen 1.2 line also starts from, so a 1.2 copy at 2026-10-31 passes a chain check on
+dates alone; applying 1.3 deltas to it would mix 1.2.0 and 1.3.0 records. <code>keep-current.py</code> refuses:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>refused: the copy is on v1/1.2 (frozen, superseded by v1/1.3); the current line is v1/1.3. Its deltas don't apply to this copy: start a new one on v1/1.3
 </code></pre></div>
 <p>The 1.3 line starts at the same checkpoint as 1.2: its first monthly, <code>2026-11</code>, is the 2026-10-31 release rebuilt
-with 1.3.0, and its deltas run from 2026-11-08 (<code>baseline_release</code> 2026-10-31). The two lines overlap: 1.2 is frozen
-at 2026-11-22, and 1.3 has its own deltas for the same November releases. A 1.3 delta holds ClinVar's changes only:
+with 1.3.0, and its deltas run from 2026-11-08 (<code>baseline_release</code> 2026-10-31): 2026-11-08, 2026-11-15, 2026-11-22
+and 2026-11-29. The two lines overlap: 1.2 is frozen at 2026-11-22 (it has no 2026-11-29 release), and 1.3 has its
+own deltas for the same November releases. A 1.3 delta holds ClinVar's changes only:
 the records 1.3.0 recodes are in the 1.3 monthly, not in a delta
 (<a href="../../reference/known-issues/#guideline-codings-before-1-3-0">Known Issues</a>). So a 1.2 copy can't take 1.3
 deltas at all (<code>keep-current.py</code> refuses them by the line check), and if it could, every record changed only by
@@ -4935,11 +4946,11 @@ equal the published one:</p>
 <p>It prints <code>match</code> or <code>DIFFERENT</code>, with both values, and exits 1 on a difference. It refuses a copy that isn't at
 the newest release; check it after the next <code>update</code>. A difference means the copy isn't the published state:
 start again from a full bundle.</p>
-<p><code>verify</code> hashes every record on every CPU. This hashing was tested at full size on the 2026-11-15 weekly full,
-streamed from the host instead of loaded into a copy: over its 91,973,603 records it gave
-<code>d0d9dbf6abdad07582f88b4014eecd5f1350d9cbcd6b0dd47de5135e2eb0a859</code>, the published Parquet's <code>records_sha256</code>,
-in 16 minutes including the download. On the seeded copy, which holds only two deltas' records, <code>verify</code> took
-33 s and reported <code>DIFFERENT</code>, as it should.</p>
+<p><code>verify</code> hashes every record on every CPU. This hashing was tested at full size on the 1.2 line's 2026-11-15
+weekly full, streamed from the host instead of loaded into a copy: over its 91,973,603 records it gave
+<code>d0d9dbf6abdad07582f88b4014eecd5f1350d9cbcd6b0dd47de5135e2eb0a859</code>, that line's published Parquet's
+<code>records_sha256</code>, in 16 minutes including the download. On the 1.3 seeded copy, which holds only four deltas'
+records, <code>verify</code> took 30 s and reported <code>DIFFERENT</code>, as it should.</p>
 
 
 

@@ -4773,10 +4773,10 @@
 <a href="#annotated-walk-through">annotated walk-through</a> of one submission, then open the example file closest to
 what you need from the tables below.</p>
 </div>
-<p>Example files are maintained in the <a href="https://github.com/clingen-data-model/clinvar-gkm/tree/1.3.0/examples">examples/</a> directory of the repository. These serve as reference targets for the data structures produced by the pipeline and are useful for early adopters and for validating output against expected formats.</p>
+<p>Example files are maintained in the <a href="https://github.com/clingen-data-model/clinvar-gkm/tree/913d834963720c17a3c2e693658c29e7dec9cd3e/examples">examples/</a> directory of the repository. These serve as reference targets for the data structures produced by the pipeline and are useful for early adopters and for validating output against expected formats.</p>
 <hr />
 <h2 id="file-format">File Format<a class="headerlink" href="#file-format" title="Permanent link">&para;</a></h2>
-<p>Each file is a <strong>bundle fragment</strong>: a small JSON object with the same shape as a published bundle, <code>{"schema_version": "1.2.0", "&lt;section&gt;": {"&lt;key&gt;": record}, ...}</code>. It holds the record the file is named for (the <em>top record</em>) exactly as the bundle has it, so its references are <code>#/&lt;section&gt;/&lt;key&gt;</code> <a href="../../output-reference/id-references/">pointers</a>, plus the records those pointers lead to. From 1.3.0 a fragment also keeps the <a href="../../output-reference/overview/#bundle-root">root fields</a> (<code>release</code>, <code>line</code>, <code>kind</code>) of the full bundle it was cut from.</p>
+<p>Each file is a <strong>bundle fragment</strong>: a small JSON object with the same shape as a published bundle, <code>{"schema_version": "1.3.0", "&lt;section&gt;": {"&lt;key&gt;": record}, ...}</code>. It holds the record the file is named for (the <em>top record</em>) exactly as the bundle has it, so its references are <code>#/&lt;section&gt;/&lt;key&gt;</code> <a href="../../output-reference/id-references/">pointers</a>, plus the records those pointers lead to. From 1.3.0 a fragment also keeps the <a href="../../output-reference/overview/#bundle-root">root fields</a> (<code>release</code>, <code>line</code>, <code>kind</code>) of the full bundle it was cut from.</p>
 <p>Every pointer is followed, except pointers into the <code>scv</code> and <code>variation</code> sections, which stay pointers:</p>
 <table>
 <thead>
@@ -4802,13 +4802,13 @@ what you need from the tables below.</p>
 <p>Pointers into <code>vcv</code> and <code>rcv</code> are followed, so a VCV or RCV file holds its whole aggregation hierarchy: the top statement and every nested layer statement below it (such as <code>…-G-PATH-CP</code>, or <code>…-S-SCI-CP</code> and <code>…-S-SCI-CP-T1</code>), each with its proposition, evidence lines and condition or condition set. The hierarchy ends at the <code>#/scv/</code> pointers of the lowest layer. An SCV file holds the statement, its proposition, submitter, condition or condition set (with its member conditions), and any evidence line and therapy. A Cat-VRS file holds the variation with its alleles, locations, sequence references and genes, so every pointer in it resolves.</p>
 <div class="admonition note">
 <p class="admonition-title">Fragments, not closed bundles</p>
-<p>Every file validates against the <a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json">bundle schema</a>, but not every <code>#/…</code> pointer resolves inside the file. A kept pointer names a record in the full bundle of the same release. A published bundle resolves every pointer; for a closed extract of a few statements, see <a href="../../pipeline/sub-bundle/">Sub-Bundle Extraction</a>.</p>
+<p>Every file validates against the <a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json">bundle schema</a>, but not every <code>#/…</code> pointer resolves inside the file. A kept pointer names a record in the full bundle of the same release. A published bundle resolves every pointer; for a closed extract of a few statements, see <a href="../../pipeline/sub-bundle/">Sub-Bundle Extraction</a>.</p>
 </div>
-<p>The files are regenerated from a published full bundle by <code>src/scripts/extract-example.py</code>; the <a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/readme.md">examples readme</a> has the command.</p>
+<p>The files are regenerated from a published full bundle by <code>src/scripts/extract-example.py</code>; the <a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/readme.md">examples readme</a> has the command.</p>
 <hr />
 <h2 id="annotated-walk-through">Annotated Walk-Through<a class="headerlink" href="#annotated-walk-through" title="Permanent link">&para;</a></h2>
 <p>One submission, read field by field: <code>clinvar.submission:SCV008145211.1</code>, a likely pathogenic classification of
-an RP1 deletion for RP1-related dominant retinopathy, from the 2026-11-15 weekly delta of the 1.2 line. The
+an RP1 deletion for RP1-related dominant retinopathy, from the 2026-11-15 weekly delta of the 1.3 line. The
 record below is the delta's <code>scv</code> record with its keys reordered for reading; two <code>contributions</code> entries, the
 classification's <code>description</code> extension and most of the <code>description</code> text are left out (marked <code>/* … */</code>). The
 numbered comments are callouts, not part of the data.</p>
@@ -4948,13 +4948,15 @@ qualifiers trimmed to their names):</p>
 <h3 id="read-it-yourself">Read it yourself<a class="headerlink" href="#read-it-yourself" title="Permanent link">&para;</a></h3>
 <div class="admonition note">
 <p class="admonition-title">Prerequisites</p>
-<p>Python 3.9 or later (standard library only; tested with 3.14.5) and the 5 MB 2026-11-15
-<a href="../weekly-deltas/">weekly delta</a>, a 1.2.0 bundle. Its path changes when its month ends, so look it up in the
+<p>Python 3.9 or later (standard library only; tested with 3.14.5) and the 6 MB 2026-11-15
+<a href="../weekly-deltas/">weekly delta</a>, a 1.3.0 bundle. Its path changes when its month ends, so look it up in the
 line's <code>index.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">DELTA</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/index.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">DELTA</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/index.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="s1">import json, sys</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s1">print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))'</span><span class="k">)</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>curl<span class="w"> </span>-fsO<span class="w"> </span><span class="s2">"https://data.clinvar-gkm.org/</span><span class="si">${</span><span class="nv">DELTA</span><span class="si">}</span><span class="s2">"</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s1">index = json.load(sys.stdin)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="s1">deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="s1">print(next(d["bundle"]["path"] for d in deltas if d["release"] == "2026-11-15"))'</span><span class="k">)</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>curl<span class="w"> </span>-fsO<span class="w"> </span><span class="s2">"https://data.clinvar-gkm.org/</span><span class="si">${</span><span class="nv">DELTA</span><span class="si">}</span><span class="s2">"</span>
 </code></pre></div>
 </div>
 <p>Run from the folder you downloaded the delta to. It loads the delta, follows the statement's pointers and prints
@@ -5000,13 +5002,13 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/cat-vrs/clinvar%3A12582.jsonc">A single-nucleotide variant with its VRS allele, HGVS expressions, genes and cross-references</a><br><code>clinvar:12582.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/cat-vrs/clinvar%3A12582.jsonc">A single-nucleotide variant with its VRS allele, HGVS expressions, genes and cross-references</a><br><code>clinvar:12582.jsonc</code></td>
 <td>KRAS (variation 12582)</td>
 <td>CanonicalAllele</td>
 <td>Canonical allele with DefiningAlleleConstraint, multiple expression formats, gene associations, cross-references</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/cat-vrs/clinvar%3A208366.jsonc">A microsatellite (repeat) variant as a canonical allele</a><br><code>clinvar:208366.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/cat-vrs/clinvar%3A208366.jsonc">A microsatellite (repeat) variant as a canonical allele</a><br><code>clinvar:208366.jsonc</code></td>
 <td>Variation 208366</td>
 <td>CanonicalAllele</td>
 <td>Additional canonical allele example</td>
@@ -5030,7 +5032,7 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV001571657.2-G-PATH.jsonc">A germline pathogenicity classification with its gene and condition</a><br><code>SCV001571657.2-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV001571657.2-G-PATH.jsonc">A germline pathogenicity classification with its gene and condition</a><br><code>SCV001571657.2-G-PATH.jsonc</code></td>
 <td>SCV001571657.2</td>
 <td>Pathogenic (definitive)</td>
 <td>KRAS / Acute myeloid leukemia</td>
@@ -5051,14 +5053,14 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV004035006.2-G-ASSOC.jsonc">An association claim whose condition is a set of several conditions</a><br><code>SCV004035006.2-G-ASSOC.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV004035006.2-G-ASSOC.jsonc">An association claim whose condition is a set of several conditions</a><br><code>SCV004035006.2-G-ASSOC.jsonc</code></td>
 <td>SCV004035006.2</td>
 <td>association (supports)</td>
 <td>Association</td>
 <td>ClinvarAssociationProposition, KRAS variant with multiple endometrial conditions in a ConditionSet</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV002099547.2-G-NP.jsonc">A submission with no classification ("not provided")</a><br><code>SCV002099547.2-G-NP.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV002099547.2-G-NP.jsonc">A submission with no classification ("not provided")</a><br><code>SCV002099547.2-G-NP.jsonc</code></td>
 <td>SCV002099547.2</td>
 <td>not provided (supports)</td>
 <td>Not Provided</td>
@@ -5079,7 +5081,7 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV005093950.2-S-ONCO.json">A somatic oncogenicity classification and the guideline it used</a><br><code>SCV005093950.2-S-ONCO.json</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV005093950.2-S-ONCO.json">A somatic oncogenicity classification and the guideline it used</a><br><code>SCV005093950.2-S-ONCO.json</code></td>
 <td>SCV005093950.2</td>
 <td>Oncogenic (definitive)</td>
 <td>ERBB2 / Neoplasm</td>
@@ -5101,7 +5103,7 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV004565358.1-S-SCI-T1-TR.json">A Tier I somatic claim with a drug-response evidence line</a><br><code>SCV004565358.1-S-SCI-T1-TR.json</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV004565358.1-S-SCI-T1-TR.json">A Tier I somatic claim with a drug-response evidence line</a><br><code>SCV004565358.1-S-SCI-T1-TR.json</code></td>
 <td>SCV004565358.1</td>
 <td>Tier I - Strong</td>
 <td>Tier I</td>
@@ -5109,7 +5111,7 @@ what each one leads to:</p>
 <td>EGFR L858R / NSCLC, drug sensitivity evidence line with erlotinib therapy, AMP/ASCO/CAP Guidelines 2017</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV004565361.1-S-SCI-T2-DIAG.json">A Tier II somatic claim with a diagnostic evidence line</a><br><code>SCV004565361.1-S-SCI-T2-DIAG.json</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV004565361.1-S-SCI-T2-DIAG.json">A Tier II somatic claim with a diagnostic evidence line</a><br><code>SCV004565361.1-S-SCI-T2-DIAG.json</code></td>
 <td>SCV004565361.1</td>
 <td>Tier II - Potential</td>
 <td>Tier II</td>
@@ -5117,7 +5119,7 @@ what each one leads to:</p>
 <td>ACVR1 / diffuse intrinsic pontine glioma, diagnostic inclusion criterion evidence line</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV005387955.1-S-SCI-T3-VUS.json">A Tier III (unknown significance) somatic claim, with a neutral direction</a><br><code>SCV005387955.1-S-SCI-T3-VUS.json</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV005387955.1-S-SCI-T3-VUS.json">A Tier III (unknown significance) somatic claim, with a neutral direction</a><br><code>SCV005387955.1-S-SCI-T3-VUS.json</code></td>
 <td>SCV005387955.1</td>
 <td>Tier III - Unknown</td>
 <td>Tier III</td>
@@ -5125,7 +5127,7 @@ what each one leads to:</p>
 <td>TG variant, neutral direction, no paired sub-statement</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV005061369.1-S-SCI-T4-BLB.json">A Tier IV (benign) somatic claim, with a disputes direction</a><br><code>SCV005061369.1-S-SCI-T4-BLB.json</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/scv/SCV005061369.1-S-SCI-T4-BLB.json">A Tier IV (benign) somatic claim, with a disputes direction</a><br><code>SCV005061369.1-S-SCI-T4-BLB.json</code></td>
 <td>SCV005061369.1</td>
 <td>Tier IV - Benign/LB</td>
 <td>Tier IV</td>
@@ -5137,7 +5139,7 @@ what each one leads to:</p>
 <p>See <a href="../../output-reference/scv-statements/">SCV Statements output reference</a> for field documentation.</p>
 <hr />
 <h2 id="vcv-statements">VCV Statements<a class="headerlink" href="#vcv-statements" title="Permanent link">&para;</a></h2>
-<p>Examples of aggregate classification <code>Statement</code> records produced by rolling up SCV submissions through the aggregation hierarchy. Each file holds the whole hierarchy: the top statement and, as statements of their own, every layer listed below (for example <code>VCV000012582.69-G-PATH-CP</code>), each with its proposition, evidence lines and condition records. The SCVs stay <code>#/scv/</code> pointers; an SCV count is the number of pointers in that layer's evidence lines.</p>
+<p>Examples of aggregate classification <code>Statement</code> records produced by rolling up SCV submissions through the aggregation hierarchy. Each file holds the whole hierarchy: the top statement and, as statements of their own, every layer listed below (for example <code>VCV000012582.70-G-PATH-CP</code>), each with its proposition, evidence lines and condition records. The SCVs stay <code>#/scv/</code> pointers; an SCV count is the number of pointers in that layer's evidence lines.</p>
 <h3 id="germline">Germline<a class="headerlink" href="#germline" title="Permanent link">&para;</a></h3>
 <table>
 <thead>
@@ -5151,49 +5153,49 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-G-PATH.jsonc">Criteria-provided submissions outrank those without criteria; the condition is a set made for the aggregate</a><br><code>VCV000012582.69-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000012582.70-G-PATH.jsonc">Criteria-provided submissions outrank those without criteria; the condition is a set made for the aggregate</a><br><code>VCV000012582.70-G-PATH.jsonc</code></td>
 <td>VCV000012582</td>
 <td>Pathogenicity</td>
 <td>CP, NOCP</td>
 <td>Pathogenic/Likely pathogenic. CP contributing with 15 concordant SCVs; NOCP non-contributing with 20 SCVs. The proposition <code>object</code> is an <code>OR</code> condition set of 8 members minted for the aggregate; one member is itself a ClinVar trait set (<code>AND</code>) of 12 conditions</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-G-ASSOC.jsonc">A one-submission aggregate whose condition is a ClinVar trait set</a><br><code>VCV000012582.69-G-ASSOC.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000012582.70-G-ASSOC.jsonc">A one-submission aggregate whose condition is a ClinVar trait set</a><br><code>VCV000012582.70-G-ASSOC.jsonc</code></td>
 <td>VCV000012582</td>
 <td>Association</td>
 <td>NOCP</td>
 <td>Single NOCP submission; the <code>object</code> is a ClinVar trait set (<code>AND</code>) of two conditions</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-G-NP.jsonc">An aggregate of one submission with no classification</a><br><code>VCV000012582.69-G-NP.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000012582.70-G-NP.jsonc">An aggregate of one submission with no classification</a><br><code>VCV000012582.70-G-NP.jsonc</code></td>
 <td>VCV000012582</td>
 <td>Not Provided</td>
 <td>NOCL</td>
 <td>Single NOCL submission for Encephalocraniocutaneous lipomatosis</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-PATH.jsonc">A practice guideline outranks the expert panel and every other submission</a><br><code>VCV000007105.214-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000007105.216-G-PATH.jsonc">A practice guideline outranks the expert panel and every other submission</a><br><code>VCV000007105.216-G-PATH.jsonc</code></td>
 <td>VCV000007105</td>
 <td>Pathogenicity</td>
 <td>PG, EP, CP, NOCP</td>
 <td>Pathogenic, practice guideline. PG contributing (1 SCV); EP (1 SCV), CP (83 SCVs) and NOCP (10 SCVs) non-contributing. Cystic fibrosis</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-DR.jsonc">An expert-panel-only drug response aggregate</a><br><code>VCV000007105.214-G-DR.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000007105.216-G-DR.jsonc">An expert-panel-only drug response aggregate</a><br><code>VCV000007105.216-G-DR.jsonc</code></td>
 <td>VCV000007105</td>
 <td>Drug Response</td>
 <td>EP</td>
 <td>Two expert-panel SCVs; the <code>object</code> is an <code>OR</code> condition set of two drug-response conditions</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-RF.jsonc">A single risk factor submission without assertion criteria</a><br><code>VCV000007105.214-G-RF.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000007105.216-G-RF.jsonc">A single risk factor submission without assertion criteria</a><br><code>VCV000007105.216-G-RF.jsonc</code></td>
 <td>VCV000007105</td>
 <td>Risk Factor</td>
 <td>NOCP</td>
 <td>Single NOCP submission for a bronchiectasis modifier condition</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-NP.jsonc">Several submissions with no classification, across three conditions</a><br><code>VCV000007105.214-G-NP.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000007105.216-G-NP.jsonc">Several submissions with no classification, across three conditions</a><br><code>VCV000007105.216-G-NP.jsonc</code></td>
 <td>VCV000007105</td>
 <td>Not Provided</td>
 <td>NOCL</td>
@@ -5214,14 +5216,14 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-S-SCI.jsonc">Somatic clinical impact in three layers: Tier I counts, Tier II does not</a><br><code>VCV000012582.69-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000012582.70-S-SCI.jsonc">Somatic clinical impact in three layers: Tier I counts, Tier II does not</a><br><code>VCV000012582.70-S-SCI.jsonc</code></td>
 <td>VCV000012582</td>
 <td>Somatic Clinical Impact</td>
 <td>Tier I, Tier II</td>
 <td>Aggregate Contribution → Priority Grouping → Classification Grouping hierarchy, three levels of statements. <code>-CP</code> contributes; under it <code>-CP-T1</code> (Tier I, 7 SCVs) contributes and <code>-CP-T2</code> (Tier II, 3 SCVs) does not. <code>-NOCP</code> is non-contributing, with <code>-NOCP-T1</code> (Tier I, 1 SCV) under it</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-S-ONCO.jsonc">Somatic oncogenicity in two layers, with no tier layer</a><br><code>VCV000012582.69-S-ONCO.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/vcv/VCV000012582.70-S-ONCO.jsonc">Somatic oncogenicity in two layers, with no tier layer</a><br><code>VCV000012582.70-S-ONCO.jsonc</code></td>
 <td>VCV000012582</td>
 <td>Oncogenicity</td>
 <td>N/A</td>
@@ -5230,7 +5232,7 @@ what each one leads to:</p>
 </tbody>
 </table>
 <h3 id="pg-and-ep-single-submission-levels">Practice Guideline and Expert Panel Submissions<a class="headerlink" href="#pg-and-ep-single-submission-levels" title="Permanent link">&para;</a></h3>
-<p>PG (practice guideline) and EP (reviewed by expert panel) submissions are aggregated as separate top-tier submission levels. PG outranks EP in the Aggregate Contribution Layer winner-takes-all selection, followed by CP, NOCP, NOCL, and FLAG. <code>VCV000007105.214-G-PATH</code> shows a PG winner with EP, CP and NOCP non-contributing; <code>VCV000007105.214-G-DR</code> shows an EP-only aggregate.</p>
+<p>PG (practice guideline) and EP (reviewed by expert panel) submissions are aggregated as separate top-tier submission levels. PG outranks EP in the Aggregate Contribution Layer winner-takes-all selection, followed by CP, NOCP, NOCL, and FLAG. <code>VCV000007105.216-G-PATH</code> shows a PG winner with EP, CP and NOCP non-contributing; <code>VCV000007105.216-G-DR</code> shows an EP-only aggregate.</p>
 <p>See <a href="../../output-reference/vcv-statements/">VCV Statements output reference</a> for field documentation.</p>
 <hr />
 <h2 id="rcv-statements">RCV Statements<a class="headerlink" href="#rcv-statements" title="Permanent link">&para;</a></h2>
@@ -5249,7 +5251,7 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000007523.120-G-PATH.jsonc">A practice guideline aggregate for one condition</a><br><code>RCV000007523.120-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV000007523.122-G-PATH.jsonc">A practice guideline aggregate for one condition</a><br><code>RCV000007523.122-G-PATH.jsonc</code></td>
 <td>RCV000007523</td>
 <td>Variation 7105</td>
 <td>Pathogenicity</td>
@@ -5257,7 +5259,7 @@ what each one leads to:</p>
 <td>PG contributing (1 SCV); EP (1), CP (45) and NOCP (4) non-contributing</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000007523.120-G-NP.jsonc">No-classification submissions for one condition</a><br><code>RCV000007523.120-G-NP.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV000007523.122-G-NP.jsonc">No-classification submissions for one condition</a><br><code>RCV000007523.122-G-NP.jsonc</code></td>
 <td>RCV000007523</td>
 <td>Variation 7105</td>
 <td>Not Provided</td>
@@ -5265,7 +5267,7 @@ what each one leads to:</p>
 <td>NOCL, 2 SCVs</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001787370.11-G-DR.jsonc">An expert panel drug response for one drug combination</a><br><code>RCV001787370.11-G-DR.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV001787370.11-G-DR.jsonc">An expert panel drug response for one drug combination</a><br><code>RCV001787370.11-G-DR.jsonc</code></td>
 <td>RCV001787370</td>
 <td>Variation 7105</td>
 <td>Drug Response</td>
@@ -5273,7 +5275,7 @@ what each one leads to:</p>
 <td>EP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001787371.11-G-DR.jsonc">The same variant's drug response for another drug combination</a><br><code>RCV001787371.11-G-DR.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV001787371.11-G-DR.jsonc">The same variant's drug response for another drug combination</a><br><code>RCV001787371.11-G-DR.jsonc</code></td>
 <td>RCV001787371</td>
 <td>Variation 7105</td>
 <td>Drug Response</td>
@@ -5281,7 +5283,7 @@ what each one leads to:</p>
 <td>EP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000029215.25-G-PATH.jsonc">Criteria-provided submissions outrank one without criteria, for one condition</a><br><code>RCV000029215.25-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV000029215.25-G-PATH.jsonc">Criteria-provided submissions outrank one without criteria, for one condition</a><br><code>RCV000029215.25-G-PATH.jsonc</code></td>
 <td>RCV000029215</td>
 <td>KRAS (variation 12582)</td>
 <td>Pathogenicity</td>
@@ -5289,7 +5291,7 @@ what each one leads to:</p>
 <td>CP contributing (4 SCVs); NOCP non-contributing (1)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000272938.40-G-PATH.jsonc">An aggregate whose condition is "not provided"</a><br><code>RCV000272938.40-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV000272938.41-G-PATH.jsonc">An aggregate whose condition is "not provided"</a><br><code>RCV000272938.41-G-PATH.jsonc</code></td>
 <td>RCV000272938</td>
 <td>KRAS (variation 12582)</td>
 <td>Pathogenicity</td>
@@ -5297,7 +5299,7 @@ what each one leads to:</p>
 <td>CP contributing (4 SCVs); NOCP non-contributing (1)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000548006.14-G-PATH.jsonc">Two criteria-provided submissions that agree</a><br><code>RCV000548006.14-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV000548006.14-G-PATH.jsonc">Two criteria-provided submissions that agree</a><br><code>RCV000548006.14-G-PATH.jsonc</code></td>
 <td>RCV000548006</td>
 <td>KRAS (variation 12582)</td>
 <td>Pathogenicity</td>
@@ -5305,7 +5307,7 @@ what each one leads to:</p>
 <td>CP, 2 SCVs</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000585796.12-G-PATH.jsonc">One criteria-provided submission outranks two without criteria</a><br><code>RCV000585796.12-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV000585796.12-G-PATH.jsonc">One criteria-provided submission outranks two without criteria</a><br><code>RCV000585796.12-G-PATH.jsonc</code></td>
 <td>RCV000585796</td>
 <td>KRAS (variation 12582)</td>
 <td>Pathogenicity</td>
@@ -5313,7 +5315,7 @@ what each one leads to:</p>
 <td>CP contributing (1 SCV); NOCP non-contributing (2)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV004018620.1-G-PATH.jsonc">A single likely pathogenic submission</a><br><code>RCV004018620.1-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV004018620.1-G-PATH.jsonc">A single likely pathogenic submission</a><br><code>RCV004018620.1-G-PATH.jsonc</code></td>
 <td>RCV004018620</td>
 <td>KRAS (variation 12582)</td>
 <td>Pathogenicity</td>
@@ -5321,7 +5323,7 @@ what each one leads to:</p>
 <td>Likely pathogenic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV004554600.1-G-PATH.jsonc">A single criteria-provided submission for one condition</a><br><code>RCV004554600.1-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV004554600.1-G-PATH.jsonc">A single criteria-provided submission for one condition</a><br><code>RCV004554600.1-G-PATH.jsonc</code></td>
 <td>RCV004554600</td>
 <td>KRAS (variation 12582)</td>
 <td>Pathogenicity</td>
@@ -5329,7 +5331,7 @@ what each one leads to:</p>
 <td>CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV005007840.1-G-PATH.jsonc">An aggregate whose condition is a ClinVar trait set of 12 conditions</a><br><code>RCV005007840.1-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV005007840.1-G-PATH.jsonc">An aggregate whose condition is a ClinVar trait set of 12 conditions</a><br><code>RCV005007840.1-G-PATH.jsonc</code></td>
 <td>RCV005007840</td>
 <td>KRAS (variation 12582)</td>
 <td>Pathogenicity</td>
@@ -5337,7 +5339,7 @@ what each one leads to:</p>
 <td>CP, 1 SCV; the <code>object</code> is a <code>#/conditionSet/</code> reference</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV003327361.6-G-ASSOC.jsonc">An association aggregate whose condition is a two-condition trait set</a><br><code>RCV003327361.6-G-ASSOC.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV003327361.6-G-ASSOC.jsonc">An association aggregate whose condition is a two-condition trait set</a><br><code>RCV003327361.6-G-ASSOC.jsonc</code></td>
 <td>RCV003327361</td>
 <td>KRAS (variation 12582)</td>
 <td>Association</td>
@@ -5345,7 +5347,7 @@ what each one leads to:</p>
 <td>NOCP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001839445.10-G-NP.jsonc">One submission with no classification</a><br><code>RCV001839445.10-G-NP.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV001839445.10-G-NP.jsonc">One submission with no classification</a><br><code>RCV001839445.10-G-NP.jsonc</code></td>
 <td>RCV001839445</td>
 <td>KRAS (variation 12582)</td>
 <td>Not Provided</td>
@@ -5353,7 +5355,7 @@ what each one leads to:</p>
 <td>NOCL, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001781420.15-G-PATH.jsonc">Conflicting classifications, with a neutral direction</a><br><code>RCV001781420.15-G-PATH.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV001781420.15-G-PATH.jsonc">Conflicting classifications, with a neutral direction</a><br><code>RCV001781420.15-G-PATH.jsonc</code></td>
 <td>RCV001781420</td>
 <td>Variation 97850</td>
 <td>Pathogenicity</td>
@@ -5376,7 +5378,7 @@ what each one leads to:</p>
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV004668724.2-S-ONCO.jsonc">Somatic oncogenicity for one tumor type</a><br><code>RCV004668724.2-S-ONCO.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV004668724.2-S-ONCO.jsonc">Somatic oncogenicity for one tumor type</a><br><code>RCV004668724.2-S-ONCO.jsonc</code></td>
 <td>RCV004668724</td>
 <td>KRAS (variation 12582)</td>
 <td>Oncogenicity</td>
@@ -5384,7 +5386,7 @@ what each one leads to:</p>
 <td>Oncogenic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253518.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253518.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006253518.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253518.1-S-SCI.jsonc</code></td>
 <td>RCV006253518</td>
 <td>KRAS (variation 12582)</td>
 <td>Somatic Clinical Impact</td>
@@ -5392,7 +5394,7 @@ what each one leads to:</p>
 <td>Tier I diagnostic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253519.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253519.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006253519.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253519.1-S-SCI.jsonc</code></td>
 <td>RCV006253519</td>
 <td>KRAS (variation 12582)</td>
 <td>Somatic Clinical Impact</td>
@@ -5400,7 +5402,7 @@ what each one leads to:</p>
 <td>Tier I diagnostic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253521.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253521.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006253521.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253521.1-S-SCI.jsonc</code></td>
 <td>RCV006253521</td>
 <td>KRAS (variation 12582)</td>
 <td>Somatic Clinical Impact</td>
@@ -5408,7 +5410,7 @@ what each one leads to:</p>
 <td>Tier I diagnostic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253522.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253522.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006253522.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253522.1-S-SCI.jsonc</code></td>
 <td>RCV006253522</td>
 <td>KRAS (variation 12582)</td>
 <td>Somatic Clinical Impact</td>
@@ -5416,7 +5418,7 @@ what each one leads to:</p>
 <td>Tier I diagnostic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253523.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253523.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006253523.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253523.1-S-SCI.jsonc</code></td>
 <td>RCV006253523</td>
 <td>KRAS (variation 12582)</td>
 <td>Somatic Clinical Impact</td>
@@ -5424,7 +5426,7 @@ what each one leads to:</p>
 <td>Tier I diagnostic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253525.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253525.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006253525.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253525.1-S-SCI.jsonc</code></td>
 <td>RCV006253525</td>
 <td>KRAS (variation 12582)</td>
 <td>Somatic Clinical Impact</td>
@@ -5432,7 +5434,7 @@ what each one leads to:</p>
 <td>Tier I diagnostic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253527.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253527.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006253527.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253527.1-S-SCI.jsonc</code></td>
 <td>RCV006253527</td>
 <td>KRAS (variation 12582)</td>
 <td>Somatic Clinical Impact</td>
@@ -5440,7 +5442,7 @@ what each one leads to:</p>
 <td>Tier I diagnostic, CP, 1 SCV</td>
 </tr>
 <tr>
-<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006254391.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006254391.1-S-SCI.jsonc</code></td>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/913d834963720c17a3c2e693658c29e7dec9cd3e/examples/rcv/RCV006254391.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006254391.1-S-SCI.jsonc</code></td>
 <td>RCV006254391</td>
 <td>Variation 2758242</td>
 <td>Somatic Clinical Impact</td>

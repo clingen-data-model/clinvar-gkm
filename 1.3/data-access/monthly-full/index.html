@@ -4298,10 +4298,10 @@
 
 <h1 id="monthly-full-bundles">Monthly Full Bundles<a class="headerlink" href="#monthly-full-bundles" title="Permanent link">&para;</a></h1>
 <p>Links: <a href="../weekly-full/">Weekly Full Bundles</a> · <a href="../weekly-deltas/">Weekly Deltas</a> · <a href="../parquet/">Parquet Files</a> · <a href="../release-model/">How Releases Work</a></p>
-<p>Older release lines (1.1.x, 1.0.1) are on <a href="../previous-releases/">Previous Releases</a>.</p>
+<p>Older release lines (1.2.0, 1.1.x, 1.0.1) are on <a href="../previous-releases/">Previous Releases</a>.</p>
 <p>The official monthly full bundle is a gzip-compressed JSON file containing every variation, statement, proposition, condition, and supporting reference record for a release. It lines up with ClinVar's monthly <code>ClinVarVCVRelease_YYYY-MM</code>: <code>clinvar-gkm_YYYY-MM</code> is built from the newest weekly release <strong>before</strong> ClinVar's monthly cut, and the line's <code>index.json</code> names that release as the monthly's <code>source_release</code>. For example, the <code>2026-11</code> monthly has <code>source_release</code> <code>2026-10-31</code>. From 1.3.0 the file says so itself: a monthly is a copy of the weekly full of its <code>source_release</code>, so its root has <code>"release"</code> set to that date and <code>"kind": "full"</code>, never its month label (<a href="../../output-reference/overview/#bundle-root">Bundle Root</a>).</p>
 <p><code>clinvar-gkm_00-latest.json.gz</code> is a stable URL for the newest monthly. Monthlies are kept for good: at the end of each year they move to <code>archive/YYYY/</code> (<a href="../release-model/#directory-structure">Directory Structure</a>, <a href="../release-model/#month-and-year-rollover">Month and Year Rollover</a>). Monthlies and deltas are the durable record: every past week can be rebuilt from them (<a href="../weekly-deltas/#rebuild-a-past-week">Rebuild a past week</a>).</p>
-<p>The 1.2 line starts with one <strong>checkpoint monthly</strong>, the first 1.2.0 full (<code>2026-11</code>), and adds a monthly for every ClinVar monthly after it. The monthlies before it (<code>2026-07</code> to <code>2026-10</code>, schema 1.1.0) stay in the frozen line <code>v1/1.1/</code>, unchanged; see <a href="../release-model/#version-lines">Version Lines</a>.</p>
+<p>The 1.3 line starts with one <strong>checkpoint monthly</strong>, the first 1.3.0 full (<code>2026-11</code>, the same checkpoint as 1.2: the 2026-10-31 release rebuilt with 1.3.0), and adds a monthly for every ClinVar monthly after it. The monthlies before it stay in the frozen lines, unchanged: <code>2026-07</code> to <code>2026-10</code> (schema 1.1.0) in <code>v1/1.1/</code>, and 1.2's own <code>2026-11</code> (schema 1.2.0) in <code>v1/1.3/</code>; see <a href="../release-model/#version-lines">Version Lines</a>.</p>
 <div class="r2-browser" data-r2-type="monthly"></div>
 
 <div class="admonition note">
@@ -4315,11 +4315,11 @@
 <details class="example">
 <summary>Download a monthly full with curl</summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Newest official monthly full (stable URL)</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_00-latest.json.gz
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Or a specific month of the current year, with its checksum</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_2026-11.json.gz
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/clinvar-gkm_2026-11.json.gz.sha256
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_2026-11.json.gz
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-fO<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_2026-11.json.gz.sha256
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>sha256sum<span class="w"> </span>-c<span class="w"> </span>clinvar-gkm_2026-11.json.gz.sha256<span class="w">      </span><span class="c1"># macOS: shasum -a 256 -c</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Decompress, only if you need the plain file: it is 68.5 GB, and gunzip -c streams it instead</span>
@@ -4330,7 +4330,7 @@
 <summary>Download a monthly full with Python</summary>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">urllib.request</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">BASE</span> <span class="o">=</span> <span class="s2">"https://data.clinvar-gkm.org/v1/1.2"</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="n">BASE</span> <span class="o">=</span> <span class="s2">"https://data.clinvar-gkm.org/v1/1.3"</span>
 <a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="c1"># Download the newest official monthly full bundle</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">urllib</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">urlretrieve</span><span class="p">(</span>

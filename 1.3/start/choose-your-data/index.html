@@ -4409,7 +4409,7 @@
 
 <h1 id="choose-your-data">Choose Your Data<a class="headerlink" href="#choose-your-data" title="Permanent link">&para;</a></h1>
 <p>ClinVar-GKM publishes the same data in several forms. They differ in size, in how often they change, and in what they are good for. This page compares them, with their current sizes, and suggests where to start.</p>
-<p>Sizes are from the line's <code>index.json</code> and Parquet <code>manifest.json</code> for the <strong>2026-11-15 release</strong>. A full bundle grows by a few MB a week; <a href="#check-the-current-sizes">Check the current sizes</a> below reads them live.</p>
+<p>Sizes are from the line's <code>index.json</code> and Parquet <code>manifest.json</code> for the <strong>2026-11-29 release</strong>. A full bundle grows by a few MB a week; <a href="#check-the-current-sizes">Check the current sizes</a> below reads them live.</p>
 <hr />
 <h2 id="the-options">The options<a class="headerlink" href="#the-options" title="Permanent link">&para;</a></h2>
 <table>
@@ -4425,37 +4425,37 @@
 <tbody>
 <tr>
 <td><strong>Published Parquet tables</strong></td>
-<td>One table per bundle section (21 from 1.3.0), 5 KB to 1.7 GB each, 4.6 GB in all; most questions need two or three (<a href="#parquet-table-sizes">sizes</a>)</td>
+<td>One table per bundle section (21 from 1.3.0) and <code>root_values</code>, 1 KB to 1.7 GB each, 4.7 GB in all; most questions need two or three (<a href="#parquet-table-sizes">sizes</a>)</td>
 <td>Every weekly release; one set, overwritten</td>
 <td>SQL in DuckDB, Python, R or Spark; the browser console; questions about the current data</td>
 <td><a href="../../data-access/parquet/">Parquet Files</a></td>
 </tr>
 <tr>
 <td><strong>Weekly full bundle</strong></td>
-<td>4.9 GB compressed, 68.5 GB decompressed</td>
+<td>5.3 GB compressed; decompressed, 68.5 GB on the 1.2 line</td>
 <td>Every weekly release; kept for the current month only</td>
 <td>The newest state as JSON; loading records into the GA4GH libraries</td>
 <td><a href="../../data-access/weekly-full/">Weekly Full Bundles</a></td>
 </tr>
 <tr>
 <td><strong>Official monthly full bundle</strong></td>
-<td>4.9 GB compressed, 68.5 GB decompressed</td>
+<td>5.3 GB compressed; decompressed, 68.5 GB on the 1.2 line</td>
 <td>Once a month, lined up with ClinVar's monthly release; kept for good</td>
 <td>A fixed snapshot to cite or reproduce; the starting point for deltas</td>
 <td><a href="../../data-access/monthly-full/">Monthly Full Bundles</a></td>
 </tr>
 <tr>
 <td><strong>Monthly plus weekly deltas</strong></td>
-<td>One monthly (4.9 GB), then one delta a week: usually 2 to 30 MB, up to about 150 MB</td>
+<td>One monthly (5.3 GB), then one delta a week: usually under 30 MB, up to about 150 MB</td>
 <td>Every weekly release</td>
-<td>Keeping a local copy current without downloading 4.9 GB a week; seeing exactly what changed each week</td>
+<td>Keeping a local copy current without downloading 5.3 GB a week; seeing exactly what changed each week</td>
 <td><a href="../../data-access/weekly-deltas/">Weekly Deltas</a>, <a href="../../data-access/keep-current/">Keep Your Data Current</a></td>
 </tr>
 <tr>
 <td><strong>Previous releases</strong></td>
-<td>About 4.8 GB per monthly; deltas as above</td>
+<td>4.5 to 4.9 GB per monthly; deltas as above</td>
 <td>Frozen: never change</td>
-<td>Data in an older schema (1.1.x, 1.0.1), for work that was built on it</td>
+<td>Data in an older schema (1.2.0, 1.1.x, 1.0.1), for work that was built on it</td>
 <td><a href="../../data-access/previous-releases/">Previous Releases</a></td>
 </tr>
 <tr>
@@ -4471,7 +4471,7 @@
 <p><strong>When you need a full bundle:</strong> use the newest weekly full for the current state, and the official monthly for a snapshot that matches ClinVar's monthly release. The monthly reflects the <strong>last release of the previous month</strong>, not the current week; <a href="../../data-access/release-model/">How Releases Work</a> explains the schedule.</p>
 <div class="admonition warning">
 <p class="admonition-title">A full bundle is too large to open whole</p>
-<p>Decompressed, a full bundle is 68.5 GB. Read it streamed (<code>gunzip -c</code>), one record per line, rather than loading it into memory or decompressing it to disk; see <a href="../../data-access/download/#count-records-in-a-full-bundle">Count records in a full bundle</a>. <a href="../setup/">Set Up Your Tools</a> lists disk and memory needs.</p>
+<p>Decompressed, a full bundle is more than 68 GB (68.5 GB on the 1.2 line). Read it streamed (<code>gunzip -c</code>), one record per line, rather than loading it into memory or decompressing it to disk; see <a href="../../data-access/download/#count-records-in-a-full-bundle">Count records in a full bundle</a>. <a href="../setup/">Set Up Your Tools</a> lists disk and memory needs.</p>
 </div>
 <hr />
 <h2 id="parquet-table-sizes">Parquet table sizes<a class="headerlink" href="#parquet-table-sizes" title="Permanent link">&para;</a></h2>
@@ -4485,6 +4485,11 @@
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><code>root_values</code></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1 KB</td>
+</tr>
 <tr>
 <td><code>therapy</code></td>
 <td style="text-align: right;">38</td>
@@ -4502,8 +4507,8 @@
 </tr>
 <tr>
 <td><code>submitter</code></td>
-<td style="text-align: right;">3,601</td>
-<td style="text-align: right;">138 KB</td>
+<td style="text-align: right;">3,611</td>
+<td style="text-align: right;">139 KB</td>
 </tr>
 <tr>
 <td><code>propositionSomaticClinicalImpact</code></td>
@@ -4512,83 +4517,88 @@
 </tr>
 <tr>
 <td><code>propositionOncogenicity</code></td>
-<td style="text-align: right;">12,233</td>
+<td style="text-align: right;">12,238</td>
 <td style="text-align: right;">154 KB</td>
 </tr>
 <tr>
 <td><code>condition</code></td>
-<td style="text-align: right;">23,450</td>
+<td style="text-align: right;">23,477</td>
 <td style="text-align: right;">2.0 MB</td>
 </tr>
 <tr>
 <td><code>propositionClinvarCustom</code></td>
-<td style="text-align: right;">186,357</td>
+<td style="text-align: right;">186,349</td>
 <td style="text-align: right;">2.4 MB</td>
 </tr>
 <tr>
 <td><code>copyNumberChange</code></td>
-<td style="text-align: right;">31,753</td>
+<td style="text-align: right;">31,761</td>
 <td style="text-align: right;">3.3 MB</td>
 </tr>
 <tr>
 <td><code>gene</code></td>
-<td style="text-align: right;">92,994</td>
+<td style="text-align: right;">93,021</td>
 <td style="text-align: right;">3.4 MB</td>
 </tr>
 <tr>
 <td><code>copyNumberCount</code></td>
-<td style="text-align: right;">47,557</td>
+<td style="text-align: right;">47,602</td>
 <td style="text-align: right;">4.9 MB</td>
 </tr>
 <tr>
 <td><code>conditionSet</code></td>
-<td style="text-align: right;">101,024</td>
+<td style="text-align: right;">101,150</td>
 <td style="text-align: right;">5.0 MB</td>
 </tr>
 <tr>
+<td><code>changeEvent</code></td>
+<td style="text-align: right;">965,623</td>
+<td style="text-align: right;">22 MB</td>
+</tr>
+<tr>
 <td><code>vcv</code></td>
-<td style="text-align: right;">9,210,004</td>
-<td style="text-align: right;">148 MB</td>
+<td style="text-align: right;">9,211,695</td>
+<td style="text-align: right;">205 MB</td>
 </tr>
 <tr>
 <td><code>rcv</code></td>
-<td style="text-align: right;">12,124,928</td>
-<td style="text-align: right;">185 MB</td>
+<td style="text-align: right;">12,127,671</td>
+<td style="text-align: right;">251 MB</td>
 </tr>
 <tr>
 <td><code>evidenceLine</code></td>
-<td style="text-align: right;">21,646,324</td>
+<td style="text-align: right;">21,650,925</td>
 <td style="text-align: right;">265 MB</td>
 </tr>
 <tr>
 <td><code>propositionPathogenicity</code></td>
-<td style="text-align: right;">28,020,731</td>
+<td style="text-align: right;">28,027,540</td>
 <td style="text-align: right;">403 MB</td>
 </tr>
 <tr>
 <td><code>location</code></td>
-<td style="text-align: right;">4,230,835</td>
+<td style="text-align: right;">4,231,433</td>
 <td style="text-align: right;">428 MB</td>
 </tr>
 <tr>
 <td><code>allele</code></td>
-<td style="text-align: right;">4,620,098</td>
-<td style="text-align: right;">701 MB</td>
+<td style="text-align: right;">4,620,812</td>
+<td style="text-align: right;">702 MB</td>
 </tr>
 <tr>
 <td><code>scv</code></td>
-<td style="text-align: right;">6,895,428</td>
-<td style="text-align: right;">785 MB</td>
+<td style="text-align: right;">6,897,800</td>
+<td style="text-align: right;">786 MB</td>
 </tr>
 <tr>
 <td><code>variation</code></td>
-<td style="text-align: right;">4,713,415</td>
+<td style="text-align: right;">4,714,192</td>
 <td style="text-align: right;">1.7 GB</td>
 </tr>
 <tr>
-<td><strong>All 20</strong></td>
+<td><strong>All 22</strong></td>
 <td style="text-align: right;"></td>
-<td style="text-align: right;"><strong>4.6 GB</strong></td>
+<td style="text-align: right;"><strong>4.7 GB</strong></td>
 </tr>
 </tbody>
 </table>
@@ -4596,15 +4606,15 @@
 <h2 id="check-the-current-sizes">Check the current sizes<a class="headerlink" href="#check-the-current-sizes" title="Permanent link">&para;</a></h2>
 <p>These read the live index files. They need <code>curl</code> and <code>jq</code> (<a href="../setup/">Set Up Your Tools</a>).</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Every Parquet table: file, size in bytes, rows</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/parquet/manifest.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/parquet/manifest.json<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.tables[] | [.file, .size, .rows] | @tsv'</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
 <a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># The full bundles of the current line, monthly and weekly: path, size in bytes</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/index.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/index.json<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'(.datasets.monthly[], .datasets.weekly[]) | [.path, .size] | @tsv'</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># This year's weekly deltas: release, size in bytes</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/index.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.3/index.json<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span>-r<span class="w"> </span><span class="s1">'.deltas[] | [.release, .bundle.size] | @tsv'</span>
 </code></pre></div>
 

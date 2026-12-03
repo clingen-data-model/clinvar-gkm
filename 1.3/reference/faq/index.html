@@ -4653,7 +4653,8 @@ doesn't know. A JSON parser reading the whole file needs no change.</p>
 <h3 id="can-i-apply-12-deltas-to-11-data">Can I apply 1.2 deltas to 1.1 data?<a class="headerlink" href="#can-i-apply-12-deltas-to-11-data" title="Permanent link">&para;</a></h3>
 <p>No. Each version line holds bundles of one schema, and its deltas apply only to its own records. The 1.2 line's
 first delta builds on 2026-10-31, the last release of the 1.1 line, so the dates line up, but applying it to 1.1
-data would mix 1.1.0 and 1.2.0 records. Check that a delta's <code>schema_version</code> equals your copy's, and when the
+data would mix 1.1.0 and 1.2.0 records. The same holds for 1.3 deltas and 1.2 data: both lines start at the
+2026-10-31 checkpoint and both have deltas for 2026-11-08 to 2026-11-22. Check that a delta's <code>schema_version</code> equals your copy's, and when the
 line changes, start again from the new line's first monthly. See
 <a href="../../data-access/keep-current/#line-changes">Line changes</a> and
 <a href="../versioning/">Versioning &amp; Releases</a>.</p>

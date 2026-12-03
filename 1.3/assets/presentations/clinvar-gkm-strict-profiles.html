@@ -274,11 +274,11 @@ body { counter-reset: page; }
 
 <section id="cover" class="slide hero">
 <div style="position:absolute; left:128px; top:300px; width:1150px;">
-<p style="font-size:24px; font-weight:700; letter-spacing:1px; color:#ffffff; margin-bottom:24px;">ClinVar-GKM 1.2 · for data consumers</p>
+<p style="font-size:24px; font-weight:700; letter-spacing:1px; color:#ffffff; margin-bottom:24px;">ClinVar-GKM 1.3 · for data consumers</p>
 <h1 style="font-size:96px; font-weight:500; line-height:1.1; color:#ffffff; margin-bottom:40px;">Strict Profiles, Fast Tables</h1>
 <p style="font-size:36px; font-weight:300; line-height:1.4; color:#ffffff;">How ClinVar-GKM narrows the open GA4GH GKM specifications to exactly what ClinVar says, and how that shapes the JSON bundles and the Parquet tables you query.</p>
 </div>
-<p style="position:absolute; left:128px; bottom:96px; width:1100px; font-size:24px; color:#ffffff;">ClinGen Data Platform · November 2026</p>
+<p style="position:absolute; left:128px; bottom:96px; width:1100px; font-size:24px; color:#ffffff;">ClinGen Data Platform · November 2026, updated for 1.3 in December 2026</p>
 <p class="hint">Use ← / → to navigate · press ? for shortcuts</p>
 <aside class="snotes" hidden><p>This deck is for people who use ClinVar-GKM data: the JSON bundles and the Parquet tables built from them. Two ideas run through it. First, the GA4GH specs are open on purpose, and ClinVar-GKM is a strict, producer-specific version of them. Second, because the bundle is strict, its Parquet tables can be generated straight from the schema, and you can cut them down to just what your use case needs.</p></aside>
 </section>
@@ -292,7 +292,7 @@ body { counter-reset: page; }
 <div class="row anim" style="--i:3"><p class="n">4</p><p class="rt">Parquet from the bundle</p><p class="rd">A default column set, generated from the schema, that holds the whole bundle.</p></div>
 <div class="row anim" style="--i:4"><p class="n">5</p><p class="rt">Slices and mini-bundles</p><p class="rd">From the full set down to fit-for-purpose subsets for a specific use.</p></div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>Five parts. The first two are concepts: how the GA4GH specs are layered, and where ClinVar-GKM sits. The last three are practical: what changed in 1.2.0, and how to use the Parquet tables, from the whole bundle down to a slice.</p></aside>
 </section>
 <section id="gkm-specs" class="slide">
@@ -304,8 +304,8 @@ body { counter-reset: page; }
 <div class="card anim" style="--i:2"><p class="k">Variant annotation</p><h3>VA-Spec</h3><p class="d">Statements that classify a proposition, with strength, direction, evidence lines and contributions.</p></div>
 <div class="card anim" style="--i:3"><p class="k">Shared building blocks</p><h3>gkm-core</h3><p class="d">Entity, Element, MappableConcept, ConceptSet, Coding and Extension, used by the other three.</p></div>
 </div>
-<p class="body mt">A ClinVar-GKM bundle holds records from all four, in 20 typed sections. Each section is typed by a ClinVar profile of one of these classes.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<p class="body mt">A ClinVar-GKM bundle holds records from all four, in 21 typed sections. Twenty are typed by a ClinVar profile of one of these classes; the 21st, changeEvent, records what each release changed.</p>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>The GA4GH Genomic Knowledge Standards workstream curates these four specifications together as the GKM schema set. VRS identifies variants exactly. Cat-VRS describes categories of variants, such as "this allele on any assembly or transcript". VA-Spec carries the knowledge: a statement that classifies a proposition. gkm-core holds the shared pieces. Every record in a ClinVar-GKM bundle is an instance of one of these classes, narrowed by a ClinVar profile.</p></aside>
 </section>
 <section id="open-by-design" class="slide">
@@ -322,7 +322,7 @@ body { counter-reset: page; }
 <tr><td>Open extensions</td><td>Any entity can carry extensions with any name and any value.</td></tr>
 </table>
 <p class="body mt">That openness makes the specs work for many producers. But every option is something a consumer’s code has to handle.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>This is intentional in the GA4GH specs. They must serve labs, knowledge bases, registries and tools with very different data. So the base classes require little, accept free text where a community has not agreed on terms, and let you inline an object or point to it. For a consumer, that means many possible shapes for the same idea. The next slides show how profiles remove those options.</p></aside>
 </section>
 <section id="layers" class="slide">
@@ -331,10 +331,10 @@ body { counter-reset: page; }
 <div class="funnel">
 <div class="band b1 anim" style="--i:0"><div class="bl"><h3>Base classes</h3><p class="bt">What can be said</p></div><p class="bx">gkm-core Entity and MappableConcept · VRS Allele · Cat-VRS CategoricalVariant · VA-Spec Statement and Proposition</p></div>
 <div class="band b2 anim" style="--i:1"><div class="bl"><h3>Standard profiles</h3><p class="bt">How a community agrees to say it</p></div><p class="bx">VA-Spec VariantPathogenicityProposition and the ACMG 2015, CCV 2022 and AMP/ASCO/CAP 2017 statement profiles · Cat-VRS CanonicalAllele and CategoricalCnv recipes</p></div>
-<div class="band b3 anim" style="--i:2"><div class="bl"><h3>Implementation profiles</h3><p class="bt">What one producer actually says</p></div><p class="bx">ClinVar-GKM 1.2: ClinvarScvStatement, ClinvarVariantPathogenicityProposition, ClinvarCanonicalAllele, …</p></div>
+<div class="band b3 anim" style="--i:2"><div class="bl"><h3>Implementation profiles</h3><p class="bt">What one producer actually says</p></div><p class="bx">ClinVar-GKM 1.3: ClinvarScvPathogenicityStatement, ClinvarVariantPathogenicityProposition, ClinvarCanonicalAllele, …</p></div>
 </div>
 <p class="body mt">A record that is valid against a ClinVar profile is still valid against its GA4GH class. Narrowing removes options; it never changes what a field means.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>Think of it as a funnel. The base classes define what can be said at all. Standard profiles, propositions and recipes are community agreements: for example, a pathogenicity proposition always uses the predicate isCausalFor, and a canonical allele always has exactly one defining allele constraint. Implementation profiles are the last step: one producer describes exactly what its data contains. Because every layer only restricts the one above it, ClinVar-GKM records stay valid GA4GH records.</p></aside>
 </section>
 <section id="how-narrow" class="slide">
@@ -350,7 +350,7 @@ body { counter-reset: page; }
 </div>
 <p class="code anim" style="--i:2; flex:1;">ClinvarVariantPathogenicityProposition:<br>&#160;&#160;allOf:<br>&#160;&#160;&#160;&#160;- $refCurie: va-spec:VariantPathogenicityProposition<br>&#160;&#160;&#160;&#160;- type: object<br>&#160;&#160;&#160;&#160;&#160;&#160;required: [id]<br>&#160;&#160;&#160;&#160;&#160;&#160;properties:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;name: false<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;description: false<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;aliases: false<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;extensions: false<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;alleleOriginQualifier: false<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;subject:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$refCurie: gkm.core:iriReference<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;pattern: "^#/variation/"<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;object:<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;$refCurie: gkm.core:iriReference<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;pattern: "^#/(condition|conditionSet)/"</p>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>A ClinVar profile is written as allOf: the GA4GH class, plus a block of restrictions. This is an abridged copy of the real source in schema/clinvar-gkm/clinvar-proposition-source.yaml. It requires an id, prunes five properties ClinVar never writes, and turns subject and object into pointers to specific bundle sections. The generator adds unevaluatedProperties: false to every profile, which closes it. Because it is allOf, a record must still pass the base class too.</p></aside>
 </section>
 <section id="chain-prop" class="slide">
@@ -363,7 +363,7 @@ body { counter-reset: page; }
 <div class="step l3 anim" style="--i:3"><div class="spec"><p class="pill maybe">VA-Spec</p></div><p class="name">VariantPathogenicityProposition</p><p class="adds">Predicate fixed to isCausalFor; object a Condition or ConditionSet.</p></div>
 <div class="step l4 us anim" style="--i:4"><div class="spec"><p class="pill inv">ClinVar-GKM</p></div><p class="name">ClinvarVariantPathogenicityProposition</p><p class="adds">id required; subject and object become pointers into the bundle; five properties forbidden.</p></div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>Here is one real chain. Each step only adds restrictions. The base Entity makes everything optional. VA-Spec’s Proposition is abstract with a free predicate. SubjectVariantProposition says the subject is a variant, and GeneticContextVariantProposition (not shown) adds gene context. The standard VariantPathogenicityProposition fixes the predicate to isCausalFor. ClinVar’s profile then says exactly how ClinVar writes it: an id is always present, the subject and object are pointers to records elsewhere in the bundle, and name, description, aliases, extensions and allele origin qualifier never appear.</p></aside>
 </section>
 <section id="chain-variant" class="slide">
@@ -376,7 +376,7 @@ body { counter-reset: page; }
 <div class="step l3 us anim" style="--i:3"><div class="spec"><p class="pill inv">ClinVar-GKM</p></div><p class="name">ClinvarCanonicalAllele</p><p class="adds">Constraints and members required; the allele and members are #/allele/ pointers; ClinVar extensions typed.</p></div>
 </div>
 <p class="body mt">Also profiled: ClinvarCategoricalCnvChange and ClinvarCategoricalCnvCount (CategoricalCnv recipe), and ClinvarNonConstrainedVariant for haplotypes, genotypes and other complex variants.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>The same pattern on the variant side. Cat-VRS’s CategoricalVariant is fully open. The CanonicalAllele recipe is the community agreement: exactly one defining allele constraint, related to other forms by liftover and transcription. ClinVar’s profile requires constraints and members, makes the defining allele and every member a pointer to the allele section, and types ClinVar’s extensions: the HGVS list, the gene list, the variation type and so on. Copy number variants follow the CategoricalCnv recipe. Variants that fit no recipe, such as haplotypes and genotypes, use the plain CategoricalVariant with no constraints.</p></aside>
 </section>
 <section id="what-used" class="slide">
@@ -386,16 +386,16 @@ body { counter-reset: page; }
 <tr class="h"><th style="width:13%">Spec</th><th style="width:50%">Used by ClinVar-GKM</th><th style="width:37%">Not used</th></tr>
 <tr><td>VRS</td><td>Allele, SequenceLocation, SequenceReference, CopyNumberCount, CopyNumberChange; LiteralSequenceExpression and ReferenceLengthExpression states; Expression for HGVS, SPDI and gnomAD strings</td><td>RelativeAllele, CisPhasedBlock, Adjacency, Terminus, DerivativeMolecule</td></tr>
 <tr><td>Cat-VRS</td><td>CanonicalAllele and CategoricalCnv recipes; the plain CategoricalVariant for complex variants; DefiningAllele, DefiningLocation, CopyCount and CopyChange constraints</td><td>ProteinSequenceConsequence, FunctionVariant and GeneFusion recipes; FeatureContext, Function and Adjacency constraints</td></tr>
-<tr><td>VA-Spec</td><td>Statement and EvidenceLine; Pathogenicity, Oncogenicity, ClinicalSignificance, Diagnostic, Prognostic and TherapeuticResponse propositions</td><td>GeneDiseaseValidity. The ACMG 2015, CCV 2022 and AMP/ASCO/CAP 2017 statement profiles are the models for three ClinVar profiles planned for 1.3.0</td></tr>
+<tr><td>VA-Spec</td><td>Statement and EvidenceLine; Pathogenicity, Oncogenicity, ClinicalSignificance, Diagnostic, Prognostic and TherapeuticResponse propositions</td><td>GeneDiseaseValidity. The ACMG 2015, CCV 2022 and AMP/ASCO/CAP 2017 statement profiles are the models for three ClinVar profiles in 1.3</td></tr>
 <tr><td>gkm-core</td><td>MappableConcept for genes, conditions and therapies; ConceptSet for condition and therapy sets; Coding; Extension</td><td></td></tr>
 </table>
 <p class="body mt">Anything not listed here cannot appear in a bundle.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>This is the inventory. ClinVar-GKM uses a small part of VRS: simple alleles and copy number variants, located on sequences. From Cat-VRS it uses two recipes plus a plain categorical variant for the cases no recipe covers. From VA-Spec it uses the base Statement and EvidenceLine and six standard proposition types. Note the VA-Spec statement profiles. In 1.2 every SCV uses one general ClinVar statement profile; the 1.3.0 plan adds three ClinVar profiles modelled on the ACMG 2015, CCV 2022 and AMP/ASCO/CAP 2017 community profiles, which the next two slides explain. Because the bundle schema is closed, nothing outside this list can appear.</p></aside>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>This is the inventory. ClinVar-GKM uses a small part of VRS: simple alleles and copy number variants, located on sequences. From Cat-VRS it uses two recipes plus a plain categorical variant for the cases no recipe covers. From VA-Spec it uses the base Statement and EvidenceLine and six standard proposition types. Note the VA-Spec statement profiles. Up to 1.2 every SCV used one general ClinVar statement profile; 1.3 adds three ClinVar profiles modelled on the ACMG 2015, CCV 2022 and AMP/ASCO/CAP 2017 community profiles, which the next two slides explain. Because the bundle schema is closed, nothing outside this list can appear.</p></aside>
 </section>
 <section id="acmg" class="slide">
 <p class="eyebrow">What ClinVar-GKM materializes</p>
-<h2 class="title">Community Statement Profiles: The 1.3.0 Plan</h2>
+<h2 class="title">Community Statement Profiles in 1.3</h2>
 <table class="t dense tight">
 <tr class="h"><th style="width:20%">ClinVar SCV type</th><th style="width:40%">ClinVar-GKM profile (1.3.0)</th><th style="width:40%">Modelled on (VA-Spec, unchanged)</th></tr>
 <tr><td>Germline pathogenicity</td><td>ClinvarScvPathogenicityStatement</td><td>ACMG 2015 VariantPathogenicityStatement</td></tr>
@@ -408,12 +408,13 @@ body { counter-reset: page; }
 <p class="d">One ClinvarScvStatement profile covers every SCV. The standard VA-Spec propositions sit inside it.</p>
 </div>
 <div class="card anim" style="--i:1">
-<div class="pills"><p class="pill plan">Planned for 1.3.0</p></div>
+<div class="pills"><p class="pill ok">In 1.3</p></div>
 <p class="d">Each profile restates its community profile’s classification codes, strength values and direction rules. The bundle schema picks it from the SCV’s proposition section.</p>
 </div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>Where ClinVar-GKM stands on the VA-Spec community statement profiles. In 1.2, a single ClinVar SCV statement profile covers every submission, with the standard VA-Spec propositions inside it. The 1.3.0 plan adds three ClinVar-GKM statement profiles, one per guideline-based SCV type, each modelled on the matching community profile: ACMG 2015 for germline pathogenicity, CCV 2022 for oncogenicity, and AMP/ASCO/CAP 2017 for somatic clinical impact. The community profiles themselves are not changed. ClinVar-GKM restates their rules rather than referencing them, because a reference cannot be relaxed where ClinVar’s data differs. SCVs record no statement type, so the bundle schema chooses the profile from the section the proposition points into; other SCVs stay on the general profile. This is a draft design for 1.3.0 and may still change.</p></aside>
+<p class="note mt">Decision: <a href="https://clinvar-gkm.org/1.3/decisions/0015-clinvar-gkm-scv-statement-profiles/">ADR 0015</a>, ClinVar-GKM SCV statement profiles modelled on the VA-Spec community profiles.</p>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>Where ClinVar-GKM stands on the VA-Spec community statement profiles. Up to 1.2, a single ClinVar SCV statement profile covered every submission, with the standard VA-Spec propositions inside it. 1.3.0 adds three ClinVar-GKM statement profiles, one per guideline-based SCV type, each modelled on the matching community profile: ACMG 2015 for germline pathogenicity, CCV 2022 for oncogenicity, and AMP/ASCO/CAP 2017 for somatic clinical impact. The community profiles themselves are not changed. ClinVar-GKM restates their rules rather than referencing them, because a reference cannot be relaxed where ClinVar’s data differs. SCVs record no statement type, so the bundle schema chooses the profile from the section the proposition points into; other SCVs stay on the general profile. ADR 0015 records the decision and the alternatives considered.</p></aside>
 </section>
 <section id="profile-gaps" class="slide">
 <p class="eyebrow">What ClinVar-GKM materializes</p>
@@ -422,25 +423,25 @@ body { counter-reset: page; }
 <div style="width:1000px; flex:none;">
 <table class="t dense tight">
 <tr class="h"><th style="width:24%">Community profile</th><th style="width:17%; text-align:right;">SCVs</th><th style="width:19%; text-align:right;">Not conformant</th><th style="width:40%">Main reason</th></tr>
-<tr><td>ACMG 2015</td><td style="text-align:right;">6,838,781</td><td style="text-align:right;">~401,500</td><td>400,832 have no specifiedBy (assertion method)</td></tr>
+<tr><td>ACMG 2015</td><td style="text-align:right;">6,838,781</td><td style="text-align:right;">401,480</td><td>400,832 have no specifiedBy (assertion method)</td></tr>
 <tr><td>CCV 2022</td><td style="text-align:right;">2,456</td><td style="text-align:right;">139</td><td>No specifiedBy</td></tr>
-<tr><td>AMP/ASCO/CAP 2017</td><td style="text-align:right;">1,752</td><td style="text-align:right;">1,752</td><td>Tier codes and system name differ</td></tr>
+<tr><td>AMP/ASCO/CAP 2017</td><td style="text-align:right;">1,752</td><td style="text-align:right;">1,752</td><td>The tier name is on primaryCoding.name, not classification.name</td></tr>
 </table>
-<p class="note mt">Measured on the 2026-11 full (schema 1.2.0) against the unchanged community profiles.</p>
+<p class="note mt">Measured on the 1.3 checkpoint monthly, clinvar-gkm_2026-11 (the 2026-10-31 release), against the unchanged community profiles.</p>
 </div>
 <div class="card soft" style="flex:1;">
-<p class="k">Planned for 1.3.0</p>
-<h3>Fix at the source</h3>
+<p class="k">In 1.3</p>
+<h3>Fixed at the source</h3>
 <ul>
-<li>tier 1…4 become tier i…iv, under “AMP/ASCO/CAP Guidelines, 2017”.</li>
-<li>Low-penetrance and risk-allele strengths coded under ACMG 2015.</li>
-<li>VUS-high/mid/low get a proposed 2026 guideline system.</li>
+<li>tier 1…4 became tier i…iv, under “AMP/ASCO/CAP Guidelines, 2017”.</li>
+<li>VUS-high/mid/low are coded under “ACMG/AMP/CAP/ClinGen SVCv4.0”.</li>
+<li>A strength is coded in its classification’s system.</li>
 </ul>
 </div>
 </div>
-<p class="body mt">What remains, such as an optional specifiedBy, is listed on a comparison page with record counts refreshed each release.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>This is the narrowing principle applied honestly. Measured against the community profiles as they stand, about 401 thousand of 6.8 million ACMG-type SCVs do not conform, almost all because the submission names no assertion method, which the community profile requires. Every somatic clinical impact SCV fails today only because of how the tiers and the guideline system are coded. The 1.3.0 plan fixes what can be fixed at the source: tier codes, the AMP system name, a separate strength coding system, and a guideline system for the VUS sub-tiers, whose final name is still open. The rest, such as specifiedBy staying optional, combined labels and VUS sub-tiers, is kept as documented differences: a comparison page per community profile, an ADR, and a script that recounts the affected records at each monthly release. ClinVar-GKM does not claim conformance it does not have.</p></aside>
+<p class="body mt">What remains, such as an optional specifiedBy, is listed on the <a href="https://clinvar-gkm.org/1.3/profiles/community-profiles/">Community Profiles</a> page, with counts refreshed each monthly release (<a href="https://clinvar-gkm.org/1.3/decisions/0015-clinvar-gkm-scv-statement-profiles/">ADR 0015</a>).</p>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>This is the narrowing principle applied honestly. Measured on the 1.3 checkpoint monthly against the community profiles as they stand, 401,480 of 6.8 million ACMG-type SCVs do not conform, almost all because the submission names no assertion method, which the community profile requires. The others are ClinVar’s data: 468 are classified with an SVCv4 VUS sub-tier or a combined label, and 906 have a strength coded outside ACMG 2015. Every somatic clinical impact SCV still fails one rule: the community profile wants the canonical tier name, such as Tier I, in classification.name, while ClinVar-GKM puts it on the coding and keeps ClinVar’s label. 1.3.0 fixed what could be fixed at the source: the tier codes, the AMP system name, the VUS sub-tiers under ACMG/AMP/CAP/ClinGen SVCv4.0 with their strengths high, mid and low, and every strength in its classification’s system. The rest, such as specifiedBy staying optional, is kept as documented differences: the Community Profiles page compares each rule, ADR 0015 records the decision, and a script recounts the affected records at each monthly release. ClinVar-GKM does not claim conformance it does not have.</p></aside>
 </section>
 <section id="custom-props" class="slide">
 <p class="eyebrow">What ClinVar-GKM materializes</p>
@@ -458,7 +459,7 @@ body { counter-reset: page; }
 <tr><td>conflicting data from submitters</td><td>ClinvarConflictingDataFromSubmitterProposition</td><td>isConflictingDataFromSubmittersFor</td></tr>
 <tr><td>(no mapping)</td><td>ClinvarUndefinedProposition</td><td>isClinvarUndefinedAssociationFor</td></tr>
 </table>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>VA-Spec has standard propositions for pathogenicity, oncogenicity and the somatic clinical significance family. ClinVar also accepts older and broader classification types that no GA4GH profile covers yet. Rather than force them into a standard type, ClinVar-GKM defines one custom proposition per type. Each is a profile of VA-Spec’s SubjectVariantProposition, through a shared ClinvarGermlineCustomProposition, with a const type and a fixed predicate, so every one is still a valid VA-Spec proposition. The last row is a fallback for a classification that maps to no type; the current data has none, but the pipeline could write one. In Parquet these all land in one table, propositionClinvarCustom.</p></aside>
 </section>
 <section id="custom-stmts" class="slide">
@@ -466,12 +467,12 @@ body { counter-reset: page; }
 <h2 class="title">ClinVar’s Own Statements and Evidence Lines</h2>
 <div class="cards c2">
 <div class="card anim" style="--i:0"><p class="k">ClinvarScvStatement</p><h3>Submissions (SCV)</h3><p class="d">A profile of the base Statement. Submission metadata, such as review status and the submitted condition, rides in typed extensions. In 1.3.0, three guideline-specific profiles narrow it further.</p></div>
-<div class="card anim" style="--i:1"><p class="k">ClinvarAggregateStatement</p><h3>VCV and RCV statements</h3><p class="d">ClinVar’s aggregate classification over its SCVs, by variant or by variant and condition. VA-Spec has no aggregate pattern yet.</p></div>
+<div class="card anim" style="--i:1"><p class="k">ClinvarAggregateStatement</p><h3>VCV and RCV statements</h3><p class="d">ClinVar’s aggregate classification over its SCVs, by variant or by variant and condition. From 1.3, each carries its VCV or RCV version and ClinVar’s dates. VA-Spec has no aggregate pattern yet.</p></div>
 <div class="card anim" style="--i:2"><p class="k">ClinvarAggregateEvidenceLine</p><h3>Aggregate evidence</h3><p class="d">Groups the statements behind an aggregate as contributing or non-contributing, each a #/scv/, #/vcv/ or #/rcv/ pointer.</p></div>
 <div class="card anim" style="--i:3"><p class="k">ClinvarSomaticEvidenceLine</p><h3>Somatic evidence</h3><p class="d">Carries a somatic SCV’s therapeutic, diagnostic or prognostic proposition and its AMP/ASCO/CAP tier outcome.</p></div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>Statements and evidence lines need the same treatment. The SCV statement is ClinVar’s profile of the base Statement. VCV and RCV records are aggregates: ClinVar’s own roll-up of many submissions, in classification and priority layers. VA-Spec has no standard for that yet, so ClinvarAggregateStatement and its evidence line define it. Somatic clinical impact submissions reuse the standard therapeutic, diagnostic and prognostic propositions inside a ClinVar evidence line. Each of these is a candidate for a future community profile; until then, the ClinVar profile says exactly what ClinVar means.</p></aside>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>Statements and evidence lines need the same treatment. The SCV statement is ClinVar’s profile of the base Statement. VCV and RCV records are aggregates: ClinVar’s own roll-up of many submissions, in classification and priority layers. VA-Spec has no standard for that yet, so ClinvarAggregateStatement and its evidence line define it. From 1.3.0 every VCV and RCV statement carries its accession and version as extensions, as SCVs do, and contributions with ClinVar’s dates: created and evaluated for a VCV, evaluated for an RCV. Somatic clinical impact submissions reuse the standard therapeutic, diagnostic and prognostic propositions inside a ClinVar evidence line. Each of these is a candidate for a future community profile; until then, the ClinVar profile says exactly what ClinVar means.</p></aside>
 </section>
 <section id="narrow-120" class="slide alt">
 <p class="eyebrow">The 1.2.0 narrowing</p>
@@ -487,25 +488,25 @@ body { counter-reset: page; }
 <div class="row"><p class="rt" style="width:240px;">Lock</p><p class="rd" style="color:var(--ink);">a value with an enum only where the pipeline fixes it. ClinVar vocabulary codes stay a pattern, not a list.</p></div>
 <div class="row"><p class="rt" style="width:240px;">Require</p><p class="rd" style="color:var(--ink);">a property only if every record carries it in the 2026-10-31 full and the SQL cannot omit it.</p></div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>Release 1.2.0, published November 20, 2026, is the narrowing release. In 1.1, bundle sections pointed at open GA4GH classes. In 1.2, each of the 20 sections points at a ClinVar profile. The numbers show the scale. The three rules below kept the narrowing honest: nothing is forbidden that the pipeline could still produce, so a valid future record is never rejected; and nothing is required unless the data and the code both guarantee it.</p></aside>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>Release 1.2.0, published November 20, 2026, is the narrowing release. In 1.1, bundle sections pointed at open GA4GH classes. In 1.2, each of the 20 sections points at a ClinVar profile; 1.3.0 adds a 21st, changeEvent. The numbers show the scale. The three rules below kept the narrowing honest: nothing is forbidden that the pipeline could still produce, so a valid future record is never rejected; and nothing is required unless the data and the code both guarantee it.</p></aside>
 </section>
 <section id="before-after" class="slide">
 <p class="eyebrow">The 1.2.0 narrowing</p>
-<h2 class="title">Before and After: Upstream vs ClinVar-GKM 1.2</h2>
+<h2 class="title">Before and After: Upstream vs ClinVar-GKM 1.3</h2>
 <table class="t dense tight">
-<tr class="h"><th style="width:31%">Property</th><th style="width:31%">Upstream GA4GH class</th><th style="width:38%">ClinVar-GKM 1.2 profile</th></tr>
+<tr class="h"><th style="width:31%">Property</th><th style="width:31%">Upstream GA4GH class</th><th style="width:38%">ClinVar-GKM 1.3 profile</th></tr>
 <tr><td>CopyNumberChange.copyChange</td><td>8-value enum</td><td>loss or gain</td></tr>
 <tr><td>Allele.location</td><td>A reference or an inline SequenceLocation</td><td>Pointer only, matching ^#/location/</td></tr>
 <tr><td>Pathogenicity proposition subject</td><td>MolecularVariation, CategoricalVariant or a reference</td><td>Pointer only, matching ^#/variation/</td></tr>
 <tr><td>SCV statement classification</td><td>Any MappableConcept or a reference</td><td>ClinvarScvClassification; conceptType fixed; id, description, aliases and mappings forbidden</td></tr>
 <tr><td>SCV statement name, aliases, score, hasEvidence</td><td>Allowed</td><td>Forbidden</td></tr>
-<tr><td>VCV and RCV statement specifiedBy, contributions, reportedIn and 5 more</td><td>Allowed</td><td>Forbidden</td></tr>
+<tr><td>VCV and RCV statement specifiedBy, reportedIn, score and 4 more</td><td>Allowed</td><td>Forbidden (contributions, forbidden in 1.2, now carries ClinVar’s dates)</td></tr>
 <tr><td>Molecular consequence code</td><td>Any string</td><td>^SO:[0-9]{7}$</td></tr>
 <tr><td>Section keys</td><td>A prefix, such as ^(SCV|VCV|RCV).+</td><td>The full form, such as SCV[0-9]{9}</td></tr>
 </table>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>Some concrete examples. Copy change drops from eight values to the two ClinVar uses. Inline-or-reference choices become pointer-only, with a pattern that names the target section. The SCV classification becomes a ClinVar concept with a fixed concept type. Properties the pipeline never writes are forbidden: four on the SCV statement and eight on the aggregate statements. Codes and keys get exact patterns. Each change removes a branch your code would otherwise have to handle.</p></aside>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>Some concrete examples. Copy change drops from eight values to the two ClinVar uses. Inline-or-reference choices become pointer-only, with a pattern that names the target section. The SCV classification becomes a ClinVar concept with a fixed concept type. Properties the pipeline never writes are forbidden: four on the SCV statement and eight on the aggregate statements in 1.2. In 1.3 the aggregates are down to seven: contributions is allowed again, to carry ClinVar’s created and evaluated dates. Codes and keys get exact patterns. Each change removes a branch your code would otherwise have to handle.</p></aside>
 </section>
 <section id="required" class="slide">
 <p class="eyebrow">The 1.2.0 narrowing</p>
@@ -514,7 +515,7 @@ body { counter-reset: page; }
 <table class="t dense tight" style="width:1040px;">
 <tr class="h"><th style="width:38%">Class</th><th style="width:62%">Required in 1.2.0</th></tr>
 <tr><td>ClinvarScvStatement</td><td>id, classification, quality, contributions, extensions (the base Statement requires only type and proposition)</td></tr>
-<tr><td>ClinvarAggregateStatement</td><td>id, classification, quality, hasEvidenceLines</td></tr>
+<tr><td>ClinvarAggregateStatement</td><td>id, classification, quality, hasEvidenceLines; from 1.3.0, extensions with the VCV or RCV version</td></tr>
 <tr><td>ClinvarGene</td><td>id, conceptType, primaryCoding</td></tr>
 <tr><td>ClinvarCondition</td><td>id, conceptType</td></tr>
 <tr><td>Categorical variants</td><td>id, extensions, mappings; constraints and members on the constrained shapes</td></tr>
@@ -532,7 +533,7 @@ body { counter-reset: page; }
 </ul>
 </div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>Required fields are where strictness pays off most for consumers: you can read these without a null check. The rule was conservative. A property became required only if every record of that class carried it in the 2026-10-31 full release and the SQL could not leave it out. A follow-up change then hardened the SQL so it cannot regress: a proposition without an object now stops the build instead of producing an invalid record. That change was checked against production with zero differences in every table.</p></aside>
 </section>
 <section id="bundle-impact" class="slide">
@@ -553,22 +554,22 @@ body { counter-reset: page; }
 <div class="card soft anim" style="--i:1">
 <p class="k">For the producer</p>
 <h3>How it is checked</h3>
-<p class="d"><b>0 failures</b> across 91,854,927 records when the 2026-10-31 full is validated as 1.2.0.</p>
-<p class="d mt"><b>About 15 minutes</b> to validate a full with jsonschema-rs, the validator of record, before every upload.</p>
+<p class="d"><b>0 failures</b> across 91,854,927 records when the 2026-10-31 full is validated as 1.3.0.</p>
+<p class="d mt"><b>About 28 minutes</b> to validate a full with jsonschema-rs, the validator of record, before every upload.</p>
 <p class="d mt"><b>A 1% stratified sample</b> through the GA4GH gkm-toolkit at each version release.</p>
 </div>
 </div>
-<p class="body mt">The shape of the data is effectively unchanged. 1.2 bundles live in v1/1.2/; v1/1.1/ is frozen.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>For consumers the bundle looks almost the same: the narrowing documents what was already true. The 2026-10-31 full, over 91 million records, validates against the 1.2.0 schema with no failures. The few content changes in 1.2.0 are separate fixes to the aggregate statements’ classification coding, strength and direction. What changes is what you can count on. The cost is validation: the nested allOf and oneOf profiles make the Python validator about 3.3 times slower per record, so every full and delta is validated with jsonschema-rs, and the GA4GH toolkit checks a stratified sample.</p></aside>
+<p class="body mt">1.3 bundles live in v1/1.3/; v1/1.2/ and the earlier lines are frozen.</p>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>For consumers the bundle looks almost the same: the narrowing documents what was already true. The 2026-10-31 full, over 91 million records, validates against the 1.3.0 schema with no failures, in 1,663 seconds. 1.3.0’s content changes are coding corrections for the SCV profiles, the VCV and RCV versions and dates, the bundle’s root fields and the changeEvent section. What changes is what you can count on. The cost is validation: the nested allOf and oneOf profiles make the Python validator about 3.3 times slower per record, so every full and delta is validated with jsonschema-rs, and the GA4GH toolkit checks a stratified sample.</p></aside>
 </section>
 <section id="parquet-principle" class="slide alt">
 <p class="eyebrow">Parquet from the bundle</p>
 <h2 class="title">The Bundle Is the Record; Parquet Is a Projection</h2>
 <div style="display:flex; align-items:center; gap:24px; margin-bottom:40px;">
-<div class="card strong anim" style="--i:0; flex:1;"><p class="k">Source of truth</p><h3>JSON bundle</h3><p class="d">A monthly full or a weekly delta, validated against the 1.2.0 schema.</p></div>
+<div class="card strong anim" style="--i:0; flex:1;"><p class="k">Source of truth</p><h3>JSON bundle</h3><p class="d">A monthly full or a weekly delta, validated against the 1.3.0 schema.</p></div>
 <div style="width:120px; flex:none; display:flex; flex-direction:column; align-items:center; gap:8px;"><p class="note" style="color:var(--ink);">build</p><svg width="80" height="40" viewBox="0 0 80 40" aria-hidden="true"><path d="M0 12h48V0l32 20-32 20V28H0z" fill="var(--brand-primary)"/></svg></div>
-<div class="card anim" style="--i:1; flex:1;"><p class="k">Fast access</p><h3>20 Parquet tables</h3><p class="d">One per bundle section, typed columns, joinable keys.</p></div>
+<div class="card anim" style="--i:1; flex:1;"><p class="k">Fast access</p><h3>22 Parquet tables</h3><p class="d">One per bundle section, plus root_values; typed columns, joinable keys.</p></div>
 <div style="width:120px; flex:none; display:flex; flex-direction:column; align-items:center; gap:8px;"><p class="note" style="color:var(--ink);">rebuild</p><svg width="80" height="40" viewBox="0 0 80 40" aria-hidden="true"><path d="M0 12h48V0l32 20-32 20V28H0z" fill="var(--brand-primary)"/></svg></div>
 <div class="card anim" style="--i:2; flex:1;"><p class="k">Round trip</p><h3>The same records</h3><p class="d">Record-identical to the source, checked by a records hash.</p></div>
 </div>
@@ -577,7 +578,7 @@ body { counter-reset: page; }
 <div><p class="body"><b>One builder.</b> gkm-bundle-parquet builds the tables from the published bundle, not from the pipeline’s database.</p></div>
 <div><p class="body"><b>Gated.</b> Each published set must pass a round-trip check before it goes out.</p></div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>This is the principle behind the Parquet. The bundle is the public record; Parquet is a convenience view of it. Every value in a table must trace back to the JSON, and if a fact is needed that the bundle lacks, it goes into the bundle first. From 1.2, the tables are built only by the separate gkm-bundle-parquet tool, from the bundle you could download yourself. The old BigQuery export was retired because it re-derived the tables and drifted from the bundle. Because the projection is lossless, the tool can rebuild the bundle from the tables, and that round trip is checked before each publish.</p></aside>
 </section>
 <section id="default-columns" class="slide">
@@ -585,21 +586,22 @@ body { counter-reset: page; }
 <h2 class="title">A Default Column Set, Generated from the Schema</h2>
 <div style="display:flex; gap:40px; align-items:flex-start;">
 <div class="rows" style="width:960px; flex:none;">
-<div class="row"><p class="rt" style="width:300px;">Tables</p><p class="rd" style="color:var(--ink);">One per bundle section, with id first. Rows sorted by key.</p></div>
+<div class="row"><p class="rt" style="width:300px;">Tables</p><p class="rd" style="color:var(--ink);">One per bundle section, with id first, plus root_values. Rows sorted by key.</p></div>
 <div class="row"><p class="rt" style="width:300px;">Columns</p><p class="rd" style="color:var(--ink);">Every property the schema allows, named in camelCase.</p></div>
 <div class="row"><p class="rt" style="width:300px;">Nesting</p><p class="rd" style="color:var(--ink);">Objects stay STRUCTs at any depth; lists stay lists.</p></div>
 <div class="row"><p class="rt" style="width:300px;">Pointers</p><p class="rd" style="color:var(--ink);">A ^#/section/ pointer becomes a foreign key holding the bare id, plus a _section column when it can target more than one.</p></div>
 <div class="row"><p class="rt" style="width:300px;">Mixed values</p><p class="rd" style="color:var(--ink);">Integer-or-Range becomes the value plus _min and _max; extensions get typed value_ slots.</p></div>
 </div>
 <div class="card soft" style="flex:1;">
-<p class="k">The 20 tables</p>
+<p class="k">The 22 tables</p>
 <p class="d"><b>Variant:</b> variation, allele, copyNumberCount, copyNumberChange, location, sequenceReference, gene</p>
 <p class="d mt"><b>Condition and therapy:</b> condition, conditionSet, therapy, therapyGroup</p>
 <p class="d mt"><b>Proposition:</b> propositionPathogenicity, propositionOncogenicity, propositionSomaticClinicalImpact, propositionClinvarCustom</p>
 <p class="d mt"><b>Statement:</b> scv, vcv, rcv, evidenceLine, submitter</p>
+<p class="d mt"><b>Release:</b> changeEvent, root_values</p>
 </div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>The default column set is not hand-written. The tool reads the bundle schema and applies a fixed policy, so the producer publishes no column list. Every property the schema allows becomes a column, so the default set holds the entire bundle. Nested objects stay as structs rather than being flattened, which keeps the round trip exact. Pointers are the key move: a string that must match a section pattern becomes a foreign key you can join on. Anything the schema cannot type is kept as compact JSON text, and the tool lists every such position.</p></aside>
 </section>
 <section id="narrow-tables" class="slide">
@@ -626,7 +628,7 @@ body { counter-reset: page; }
 <p class="d mt">Columns stay nullable: required does not make a column NOT NULL.</p>
 </div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>This is where the narrowing pays off for Parquet users. Run the same generator over the same records with the old and the new schema. With the open 1.1.0 schema you get 339 top-level columns, many of them always empty, 181 positions that fall back to JSON text, and no declared foreign keys. With the narrowed 1.2.0 schema you get 146 columns, 51 JSON-text positions, mostly extensions nested in extensions, and 26 foreign keys. One honest caveat: required fields do not make columns non-nullable; their only table effect is to drop the id_present flag.</p></aside>
 </section>
 <section id="open-cost" class="slide alt">
@@ -652,7 +654,7 @@ body { counter-reset: page; }
 </ul>
 </div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>This is the case for making narrowing the norm for every GKM producer, not just ClinVar-GKM. Before 1.2, the SCV class allowed about 49 thousand positions; ClinVar writes 119 of them. A Parquet generator cannot know which branches a producer never fills, so on an open schema it makes a column for each one, or falls back to JSON text. The table then signals to every consumer that all those branches might hold data and must be handled in scripts, reports and analyses. That is wasted work, and it misrepresents the dataset. On the same records, the open 1.1.0 schema gives 339 top-level columns; the narrowed 1.2.0 schema gives 146.</p></aside>
 </section>
 <section id="recommend" class="slide alt">
@@ -667,14 +669,14 @@ body { counter-reset: page; }
 <div class="row anim" style="--i:5"><p class="n">6</p><p class="rt">Guard and verify</p><p class="rd" style="color:var(--ink);">Make the pipeline fail rather than emit an invalid record; validate every release against the narrowed schema.</p></div>
 </div>
 <p class="body mt">The profile becomes your contract for exactly the data you offer.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>This is the method ClinVar-GKM used in 1.2.0, offered as a recommended practice for any GKM implementation. Start from evidence: what your full release actually writes. Prune the rest, but do not forbid anything your pipeline could still produce, or a valid future record will fail. Require only what the data and the code both guarantee. Lock fixed values, make pointers name their target sections, and close every profile. Then harden the pipeline so it cannot break the profile, and validate every release. The profile becomes the producer’s contract, and the Parquet generated from it shows consumers only what is really there.</p></aside>
 </section>
 <section id="query" class="slide">
 <p class="eyebrow">Parquet from the bundle</p>
 <h2 class="title">A Query, End to End</h2>
 <div style="display:flex; gap:40px; align-items:flex-start;">
-<p class="code" style="width:1060px; flex:none;">BASE="https://data.clinvar-gkm.org/v1/1.2/parquet"<br>curl -fO "${BASE}/scv.parquet"<br>curl -fO "${BASE}/propositionPathogenicity.parquet"<br><br>SELECT s.id, s.classification.name AS classification,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;p.predicate, p.object<br>FROM 'scv.parquet' s<br>JOIN 'propositionPathogenicity.parquet' p<br>&#160;&#160;ON s.proposition = p.id<br>WHERE s.classification.name = 'Pathogenic'<br>&#160;&#160;AND p.object = 'clinvar.trait:9580'<br>LIMIT 10;</p>
+<p class="code" style="width:1060px; flex:none;">BASE="https://data.clinvar-gkm.org/v1/1.3/parquet"<br>curl -fO "${BASE}/scv.parquet"<br>curl -fO "${BASE}/propositionPathogenicity.parquet"<br><br>SELECT s.id, s.classification.name AS classification,<br>&#160;&#160;&#160;&#160;&#160;&#160;&#160;p.predicate, p.object<br>FROM 'scv.parquet' s<br>JOIN 'propositionPathogenicity.parquet' p<br>&#160;&#160;ON s.proposition = p.id<br>WHERE s.classification.name = 'Pathogenic'<br>&#160;&#160;AND p.object = 'clinvar.trait:9580'<br>LIMIT 10;</p>
 <div class="rows" style="flex:1;">
 <div class="row"><p class="rd" style="color:var(--ink);"><b>s.proposition</b> is a foreign key: the bare id from the bundle’s pointer.</p></div>
 <div class="row"><p class="rd" style="color:var(--ink);"><b>proposition_section</b> says which of the four proposition tables it points to.</p></div>
@@ -682,21 +684,21 @@ body { counter-reset: page; }
 <div class="row"><p class="rd" style="color:var(--ink);"><b>p.object</b> is the condition’s bare id.</p></div>
 </div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
-<aside class="snotes" hidden><p>A typical query: pathogenic SCVs for one condition. Download two tables from the 1.2 Parquet folder and join them in DuckDB. The join key exists because the schema declares the SCV’s proposition as a pointer into the proposition sections; the tool turns that into a plain id column, plus a proposition_section column, because an SCV can point at any of four proposition tables. That _section column is the most common trap in joins, so check it whenever a pointer can target more than one table. The docs’ Joining Tables page walks through all five seams.</p></aside>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<aside class="snotes" hidden><p>A typical query: pathogenic SCVs for one condition. Download two tables from the 1.3 Parquet folder and join them in DuckDB. The join key exists because the schema declares the SCV’s proposition as a pointer into the proposition sections; the tool turns that into a plain id column, plus a proposition_section column, because an SCV can point at any of four proposition tables. That _section column is the most common trap in joins, so check it whenever a pointer can target more than one table. The docs’ Joining Tables page walks through all five seams.</p></aside>
 </section>
 <section id="ladder" class="slide alt">
 <p class="eyebrow">Slices and mini-bundles</p>
 <h2 class="title">From the Whole Bundle to What You Need</h2>
 <div class="ladder">
-<div class="rung anim" style="--i:0; min-height:520px;"><div class="pills"><p class="pill ok">Exists</p></div><h3>Full default set</h3><p class="d">All 20 tables and every property: the entire bundle, and reversible.</p></div>
+<div class="rung anim" style="--i:0; min-height:520px;"><div class="pills"><p class="pill ok">Exists</p></div><h3>Full default set</h3><p class="d">All 22 tables and every property: the entire bundle, and reversible.</p></div>
 <div class="rung anim" style="--i:1; min-height:470px;"><div class="pills"><p class="pill ok">Exists</p></div><h3>SQL slice</h3><p class="d">Filter and join the tables in DuckDB; export the rows you need.</p></div>
 <div class="rung anim" style="--i:2; min-height:420px;"><div class="pills"><p class="pill ok">Exists</p></div><h3>Mini-bundle</h3><p class="d">select follows pointers from a driver table and writes real JSON records.</p></div>
 <div class="rung anim" style="--i:3; min-height:370px;"><div class="pills"><p class="pill ok">Exists</p></div><h3>Mini-bundle tables</h3><p class="d">build on the mini-bundle writes tables for just that selection.</p></div>
 <div class="rung anim" style="--i:4; min-height:320px;"><div class="pills"><p class="pill ok">Exists</p></div><h3>Named projection</h3><p class="d">Your own column set, labelled with its name and hash.</p></div>
 </div>
 <p class="body mt">At every step, each value still traces back to the published bundle.</p>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>Here is the path from the whole to the specific. Start with the full default set: all of the bundle, in tables, and reversible back to JSON. The simplest cut is a SQL query over those tables. A mini-bundle goes further: the tool picks driver records, follows their pointers, and writes a smaller but complete JSON bundle, byte-for-byte as published. You can build tables from that mini-bundle. And if you need a different column layout, a named projection is allowed, but it is labelled so nobody mistakes it for the default. Every step is available in gkm-bundle-parquet 2.0.0.</p></aside>
 </section>
 <section id="mini-bundle" class="slide">
@@ -708,7 +710,7 @@ body { counter-reset: page; }
 <div><p class="body"><b>Real JSON:</b> ordinary ClinVar-GKM records, byte-for-byte as published.</p></div>
 <div><p class="body"><b>Then build:</b> Parquet tables for just that panel, from the mini-bundle.</p></div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>This is the documented example from the Build Your Own page. The driver is the submitter table, filtered to one expert panel. Following pointers both ways, three levels deep, collects that panel’s SCVs, their propositions, the variants and conditions they point to, and so on. The output is a mini-bundle: ordinary ClinVar-GKM JSON, just smaller. Building tables from it gives you Parquet for only that panel. On the November 15 delta, the selection took about a second.</p></aside>
 </section>
 <section id="recipes" class="slide">
@@ -724,7 +726,7 @@ body { counter-reset: page; }
 <tr><td>Reversible filtered tables</td><td>rebuild a bundle from tables built with --driver</td><td style="color:var(--status-planned-fg);">Planned</td></tr>
 <tr><td>Fast per-variant lookups</td><td>A variant-sorted, pre-joined SCV table</td><td style="color:var(--status-planned-fg);">Planned</td></tr>
 </table>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>Here is where the slicing story stands today. The first two rows are in the docs, with real outputs. The gene-panel and pathogenicity-only cuts use the same select options and should work, but nobody has run and documented them yet. The last three are planned: a plain filter that follows no pointers, a round trip for filtered builds, and a variant-sorted table so per-variant lookups over the CDN stop hitting rate limits. ClinVar-GKM does not publish curated subsets; the tool lets you cut your own.</p></aside>
 </section>
 <section id="takeaway" class="slide dark">
@@ -735,7 +737,7 @@ body { counter-reset: page; }
 <div class="anim" style="--i:1; border-top:4px solid #0fadb0; padding-top:24px;"><p class="body"><b>Start from the default Parquet set.</b> Join on the foreign keys and check the _section columns.</p></div>
 <div class="anim" style="--i:2; border-top:4px solid #0fadb0; padding-top:24px;"><p class="body"><b>Cut down with SQL slices or mini-bundles.</b> Every value still traces to the published bundle.</p></div>
 </div>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>To sum up. The GA4GH specs are open so that many producers can use them. ClinVar-GKM is one producer saying exactly what its data contains, as strict profiles of those classes, with its own profiles where no standard exists yet. For you, that means a bundle you can code against without guessing, and Parquet tables that come straight from it: start with the whole set, then cut it down to your use.</p></aside>
 </section>
 <section id="resources" class="slide">
@@ -743,14 +745,15 @@ body { counter-reset: page; }
 <h2 class="title">Where to Find Everything</h2>
 <table class="t">
 <tr class="h"><th style="width:28%">What</th><th style="width:72%">Where</th></tr>
-<tr><td>Documentation</td><td><a href="https://clinvar-gkm.org/">clinvar-gkm.org</a></td></tr>
-<tr><td>Bundles and Parquet</td><td><a href="https://data.clinvar-gkm.org/v1/1.2/">data.clinvar-gkm.org/v1/1.2/</a></td></tr>
-<tr><td>Bundle schema</td><td><a href="https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json">w3id.org/clingen/schema/clinvar-gkm/1.2.0/…</a></td></tr>
+<tr><td>Documentation</td><td><a href="https://clinvar-gkm.org/1.3/">clinvar-gkm.org/1.3/</a></td></tr>
+<tr><td>Community profiles</td><td><a href="https://clinvar-gkm.org/1.3/profiles/community-profiles/">clinvar-gkm.org/1.3/profiles/community-profiles/</a></td></tr>
+<tr><td>Bundles and Parquet</td><td><a href="https://data.clinvar-gkm.org/v1/1.3/">data.clinvar-gkm.org/v1/1.3/</a></td></tr>
+<tr><td>Bundle schema</td><td><a href="https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json">w3id.org/clingen/schema/clinvar-gkm/1.3.0/…</a></td></tr>
 <tr><td>Parquet tool</td><td>gkm-bundle-parquet 2.0.0 on PyPI: uvx gkm-bundle-parquet@2.0.0</td></tr>
 <tr><td>Source</td><td><a href="https://github.com/clingen-data-model/clinvar-gkm">github.com/clingen-data-model/clinvar-gkm</a></td></tr>
 <tr><td>Upstream specs</td><td>VA-Spec 1.1.0 · Cat-VRS 1.1.1 · VRS 2.1.1 · gkm-core 1.3.0</td></tr>
 </table>
-<div class="foot"><p>ClinVar-GKM 1.2 · Strict profiles, fast tables</p><p class="pg"></p></div>
+<div class="foot"><p>ClinVar-GKM 1.3 · Strict profiles, fast tables</p><p class="pg"></p></div>
 <aside class="snotes" hidden><p>Everything in this deck is in the docs. The Parquet section has the table reference, the joining guide with its five seams, recipes, and the Build Your Own page with the mini-bundle example. The bundle schema resolves through w3id. The tool runs with uvx, with no install step.</p></aside>
 </section>
 

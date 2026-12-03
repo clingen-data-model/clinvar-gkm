@@ -5633,7 +5633,7 @@ with <strong>1.5.4</strong>, from a directory holding the tables they name, down
 </table>
 <p>A root statement takes its call from the <strong>highest level present</strong>, and the levels below it are marked non-contributing. Which level contributes therefore depends on the variant: a variant whose best submissions are <code>NOCP</code> contributes <code>NOCP</code>. Two exceptions: <code>PG</code> and <code>EP</code> <strong>both</strong> contribute when both are present (the practice guideline doesn't mask the expert panel), and flagged submissions never contribute.</p>
 <h2 id="reading-a-table-remotely">Reading a table remotely<a class="headerlink" href="#reading-a-table-remotely" title="Permanent link">&para;</a></h2>
-<p>Every table can be queried straight from <code>https://data.clinvar-gkm.org/v1/1.2/parquet/&lt;table&gt;.parquet</code>, without downloading it. How well that works depends on what you ask:</p>
+<p>Every table can be queried straight from <code>https://data.clinvar-gkm.org/v1/1.3/parquet/&lt;table&gt;.parquet</code>, without downloading it. How well that works depends on what you ask:</p>
 <ul>
 <li><strong>Cheap on any table:</strong> <code>DESCRIBE</code>, <code>count(*)</code>, and <code>LIMIT</code> reads. These touch only the file's footer or its first chunk, so they return in about a second even on the 1.66 GB <code>variation.parquet</code>.</li>
 <li><strong>Fine on small tables:</strong> full scans of anything up to tens of megabytes (<code>condition</code>, <code>conditionSet</code>, <code>gene</code>, <code>submitter</code>, <code>therapy</code>, the three smaller proposition tables).</li>
