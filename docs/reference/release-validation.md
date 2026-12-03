@@ -5,10 +5,13 @@ exported from, the real staged bundles themselves, and the Parquet dataset deriv
 published only when every gate passes. This page lists the gates and the results of each release, newest first.
 
 The step-by-step procedures, with the exact commands, are the
+[1.3.0 release runbook](https://github.com/clingen-data-model/clinvar-gkm/blob/main/superpowers/plans/2026-11-25-1.3.0-release-runbook.md),
+the
 [1.2.0 release runbook](https://github.com/clingen-data-model/clinvar-gkm/blob/main/superpowers/plans/2026-11-18-1.2.0-release-runbook.md)
 and the
 [1.1.0 rebuild runbook](https://github.com/clingen-data-model/clinvar-gkm/blob/main/superpowers/plans/2026-10-20-1.1.0-rebuild-runbook.md).
-The changes these gates verified are listed in the changelog: [1.2.0](changelog.md#120), [1.1.0](changelog.md#110).
+The changes these gates verified are listed in the changelog: [1.3.0](changelog.md#130), [1.2.0](changelog.md#120),
+[1.1.0](changelog.md#110).
 
 ---
 
@@ -42,6 +45,36 @@ takes about 15 minutes on a full bundle. The toolkit takes about 17 hours on 64 
 over layered `allOf`/`$ref` schemas (71 uses, against 27 in 1.1.0), and python-jsonschema re-evaluates every
 layer to apply it, where jsonschema-rs does not. So the toolkit now cross-checks a sample at each version release
 (see the table), and the engine tests require both engines to fail the same records.
+
+---
+
+## 1.3.0 Results
+
+1.3.0 rebuilt the 2026-10-31 dataset in full with the 1.3.0 procedures and published the new line `v1/1.3/` from
+it: the checkpoint monthly `clinvar-gkm_2026-11` (built from 2026-10-31), then a delta for each November release,
+2026-11-08 to 2026-11-29, each rebuilt in full with the 1.3.0 procedures. The 1.2-built tables of 2026-10-31 to
+2026-11-22 were copied before the rebuild, for the expected-difference gate and for rollback.
+
+| Gate | Result |
+| --- | --- |
+| Profile codings in the lookup | **PASS**: `check-clinsig-lookup.sh` on `clinvar_ingest.clinvar_clinsig_types` after the 1.3.0 lookup was applied (8 rows recoded) |
+| Profile codings in the build | **PASS** on 2026-10-31: `old_codes=0 strength_system=0 tier_name=0 aggregate_old_codes=0` |
+| Proposition structure and reference integrity | **PASS** on 2026-10-31: every `*_BAD` column is 0, and every reference field is a `#/` pointer |
+| Expected difference | **PASS**, as the recode gate: `recode-1-3-0.py` recoded 12,119 records of the published 1.2 monthly 2026-11 (← 2026-10-31), and `compare-recoded.py` found 0 differences, in all 20 sections, between it and the staged 1.3 full with the 1.3.0 additions (root fields, `changeEvent`, the VCV and RCV version extensions and `contributions`) removed. So the 1.3.0 procedures change nothing but the 1.3.0 codings and additions. `variation` is equal record for record (4,708,791), so no VRS id changed |
+| Change events at the checkpoint | **PASS**: 2026-10-31's `gkm_change_event` has 0 rows and the description `ClinVar-GKM change events of line v1/1.3`; the staged full has no `changeEvent` section |
+| VCV and RCV versions and dates | **PASS**: every VCV and RCV record has its version extension (strict validation requires it). Spot-checked against ClinVar: VCV000012582 version 69 (15 statements) has `created` 2014-11-22 and `evaluated` per statement type (germline 2026-01-23, somatic clinical impact 2025-04-08, oncogenicity 2025-03-04), and no `updated`; RCV003761969 version 4 has `evaluated` 2025-06-19, the latest of its submissions' dates |
+| Strict schema validation | **PASS**, `failing: 0`, jsonschema-rs 0.61.1 on every record of the 2026-10-31 full (91,854,927 records, 1,663 s), with root `schema_version` 1.3.0, `release` 2026-10-31, `line` v1/1.3, `kind` full |
+| Official toolkit cross-check | **PASS**, `failing: 0`: the stratified 1% sample of the 2026-10-31 full, 940,700 records in 20 sections (2,830 s) |
+| Structural check | The validation run checked `schema_version` 1.3.0 against the schema's constant and counted the records of all 20 sections |
+| Community profile counts | Only the documented differences: see [Community Profiles](../profiles/community-profiles.md) for the counts of the 2026-11 monthly |
+| Bundle ↔ Parquet | `gkm-bundle-parquet` 2.0.0 compiled the 1% sample: 22 tables, `verify` 0 differences; `classification.primaryCoding.name` holds the tier names, `vcv` and `rcv` have `contributions`, and `root_values` has `kind`, `line` and `release` |
+| Delta reconstruction | **PASS** on all four November pairs, `0,0,0` on all 21 tables: 2026-10-31 → 2026-11-08 (across the ClinVar ingest versions `v2_6_1` → `v2_7_0`), 2026-11-08 → 2026-11-15 (`v2_7_0` → `v2_7_1`), 2026-11-15 → 2026-11-22 and 2026-11-22 → 2026-11-29 |
+| Strict schema validation of the deltas and weekly fulls | **PASS**, `failing: 0`, jsonschema-rs 0.61.1 on every record, with the root release metadata checked: the deltas of 2026-11-08 (2,704,484 records), 2026-11-15 (62,343), 2026-11-22 (63,885) and 2026-11-29 (9,968), and the weekly fulls of 2026-11-08 (92,890,357), 2026-11-15 (92,921,656), 2026-11-22 (92,952,945) and 2026-11-29 (92,959,771) |
+| Bundle replay | **PASS** for every delta: the previous full of the line plus the delta replays to the staged weekly full, record for record in all 21 sections: 2026-11-08 onto the checkpoint monthly (92,890,357 records equal), then 2026-11-15 (92,921,656), 2026-11-22 (92,952,945) and 2026-11-29 (92,959,771) each onto the weekly full before it. The deltas' `baseline_release` chain 2026-10-31 → 2026-11-08 → 2026-11-15 → 2026-11-22 → 2026-11-29 |
+| Change events | **PASS**: each full holds every event of the line since the checkpoint (2026-11-08: 924,782; 2026-11-15: 948,053; 2026-11-22: 962,770; 2026-11-29: 965,623), and each delta adds exactly its own release's events (23,271, 14,717 and 2,853 after 2026-11-08). On 2026-11-08, the 167,758 VCV accessions with a `versioned` event are all among ClinVar's own 167,789 VCV version changes of that release |
+| Comparison with 1.2 | The published 1.2 weekly fulls of 2026-11-08, 2026-11-15 and 2026-11-22, recoded with `recode-1-3-0.py`, were compared with the 1.3 weekly fulls of the same releases (`compare-recoded.py`, the 1.3.0 additions removed). Every section is equal except 7 `variation` records, the same 7 in each week (`clinvar:5038371`, `5038389`, `5041983`, `5041992`, `5041995`, `5042007`, `5042017`): variations that VRS cannot translate (intronic or uncertain-range HGVS), whose note on why changed wording, for example `Unable to find classification for: …` became `not translated: non-genomic expression: …`. The 1.3 rebuild took these rows from a later VRS translation run. No VRS id changed |
+| Published Parquet | **PASS**: `gkm-bundle-parquet` 2.0.0 built the 1.3 Parquet set from the published 2026-11-29 weekly full (sha256 equal to its sidecar) on a GCP VM (4,841 s, peak 44.9 GiB): 22 tables, 4.75 GB. `verify --bundle-recompute` and `verify --roundtrip` passed, every file's sha256 was equal after the transfer, and the manifest merge check passed before the upload to `v1/1.3/parquet/` |
+| The 2026-12 monthly | ClinVar posted its December monthly on 2026-12-03 at 00:08, while the 1.3 line was being published, so the 2026-12 monthly (← 2026-11-29) was published with it: `failing: 0` on 92,959,771 records, the same record count as the 2026-11-29 weekly full |
 
 ---
 

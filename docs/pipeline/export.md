@@ -205,7 +205,7 @@ venv/3.12/bin/pip install orjson
     `--month-label`: without either, the script publishes the bundle as the monthly of `<export_date>`'s own month,
     which is not the ADR 0002 mapping.
 
-The R2 layout mirrors NCBI's ClinVar XML folder (ADR 0009). Under the line folder `v1/1.2/`:
+The R2 layout mirrors NCBI's ClinVar XML folder (ADR 0009). Under the line folder `v1/1.3/`:
 
 - **top level** — official monthly fulls for the current year (`clinvar-gkm_yyyy-mm.json.gz`) plus a stable `clinvar-gkm_00-latest.json.gz`, each with a `.sha256` sidecar
 - **`weekly/`** — a weekly full bundle for every release of the current month (`clinvar-gkm_yyyy-mmdd.json.gz`) plus a stable `clinvar-gkm_00-latest_weekly.json.gz`
@@ -251,7 +251,7 @@ From 1.3.0 the change log tracks `gkm_dict_condition_set` with the export's filt
 
 ### Step 5: Build and Publish the Latest Parquet
 
-One Parquet set is published per version line, at `v1/1.2/parquet/`, and overwritten every release (ADR 0009). It is
+One Parquet set is published per version line, at `v1/1.3/parquet/`, and overwritten every release (ADR 0009). It is
 built from the **published weekly full** of the newest release by
 [gkm-bundle-parquet](https://github.com/clingen-data-model/gkm-bundle-parquet), a separate, independently versioned
 tool for any GKM bundle, installed from [PyPI](https://pypi.org/project/gkm-bundle-parquet/2.0.0/) and pinned to

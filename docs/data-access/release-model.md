@@ -23,7 +23,7 @@ The monthlies and the deltas are the durable record. A consumer that wants the s
 
 ## Release Cadence
 
-A **weekly release** is published for every ClinVar XML release, typically within 1-2 days of it. It writes the weekly full `weekly/clinvar-gkm_YYYY-MMDD.json.gz`, refreshes `weekly/clinvar-gkm_00-latest_weekly.json.gz`, and writes the delta `deltas/clinvar-gkm-delta_YYYY-MMDD.json.gz` with its manifest. All paths are under the line folder, `v1/1.2/`.
+A **weekly release** is published for every ClinVar XML release, typically within 1-2 days of it. It writes the weekly full `weekly/clinvar-gkm_YYYY-MMDD.json.gz`, refreshes `weekly/clinvar-gkm_00-latest_weekly.json.gz`, and writes the delta `deltas/clinvar-gkm-delta_YYYY-MMDD.json.gz` with its manifest. All paths are under the line folder, `v1/1.3/`.
 
 An **official monthly full** is published once a month, lined up with ClinVar's monthly VCV release. When ClinVar posts `ClinVarVCVRelease_YYYY-MM.xml.gz` at its [XML index](https://ftp.ncbi.nlm.nih.gov/pub/clinvar/xml/) (early in month `YYYY-MM`), our `clinvar-gkm_YYYY-MM` full is built from the most recent weekly release **before** ClinVar's monthly cut datetime — so e.g. the `2026-07` monthly comes from the `2026-06-27` release. That release is published as the monthly's `source_release` in `index.json`. The upload writes `clinvar-gkm_YYYY-MM.json.gz` and refreshes the `clinvar-gkm_00-latest.json.gz` pointer. Each delta manifest's `checkpoint_full` names the official monthly that precedes the delta.
 
@@ -31,12 +31,12 @@ Every bundle has a `.sha256` checksum sidecar. From 1.1.0, a monthly or delta fi
 
 ## Directory Structure
 
-The root `index.json` is a thin **version manifest** that lists the release lines and points to each line's index. Each line has its own folder, `v{major}/{major}.{minor}/`; the current line is `1.2`, served under `v1/1.2/`, with its release index at `v1/1.2/index.json`.
+The root `index.json` is a thin **version manifest** that lists the release lines and points to each line's index. Each line has its own folder, `v{major}/{major}.{minor}/`; the current line is `1.3`, served under `v1/1.3/`, with its release index at `v1/1.3/index.json`.
 
 ```text
 index.json                                    version manifest (each line -> its index)
 v1/
-  1.2/                                        current line
+  1.3/                                        current line
     index.json                                release index for the line
     feed.xml                                  Atom feed of the line's releases
     README.txt                                plain-text guide to the line
@@ -58,6 +58,7 @@ v1/
       root_values.parquet                     the bundle's release, line and kind (from 1.3.0)
       manifest.json                           build date, source release, builder, per-file sha256
       table-spec.json                         every table's columns, types and derivations
+  1.2/                                        frozen line: the 1.2.0 releases (monthly, deltas, MANIFEST.json; no weekly fulls, no Parquet)
   1.1/                                        frozen line: the 1.1.x releases (monthlies, deltas, MANIFEST.json; no weekly fulls, no Parquet)
   1.0/                                        frozen line: the 1.0.1 generation (bundles, delta manifests, MANIFEST.json; no Parquet)
 ```
@@ -75,12 +76,12 @@ A move changes a file's folder, never its bytes, name or checksum. Deleting the 
 
 ## Parquet
 
-**Parquet is derived from the bundle.** One Parquet dataset is published, at `v1/1.2/parquet/`, rebuilt from the newest weekly release and **overwritten every release**. Its `manifest.json` gives the build date, the release and dataset it was built from, the builder, the schema version, and every file's size and sha256. No Parquet is kept per month, per delta, in `archive/` or in frozen lines. Past Parquet is rebuilt from the monthly bundles with [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) ([PyPI](https://pypi.org/project/gkm-bundle-parquet/)), the separate tool that builds the published set; see [Build Your Own Tables and Mini-Bundles](../parquet/build-your-own.md). See [Parquet Files](parquet.md).
+**Parquet is derived from the bundle.** One Parquet dataset is published, at `v1/1.3/parquet/`, rebuilt from the newest weekly release and **overwritten every release**. Its `manifest.json` gives the build date, the release and dataset it was built from, the builder, the schema version, and every file's size and sha256. No Parquet is kept per month, per delta, in `archive/` or in frozen lines. Past Parquet is rebuilt from the monthly bundles with [`gkm-bundle-parquet`](https://github.com/clingen-data-model/gkm-bundle-parquet) ([PyPI](https://pypi.org/project/gkm-bundle-parquet/)), the separate tool that builds the published set; see [Build Your Own Tables and Mini-Bundles](../parquet/build-your-own.md). See [Parquet Files](parquet.md).
 
 ## Version Lines
 
-Each version line has its own folder: `v1/1.2/` for 1.2.x. A PATCH release (1.2.x) only adds new dated files to `v1/1.2/`. A new MINOR — including a content-only correction that must rewrite published bundles — starts `v1/1.3/`, and a new MAJOR starts `v2/2.0/`.
+Each version line has its own folder: `v1/1.3/` for 1.3.x. A PATCH release (1.3.x) only adds new dated files to `v1/1.3/`. A new MINOR — including a content-only correction that must rewrite published bundles — starts `v1/1.4/`, and a new MAJOR starts `v2/2.0/`.
 
-A new line starts with one **checkpoint monthly**: the first full built with the new schema, published as the official monthly of the ClinVar monthly it is the source of (ADR 0002). Its deltas run forward from it; the first delta's `baseline_release` is the checkpoint's `source_release`. Earlier releases are not republished into the new line. 1.2.0 started `v1/1.2/` this way.
+A new line starts with one **checkpoint monthly**: the first full built with the new schema, published as the official monthly of the ClinVar monthly it is the source of (ADR 0002). Its deltas run forward from it; the first delta's `baseline_release` is the checkpoint's `source_release`. Earlier releases are not republished into the new line. 1.2.0 started `v1/1.2/` this way, and 1.3.0 started `v1/1.3/` from the same checkpoint: monthly `2026-11`, `source_release` 2026-10-31, rebuilt with 1.3.0, then its own deltas from 2026-11-08.
 
-The line it replaces is **frozen** and kept indefinitely: its monthlies, `00-latest` copy, deltas and archive stay unchanged at their paths, and it gains a `MANIFEST.json` (every file's size and sha256) and a `README.txt`. Its weekly fulls and its Parquet set are deleted at the freeze, because neither is a record: any week is rebuilt from a monthly plus deltas, and Parquet is rebuilt from a bundle. `v1/1.1/` (schema 1.1.0, the 1.1.x releases) is frozen with `superseded_by: "v1/1.2"`; the 1.0.1 generation is the frozen line `v1/1.0/`, with bundles and delta manifests only. The root `index.json` lists every line and its status; [Previous Releases](previous-releases.md) lists the frozen lines and their files, and [Versioning & Releases](../reference/versioning.md) explains the version numbers.
+The line it replaces is **frozen** and kept indefinitely: its monthlies, `00-latest` copy, deltas and archive stay unchanged at their paths, and it gains a `MANIFEST.json` (every file's size and sha256) and a `README.txt`. Its weekly fulls and its Parquet set are deleted at the freeze, because neither is a record: any week is rebuilt from a monthly plus deltas, and Parquet is rebuilt from a bundle. `v1/1.2/` (schema 1.2.0, the 1.2.0 releases) is frozen at 2026-11-22 with `superseded_by: "v1/1.3"`, and `v1/1.1/` (schema 1.1.0, the 1.1.x releases) with `superseded_by: "v1/1.2"`; the 1.0.1 generation is the frozen line `v1/1.0/`, with bundles and delta manifests only. The root `index.json` lists every line and its status; [Previous Releases](previous-releases.md) lists the frozen lines and their files, and [Versioning & Releases](../reference/versioning.md) explains the version numbers.

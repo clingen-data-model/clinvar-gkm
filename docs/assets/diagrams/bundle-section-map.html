@@ -94,11 +94,14 @@
   </header>
 
   <div class="skeleton">
-<span class="c">// one JSON object, 20 named sections, each { id: object }</span><br>
-{ <span class="k">"scv"</span>, <span class="k">"vcv"</span>, <span class="k">"rcv"</span>, <span class="k">"evidenceLine"</span>,
+<span class="c">// one JSON object: schema_version and, from 1.3.0, the root fields, then the named sections, each { id: object }</span><br>
+{ <span class="k">"schema_version"</span>, <span class="k">"release"</span>, <span class="k">"line"</span>, <span class="k">"kind"</span>, <span class="c">(a delta: </span><span class="k">"baseline_release"</span><span class="c">)</span>,<br>
+&nbsp;&nbsp;<span class="k">"scv"</span>, <span class="k">"vcv"</span>, <span class="k">"rcv"</span>, <span class="k">"evidenceLine"</span>,
 &nbsp;&nbsp;<span class="k">"propositionPathogenicity"</span>, <span class="k">"propositionOncogenicity"</span>, <span class="k">"propositionSomaticClinicalImpact"</span>, <span class="k">"propositionClinvarCustom"</span>,
 &nbsp;&nbsp;<span class="k">"condition"</span>, <span class="k">"conditionSet"</span>, <span class="k">"therapy"</span>, <span class="k">"therapyGroup"</span>, <span class="k">"submitter"</span>,
-&nbsp;&nbsp;<span class="k">"variation"</span>, <span class="k">"allele"</span>, <span class="k">"location"</span>, <span class="k">"sequenceReference"</span>, <span class="k">"gene"</span>, <span class="k">"copyNumberCount"</span>, <span class="k">"copyNumberChange"</span> }
+&nbsp;&nbsp;<span class="k">"variation"</span>, <span class="k">"allele"</span>, <span class="k">"location"</span>, <span class="k">"sequenceReference"</span>, <span class="k">"gene"</span>, <span class="k">"copyNumberCount"</span>, <span class="k">"copyNumberChange"</span>,
+&nbsp;&nbsp;<span class="k">"changeEvent"</span> }<br>
+<span class="c">// 21 sections from 1.3.0 (20 before): changeEvent is written last, and a line's checkpoint monthly has none</span>
   </div>
 
   <div class="diagram">
@@ -308,6 +311,22 @@
             </a>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div style="height:18px"></div>
+
+    <!-- ===================== RELEASE (from 1.3.0) ===================== -->
+    <div class="frame">
+      <span class="frame-label">Release &mdash; change events, from 1.3.0</span>
+      <div class="frame-content">
+        <a class="sec" href="../../output-reference/classes/ClinvarChangeEvent/" target="_top">
+          <div class="head"><div class="skey">changeEvent</div><div class="otype">ClinvarChangeEvent &middot; one per scv / vcv / rcv change</div></div>
+          <div class="body">
+            <div class="eid">2026-12-06/vcv/VCV000183114.35-G-PATH</div>
+            <div class="leaf">key, previous_key: plain keys of scv | vcv | rcv, not pointers</div>
+          </div>
+        </a>
       </div>
     </div>
   </div>

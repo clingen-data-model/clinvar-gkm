@@ -74,7 +74,7 @@ When a value in the data surprises you, the matching pipeline step says where it
 
 **Suggested order:**
 1. [Choose Your Data](start/choose-your-data.md), then [How Releases Work](data-access/release-model.md): which files to use, the release schedule, the directory layout and when files move. [Keep Your Data Current](data-access/keep-current.md) applies the weekly deltas to a local copy.
-2. [Versioning & Releases](reference/versioning.md): what is guaranteed. ClinVar-GKM has been generally available since 1.1.0, and the current line is 1.2 (`v1/1.2/`); published files are immutable, and a breaking change opens a new major line.
+2. [Versioning & Releases](reference/versioning.md): what is guaranteed. ClinVar-GKM has been generally available since 1.1.0, and the current line is 1.3 (`v1/1.3/`); published files are immutable, and a breaking change opens a new major line.
 3. [Set Up Your Tools](start/setup.md): the tools, versions, disk and memory the examples need.
 4. The **Build & Query** tab, by interface:
    - **SQL on Parquet:** [Query with SQL](parquet/index.md), from the [tables](parquet/tables.md) and [joins](parquet/joining.md) to [working at scale](parquet/performance.md) and [other tools](parquet/other-tools.md), then the [Recipes](parquet/recipes.md).

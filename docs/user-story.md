@@ -17,7 +17,7 @@ ClinVar up against any other VRS-aware dataset, without translating coordinates.
 - **Products** — VRS, Cat-VRS, VA-Spec, GKM-Core
 - **Pattern** — Cross-source variant harmonization
 - **Tools** — [vrs-python](https://github.com/ga4gh/vrs-python) and [va-spec-python](https://github.com/ga4gh/va-spec-python); the published clinvar-gkm [bundle](data-access/download.md)
-- **Status** — In production: generally available since 1.1.0; current line 1.2
+- **Status** — In production: generally available since 1.1.0; current line 1.3
 
 !!! tip "New to GKM datasets?"
     The GA4GH [**GKM Starter Kit**](https://ga4gh.github.io/gkm-starter-kit/) is the best place to get
@@ -90,10 +90,10 @@ and read ClinVar's call from `vcv`.
 !!! note "Prerequisites"
     The [DuckDB CLI](https://duckdb.org/docs/installation/) (tested with 1.5.4) and `curl`, in bash or zsh. The
     query reads two published tables of the newest release, `variation.parquet` (1.7 GB) and `vcv.parquet`
-    (148 MB); it finishes in about 2 seconds on a laptop. Tested on the 2026-11-15 release.
+    (205 MB); it finishes in about 2 seconds on a laptop. Tested on the 2026-11-29 release.
 
 ```bash
-BASE="https://data.clinvar-gkm.org/v1/1.2/parquet"
+BASE="https://data.clinvar-gkm.org/v1/1.3/parquet"
 curl -fO "${BASE}/variation.parquet"
 curl -fO "${BASE}/vcv.parquet"
 ```

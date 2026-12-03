@@ -32,8 +32,9 @@
     "sequenceReference", "location", "allele", "copyNumberCount", "copyNumberChange",
     "gene", "variation", "condition", "conditionSet", "therapy", "therapyGroup", "submitter",
     "propositionPathogenicity", "propositionOncogenicity", "propositionSomaticClinicalImpact", "propositionClinvarCustom",
-    "evidenceLine", "vcv_evidenceLine", "rcv_evidenceLine", "scv", "vcv", "rcv"
+    "evidenceLine", "vcv_evidenceLine", "rcv_evidenceLine", "scv", "vcv", "rcv", "changeEvent", "root_values"
   ];
+  var FROM_1_3 = ["changeEvent", "root_values"];   // tables a set has only from schema 1.3.0
 
   var linePrefix = "";   // e.g. "v1/1.2/": the folder of the line's index.json
 
@@ -295,10 +296,13 @@
     var f = folder(title, true, dateBadge(parquetDate(p)));
     var manifest = p.manifest || (/00-latest/.test(dir) ? null : dir + "manifest.json");
     if (manifest) f.appendChild(fileRow(baseName(manifest), url(manifest)));
-    // Fallback when the index lists no sections: the 1.1 (BigQuery) set has 22 tables, the 2.0 set 20
-    // (one evidenceLine table, no vcv_evidenceLine / rcv_evidenceLine).
-    var fallback = /^BigQuery/.test(p.builder || "") ? PARQUET_SECTIONS : PARQUET_SECTIONS.filter(function (s) {
-      return s !== "vcv_evidenceLine" && s !== "rcv_evidenceLine";
+    // Fallback when the index lists no sections: the 1.1 (BigQuery) set has 22 tables, the 2.0 set 20 in 1.2
+    // (one evidenceLine table, no vcv_evidenceLine / rcv_evidenceLine) and 22 from 1.3.0 (changeEvent, root_values).
+    var before13 = /^1\.[0-2]\./.test(p.schema_version || "");
+    var fallback = /^BigQuery/.test(p.builder || "") ? PARQUET_SECTIONS.filter(function (s) {
+      return FROM_1_3.indexOf(s) < 0;
+    }) : PARQUET_SECTIONS.filter(function (s) {
+      return s !== "vcv_evidenceLine" && s !== "rcv_evidenceLine" && !(before13 && FROM_1_3.indexOf(s) >= 0);
     });
     (p.sections && p.sections.length ? p.sections : fallback).forEach(function (s) {
       f.appendChild(fileRow(s + ".parquet", url(dir + s + ".parquet")));

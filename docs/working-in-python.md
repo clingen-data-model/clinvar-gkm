@@ -13,15 +13,14 @@ It assumes the bundle layout described in [Output Format](output-reference/overv
 [The Tables](parquet/tables.md).
 
 !!! info "Tested with"
-    Every code block on this page was run on **2026-11-21** with:
-
     - Python 3.14.5 (an earlier run, on 1.1.0 data, used 3.12.8), `ga4gh.vrs` 2.4.0a6, `ga4gh.cat_vrs`
       0.8.0a6, `ga4gh.va_spec` 0.5.0a7, `ga4gh.gkm` 0.4.1, `pydantic` 2.14.4, `duckdb` 1.5.4, `pyarrow`
-      26.0.1, `ijson` 3.6.0, `requests` 2.34.2, `gkm-bundle-parquet` 2.0.0 (through uv 0.6.14), and the
-      ClinVar-GKM schema tree at tag `1.2.0`.
-    - **Bundle examples:** 1.2.0 data, the 2026-11-15 weekly delta.
-    - **Parquet examples:** the published 2.0 tables at `v1/1.2/parquet/` (2026-11-15 release), and a mini-bundle
-      cut from the 2026-11 full bundle.
+      26.0.1, `ijson` 3.6.0, `requests` 2.34.2 and `gkm-bundle-parquet` 2.0.0 (through uv 0.6.14).
+    - **Bundle examples:** run on **2026-12-03** on 1.3.0 data, the 1.3 line's 2026-11-15 weekly delta, with
+      the ClinVar-GKM schema tree at tag `1.3.0`.
+    - **Parquet examples:** run on **2026-12-03** on the published tables at `v1/1.3/parquet/` (2026-11-29
+      release). The mini-bundle example needs a full bundle, so it was last run on **2026-11-21**, cut from the
+      1.2 line's 2026-11 full bundle; the lookup that finds the full bundle was run on 2026-12-03.
 
     The Parquet files are written with DuckDB 1.5.4: the `duckdb_version` in their `manifest.json`.
 
@@ -34,7 +33,7 @@ It assumes the bundle layout described in [Output Format](output-reference/overv
       `pip install gkm-bundle-parquet==2.0.0` instead.
     - **Network access** to `data.clinvar-gkm.org` (the delta, and the Parquet tables, which the examples read
       remotely) and `w3id.org` (schemas fetched on demand).
-    - **Data:** the 5 MB weekly delta from [Get the example files](#get-the-example-files). Only the
+    - **Data:** the 6 MB weekly delta from [Get the example files](#get-the-example-files). Only the
       `gkm-bundle-parquet select` example reads a full bundle: 4.9 GB compressed (68.5 GB decompressed), streamed
       from disk, about 10 minutes.
 
@@ -45,8 +44,8 @@ It assumes the bundle layout described in [Output Format](output-reference/overv
 
 ## Install
 
-ClinVar-GKM 1.2.0, like 1.1.0, is written to **VRS 2.1.1**, **Cat-VRS 1.1.1**, **VA-Spec 1.1.0** and
-**GKM-Core 1.3.0**, so the same library versions read both. The library releases that implement exactly those
+ClinVar-GKM 1.3.0, like 1.2.0 and 1.1.0, is written to **VRS 2.1.1**, **Cat-VRS 1.1.1**, **VA-Spec 1.1.0** and
+**GKM-Core 1.3.0**, so the same library versions read all three. The library releases that implement exactly those
 versions are, as of this writing, **pre-releases**:
 
 | Package | Version | Implements | Provides |
@@ -95,16 +94,18 @@ VRS 2.1.1, Cat-VRS 1.1.1, VA-Spec 1.1.0, GKM-Core 1.3.0
 
 ## Get the example files
 
-The bundle examples use one small file, **`clinvar-gkm-delta_2026-1115.json.gz`** (5 MB): the published
-2026-11-15 [weekly delta](data-access/weekly-deltas.md), a 1.2.0 bundle of every record that changed that week.
+The bundle examples use one small file, **`clinvar-gkm-delta_2026-1115.json.gz`** (6 MB): the published
+2026-11-15 [weekly delta](data-access/weekly-deltas.md), a 1.3.0 bundle of every record that changed that week.
 
 Its path changes when its month ends (it moves to `deltas/2026-11/`), so the commands look it up in the line's
 `index.json`:
 
 ```bash
-DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
 import json, sys
-print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))')
+index = json.load(sys.stdin)
+deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]
+print(next(d["bundle"]["path"] for d in deltas if d["release"] == "2026-11-15"))')
 curl -fsO "https://data.clinvar-gkm.org/${DELTA}"
 ```
 
@@ -114,7 +115,7 @@ The full bundles are about 4.9 GB compressed (68.5 GB decompressed). Don't `json
 The repository also has **`nch-igm-bundle.json.gz`** (1.6 MB), a self-contained 1.1.0 sub-bundle of every SCV
 from one submitter, cut with [Sub-Bundle Extraction](pipeline/sub-bundle.md), in which every pointer resolves
 inside the file (`curl -fsLO https://github.com/clingen-data-model/clinvar-gkm/raw/main/nch-igm-bundle.json.gz`).
-The same libraries read it; validate it against the schema tree at tag `1.1.0`, not `1.2.0`.
+The same libraries read it; validate it against the schema tree at tag `1.1.0`, not `1.3.0`.
 
 ---
 
@@ -140,8 +141,8 @@ def resolve(pointer):
 ```
 
 ```text
-1.2.0
-{'location': 176, 'allele': 230, 'copyNumberChange': 3, 'gene': 5, 'variation': 5471, 'condition': 190, 'conditionSet': 138, 'submitter': 10, 'propositionPathogenicity': 3399, 'propositionClinvarCustom': 325, 'evidenceLine': 6064, 'scv': 17562, 'vcv': 2941, 'rcv': 2548}
+1.3.0
+{'location': 176, 'allele': 230, 'copyNumberChange': 3, 'gene': 5, 'variation': 5471, 'condition': 190, 'conditionSet': 138, 'submitter': 10, 'propositionPathogenicity': 3399, 'propositionClinvarCustom': 325, 'evidenceLine': 6064, 'scv': 17562, 'vcv': 2951, 'rcv': 2548, 'changeEvent': 23271}
 ```
 
 Records point to each other with `#/section/id` strings. Continuing from the block above (`bundle`,
@@ -277,7 +278,9 @@ Records in the `scv`, `vcv` and `rcv` sections load as `Statement`, and `evidenc
   [Variations](output-reference/cat-vrs.md) document each one.
 - **ClinVar custom propositions** have no class in va-spec-python yet. The `propositionClinvarCustom` section
   holds ClinVar's own germline proposition types (`ClinvarOtherProposition`, `ClinvarRiskFactorProposition`,
-  …). Work with them as plain JSON, as the bundle provides them. Every other
+  …). Work with them as plain JSON, as the bundle provides them.
+- **Change events**, from 1.3.0 in a delta's `changeEvent` section, are ClinVar-GKM's own records, not GA4GH
+  classes, so they are plain JSON too ([Change Events](output-reference/change-events.md)). Every other
   section loads into a library class without loss; see [Round trip](#round-trip).
 
 ---
@@ -286,14 +289,14 @@ Records in the `scv`, `vcv` and `rcv` sections load as `Statement`, and `evidenc
 
 The [GKM Toolkit](https://ga4gh.github.io/gkm-starter-kit/latest/tools/gkm-toolkit/) (`ga4gh.gkm`) validates a
 producer's bundle against that producer's schemas. That is its intended way to validate producer data: you supply
-the schemas, and it checks every record against them. Validation works on ClinVar-GKM 1.2.0 and 1.1.0 bundles
-today; the toolkit's loader does not yet read them (see [Loading bundles](#loading-bundles)).
+the schemas, and it checks every record against them. Validation works on ClinVar-GKM 1.3.0, 1.2.0 and 1.1.0
+bundles today; the toolkit's loader does not yet read them (see [Loading bundles](#loading-bundles)).
 
 ### Validate a bundle { #validate-a-bundle }
 
-Call `validate_bundle_schema` with a `validator=` whose `referencing` registry holds the ClinVar-GKM 1.2.0
-schemas and the GA4GH schemas they reference, taken from the `schema/` tree of this repository at tag `1.2.0`
-(for a 1.1.0 bundle, use tag `1.1.0`). The release checks use the same schemas;
+Call `validate_bundle_schema` with a `validator=` whose `referencing` registry holds the ClinVar-GKM 1.3.0
+schemas and the GA4GH schemas they reference, taken from the `schema/` tree of this repository at tag `1.3.0`
+(for a 1.2.0 or 1.1.0 bundle, use that version's tag). The release checks use the same schemas;
 [Release Validation](reference/release-validation.md) lists the results, and its
 [verification reports](reference/release-validation.md#verification-reports) record, per
 published file, the schemas and tool versions used.
@@ -301,8 +304,8 @@ published file, the schemas and tool versions used.
 Get the schema tree. The GA4GH schemas come in through the `va-spec` submodule:
 
 ```bash
-git -c advice.detachedHead=false clone -q --depth 1 --branch 1.2.0 --recurse-submodules --shallow-submodules \
-    https://github.com/clingen-data-model/clinvar-gkm.git clinvar-gkm-1.2.0
+git -c advice.detachedHead=false clone -q --depth 1 --branch 1.3.0 --recurse-submodules --shallow-submodules \
+    https://github.com/clingen-data-model/clinvar-gkm.git clinvar-gkm-1.3.0
 ```
 
 Register every schema in the tree by its `$id`, then validate the delta (`bundle`, and `scv` from the pointer
@@ -318,9 +321,9 @@ from referencing import Registry, Resource
 from ga4gh.gkm.bundles import BundleValidationError
 from ga4gh.gkm.bundles.schema_validation import validate_bundle_schema
 
-# Every schema in the 1.2.0 tree, keyed by $id: ClinVar-GKM's own and the GA4GH schemas they reference
+# Every schema in the 1.3.0 tree, keyed by $id: ClinVar-GKM's own and the GA4GH schemas they reference
 schemas = {}
-for directory, _, files in os.walk("clinvar-gkm-1.2.0/schema", followlinks=True):
+for directory, _, files in os.walk("clinvar-gkm-1.3.0/schema", followlinks=True):
     for name in files:
         try:
             document = json.loads(Path(directory, name).read_text())
@@ -330,17 +333,17 @@ for directory, _, files in os.walk("clinvar-gkm-1.2.0/schema", followlinks=True)
             schemas[document["$id"]] = Resource.from_contents(document)
 print(sorted(Counter("/".join(uri.split("/")[5:7]) for uri in schemas).items()))
 
-bundle_schema = json.loads(Path("clinvar-gkm-1.2.0/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json").read_text())
+bundle_schema = json.loads(Path("clinvar-gkm-1.3.0/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json").read_text())
 validator = Draft202012Validator(bundle_schema, registry=Registry().with_resources(schemas.items()))
 
-# The first 100 records of each section: the whole delta takes about 17 minutes (see below)
+# The first 100 records of each section: the whole delta takes about 27 minutes (see below)
 part = {"schema_version": bundle["schema_version"]} | {
     section: dict(list(records.items())[:100]) for section, records in bundle.items() if isinstance(records, dict)
 }
 validate_bundle_schema(part, bundle_schema, validator=validator)  # raises BundleValidationError on a violation
 print("valid:", sum(len(records) for records in part.values() if isinstance(records, dict)), "records")
 
-broken = json.loads(json.dumps({"schema_version": "1.2.0", "scv": {scv["id"]: scv}}))
+broken = json.loads(json.dumps({"schema_version": "1.3.0", "scv": {scv["id"]: scv}}))
 broken["scv"][scv["id"]]["direction"] = "sideways"  # not a VA-Spec direction
 try:
     validate_bundle_schema(broken, bundle_schema, validator=validator)
@@ -349,18 +352,18 @@ except BundleValidationError as error:
 ```
 
 ```text
-[('cat-vrs/1.1.1', 16), ('clinvar-gkm/1.2.0', 76), ('gkm-core/1.3.0', 11), ('va-spec/1.1.0', 40), ('vrs/2.1.1', 26)]
-valid: 1118 records
+[('cat-vrs/1.1.1', 16), ('clinvar-gkm/1.3.0', 82), ('gkm-core/1.3.0', 11), ('va-spec/1.1.0', 40), ('vrs/2.1.1', 26)]
+valid: 1218 records
 Bundle does not match its JSON Schema at scv/clinvar.submission:SCV008145211.1/direction: 'sideways' is not one of ['supports', 'neutral', 'disputes']
 ```
 
 Records are validated as published, `#/…` pointers included, against the full ClinVar-GKM profiles. The
-1,118-record slice takes about 30 seconds on one core; the whole delta, 39,062 records, validates in about 17
+1,218-record slice takes about 30 seconds on one core; the whole delta, 62,343 records, validates in about 27
 minutes (pass `bundle` instead of `part`).
 
 The same schemas resolve by `$id` through [w3id.org](https://w3id.org/), so a registry can fetch them on demand
 instead of reading a local tree. The bundle schema itself can be fetched the same way, from
-`https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json`. Fetching makes one request
+`https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json`. Fetching makes one request
 per schema, so validate a slice, here the first 25 records of each section. This continues from the block above
 (`bundle_schema`, `Resource`, `Draft202012Validator`):
 
@@ -385,7 +388,7 @@ print("valid:", sum(len(records) for records in part.values() if isinstance(reco
 ```
 
 ```text
-valid: 293 records; 104 schemas fetched
+valid: 318 records; 108 schemas fetched
 ```
 
 `validate_bundle_schema` takes a whole bundle in memory. For multi-GB full bundles, the release used a streaming,
@@ -401,9 +404,9 @@ as the toolkit, and each version release also runs the toolkit on a sample of a 
 
 !!! note "The toolkit's loader needs upstream updates for ClinVar-GKM bundles"
     The toolkit's loader tools (`load_bundle`, `Bundle.resolve`, `Bundle.export` and its model conversion) do
-    not yet read ClinVar-GKM 1.1.0 or 1.2.0 bundles. They need updating upstream in two ways:
+    not yet read ClinVar-GKM 1.1.0, 1.2.0 or 1.3.0 bundles. They need updating upstream in two ways:
 
-    1. **The most recent GKM spec versions**, which 1.1.0 and 1.2.0 data use: GKM-Core 1.3.0, VRS 2.1.1,
+    1. **The most recent GKM spec versions**, which 1.1.0, 1.2.0 and 1.3.0 data use: GKM-Core 1.3.0, VRS 2.1.1,
        Cat-VRS 1.1.1 and VA-Spec 1.1.0. `ga4gh.gkm` 0.4.1 matches these only through the pre-release libraries above, and
        it accepts a schema version only when it equals the installed library's.
     2. **A way to handle producer-specific classes outside VA-Spec.** The loader resolves schema references
@@ -412,8 +415,10 @@ as the toolkit, and each version release also runs the toolkit on a sample of a 
        propositions (`ClinvarAffectsProposition` … `ClinvarUndefinedProposition`), `ClinvarGeneContextQualifier`,
        the statement profiles `ClinvarScvStatement`, `ClinvarVcvStatement` and `ClinvarRcvStatement`, the
        variant profile `ClinvarCategoricalVariant` (with `ClinvarCanonicalAllele`,
-       `ClinvarCategoricalCnvChange`, `ClinvarCategoricalCnvCount` and `ClinvarNonConstrainedVariant`) and
-       `ClinvarSomaticEvidenceLine`. `load_bundle` stops at the first of these references.
+       `ClinvarCategoricalCnvChange`, `ClinvarCategoricalCnvCount` and `ClinvarNonConstrainedVariant`),
+       `ClinvarSomaticEvidenceLine` and, from 1.3.0, the SCV profiles by claim (`ClinvarScvPathogenicityStatement`,
+       `ClinvarScvOncogenicityStatement`, `ClinvarScvClinicalSignificanceStatement`) and the change event
+       `ClinvarChangeEvent`. `load_bundle` stops at the first of these references.
 
     Until then, use the model libraries for the standard classes and plain JSON for the extended ones, as on
     this page. Related work: [ga4gh/gkm-starter-kit#128](https://github.com/ga4gh/gkm-starter-kit/pull/128).
@@ -445,7 +450,7 @@ variants: `variation.members` gives each member's id and the table it is in.
 ```python
 import duckdb
 
-P = "https://data.clinvar-gkm.org/v1/1.2/parquet"
+P = "https://data.clinvar-gkm.org/v1/1.3/parquet"
 
 
 def strip_nulls(value):
@@ -543,9 +548,9 @@ clinvar.submission:SCV001142520.1 risk factor
 clinvar:10 NM_000410.4(HFE):c.187C>G (p.His63Asp)
 ```
 
-To load these records into the library models, take them from the bundle the tables were built from: the
-weekly full of the manifest's `source_release`, which is `weekly/clinvar-gkm_00-latest_weekly.json.gz` while the
-tables are current. `gkm-bundle-parquet select` cuts a mini-bundle from it: the SCV and every record it points
+To load these records into the library models, take them from the bundle the tables were built from: the full
+bundle of the tables' `source_release`, a weekly full while its month is current and the monthly built from it
+after that. The command below looks it up in the line's `index.json`. `gkm-bundle-parquet select` cuts a mini-bundle from it: the SCV and every record it points
 to, directly or through other records, so every pointer in it resolves inside the file.
 
 `select` reads the whole bundle, 4.9 GB compressed, so download it once and pass the local path; `--full` also
@@ -554,17 +559,24 @@ takes a URL, but then streams the whole file on every run. `uvx` comes with
 and run `gkm-bundle-parquet` in its place. `--out` must not exist yet: delete it to run again.
 
 ```bash
-curl -fO https://data.clinvar-gkm.org/v1/1.2/weekly/clinvar-gkm_00-latest_weekly.json.gz
+FULL=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
+import json, sys
+index = json.load(sys.stdin)
+release = index["parquet"]["source_release"]  # the release the tables were built from
+fulls = index["datasets"]["weekly"] + index["datasets"]["monthly"]
+print(next(f["path"] for f in fulls if release in (f["release"], f.get("source_release")) and not f["latest"]))')
+curl -fO "https://data.clinvar-gkm.org/${FULL}"
 uvx gkm-bundle-parquet@2.0.0 select \
-    --full clinvar-gkm_00-latest_weekly.json.gz \
-    --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json \
+    --full "$(basename "${FULL}")" \
+    --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json \
     --driver scv --ids clinvar.submission:SCV001142520.1 --out SCV001142520.json.gz
 ```
 
 One id costs about as much as many: pass every id you need in one run (`--ids` takes a comma-separated list,
-`--ids-file` a file of ids). On a local copy of the 2026-11 full bundle, this selection took about 9 minutes,
-including the first `uvx` install and hashing the file. The mini-bundle loads like the delta; this block
-continues from the Parquet blocks above (`scv_row`) and the model blocks (`va`, `catvrs`):
+`--ids-file` a file of ids). On a local copy of the 1.2 line's 2026-11 full bundle, this selection took about 9
+minutes, including the first `uvx` install and hashing the file. The mini-bundle loads like the delta; this block
+continues from the Parquet blocks above (`scv_row`) and the model blocks (`va`, `catvrs`); its output is from the
+1.2 run:
 
 ```python
 with gzip.open("SCV001142520.json.gz", "rt") as f:
@@ -621,6 +633,7 @@ MODELS = {
     "variation": catvrs.CategoricalVariant, "evidenceLine": va.EvidenceLine,
     "scv": va.Statement, "vcv": va.Statement, "rcv": va.Statement,
 }
+PLAIN_JSON = ("propositionClinvarCustom", "changeEvent")  # ClinVar-GKM's own classes: no library class
 
 
 def model_for(section, record):
@@ -631,7 +644,7 @@ def model_for(section, record):
 
 tally = Counter()
 for section, records in bundle.items():
-    if isinstance(records, dict) and section != "propositionClinvarCustom":  # plain JSON, no library class
+    if isinstance(records, dict) and section not in PLAIN_JSON:
         for record in records.values():
             dumped = model_for(section, record)(**record).model_dump(mode="json", exclude_none=True)
             tally[section, "identical" if dumped == record else "differs"] += 1
@@ -651,8 +664,9 @@ submitter                         identical    10
 propositionPathogenicity          identical  3399
 evidenceLine                      identical  6064
 scv                               differs   17562
-vcv                               identical  2941
-rcv                               identical  2548
+vcv                               differs    2951
+rcv                               differs    2413
+rcv                               identical   135
 ```
 
 Every record comes back identical except for one field:
@@ -669,8 +683,9 @@ Every record comes back identical except for one field:
     2026-11-14 -> 2026-11-14T00:00:00
     ```
 
-    Every SCV has contribution dates, so every SCV differs in those fields only. Compare dates by their
-    first ten characters, or restore them after dumping.
+    Every SCV has contribution dates, and from 1.3.0 every VCV and most RCVs do too (2,413 of the delta's
+    2,548), so each of those differs in those fields only. Compare dates by their first ten characters, or
+    restore them after dumping.
 
 The same sweep over the 1.1.0 sample sub-bundle (`nch-igm-bundle.json.gz`) gives the same result: every SCV
 differs only in contribution dates, and every other record, apart from the plain-JSON custom propositions, is

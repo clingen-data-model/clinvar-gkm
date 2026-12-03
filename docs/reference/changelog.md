@@ -5,7 +5,7 @@ A running record of every schema change and data re-release on the 1.x line. See
 [GitHub Releases](https://github.com/clingen-data-model/clinvar-gkm/releases) page for the
 tagged source of each.
 
-## Unreleased: 1.3.0
+## 1.3.0 — 2026-12-03 { #130 }
 
 The bundle schema moves **`1.2.0 → 1.3.0`**, a **MINOR** release of corrections, with new optional fields that say
 which release a bundle holds and what changed in it.
