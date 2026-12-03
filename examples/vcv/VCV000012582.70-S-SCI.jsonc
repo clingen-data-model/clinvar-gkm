@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:10532": {
       "aliases": [
@@ -663,7 +666,7 @@
     }
   },
   "evidenceLine": {
-    "VCV000012582.69-S-SCI-CP-T1.contributing": {
+    "VCV000012582.70-S-SCI-CP-T1.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV007105405.1",
@@ -674,7 +677,7 @@
         "#/scv/clinvar.submission:SCV007105432.1",
         "#/scv/clinvar.submission:SCV007105520.1"
       ],
-      "id": "VCV000012582.69-S-SCI-CP-T1.contributing",
+      "id": "VCV000012582.70-S-SCI-CP-T1.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -682,14 +685,14 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-SCI-CP-T2.contributing": {
+    "VCV000012582.70-S-SCI-CP-T2.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV007105413.1",
         "#/scv/clinvar.submission:SCV007105418.1",
         "#/scv/clinvar.submission:SCV007105434.1"
       ],
-      "id": "VCV000012582.69-S-SCI-CP-T2.contributing",
+      "id": "VCV000012582.70-S-SCI-CP-T2.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -697,12 +700,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-SCI-CP.contributing": {
+    "VCV000012582.70-S-SCI-CP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-S-SCI-CP-T1"
+        "#/vcv/VCV000012582.70-S-SCI-CP-T1"
       ],
-      "id": "VCV000012582.69-S-SCI-CP.contributing",
+      "id": "VCV000012582.70-S-SCI-CP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -710,12 +713,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-SCI-CP.non-contributing": {
+    "VCV000012582.70-S-SCI-CP.non-contributing": {
       "directionOfEvidenceProvided": "neutral",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-S-SCI-CP-T2"
+        "#/vcv/VCV000012582.70-S-SCI-CP-T2"
       ],
-      "id": "VCV000012582.69-S-SCI-CP.non-contributing",
+      "id": "VCV000012582.70-S-SCI-CP.non-contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Non-contributing",
@@ -723,12 +726,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-SCI-NOCP-T1.contributing": {
+    "VCV000012582.70-S-SCI-NOCP-T1.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV006076878.1"
       ],
-      "id": "VCV000012582.69-S-SCI-NOCP-T1.contributing",
+      "id": "VCV000012582.70-S-SCI-NOCP-T1.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -736,12 +739,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-SCI-NOCP.contributing": {
+    "VCV000012582.70-S-SCI-NOCP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-S-SCI-NOCP-T1"
+        "#/vcv/VCV000012582.70-S-SCI-NOCP-T1"
       ],
-      "id": "VCV000012582.69-S-SCI-NOCP.contributing",
+      "id": "VCV000012582.70-S-SCI-NOCP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -749,12 +752,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-SCI.contributing": {
+    "VCV000012582.70-S-SCI.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-S-SCI-CP"
+        "#/vcv/VCV000012582.70-S-SCI-CP"
       ],
-      "id": "VCV000012582.69-S-SCI.contributing",
+      "id": "VCV000012582.70-S-SCI.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -762,12 +765,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-SCI.non-contributing": {
+    "VCV000012582.70-S-SCI.non-contributing": {
       "directionOfEvidenceProvided": "neutral",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-S-SCI-NOCP"
+        "#/vcv/VCV000012582.70-S-SCI-NOCP"
       ],
-      "id": "VCV000012582.69-S-SCI.non-contributing",
+      "id": "VCV000012582.70-S-SCI.non-contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Non-contributing",
@@ -777,22 +780,44 @@
     }
   },
   "vcv": {
-    "VCV000012582.69-S-SCI": {
+    "VCV000012582.70-S-SCI": {
       "classification": {
         "conceptType": "Classification",
         "name": "Tier I (Strong)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
-      "direction": "supports",
-      "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-SCI.contributing",
-        "#/evidenceLine/VCV000012582.69-S-SCI.non-contributing"
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-04-08",
+          "type": "Contribution"
+        }
       ],
-      "id": "VCV000012582.69-S-SCI",
+      "direction": "supports",
+      "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        }
+      ],
+      "hasEvidenceLines": [
+        "#/evidenceLine/VCV000012582.70-S-SCI.contributing",
+        "#/evidenceLine/VCV000012582.70-S-SCI.non-contributing"
+      ],
+      "id": "VCV000012582.70-S-SCI",
       "proposition": "#/propositionSomaticClinicalImpact/VCV000012582-S-SCI",
       "quality": {
         "conceptType": "Quality",
@@ -806,22 +831,44 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-S-SCI-CP": {
+    "VCV000012582.70-S-SCI-CP": {
       "classification": {
         "conceptType": "Classification",
         "name": "Tier I (Strong)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
-      "direction": "supports",
-      "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-SCI-CP.contributing",
-        "#/evidenceLine/VCV000012582.69-S-SCI-CP.non-contributing"
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-04-08",
+          "type": "Contribution"
+        }
       ],
-      "id": "VCV000012582.69-S-SCI-CP",
+      "direction": "supports",
+      "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        }
+      ],
+      "hasEvidenceLines": [
+        "#/evidenceLine/VCV000012582.70-S-SCI-CP.contributing",
+        "#/evidenceLine/VCV000012582.70-S-SCI-CP.non-contributing"
+      ],
+      "id": "VCV000012582.70-S-SCI-CP",
       "proposition": "#/propositionSomaticClinicalImpact/VCV000012582-S-SCI-CP",
       "quality": {
         "conceptType": "Quality",
@@ -835,27 +882,47 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-S-SCI-CP-T1": {
+    "VCV000012582.70-S-SCI-CP-T1": {
       "classification": {
         "conceptType": "Classification",
         "name": "Tier I (Strong)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-04-08",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, single submitter"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-SCI-CP-T1.contributing"
+        "#/evidenceLine/VCV000012582.70-S-SCI-CP-T1.contributing"
       ],
-      "id": "VCV000012582.69-S-SCI-CP-T1",
+      "id": "VCV000012582.70-S-SCI-CP-T1",
       "proposition": "#/propositionSomaticClinicalImpact/VCV000012582-S-SCI-CP-T1",
       "quality": {
         "conceptType": "Quality",
@@ -869,27 +936,47 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-S-SCI-CP-T2": {
+    "VCV000012582.70-S-SCI-CP-T2": {
       "classification": {
         "conceptType": "Classification",
         "name": "Tier II (Potential)",
         "primaryCoding": {
-          "code": "tier 2",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier ii",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-04-08",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, single submitter"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-SCI-CP-T2.contributing"
+        "#/evidenceLine/VCV000012582.70-S-SCI-CP-T2.contributing"
       ],
-      "id": "VCV000012582.69-S-SCI-CP-T2",
+      "id": "VCV000012582.70-S-SCI-CP-T2",
       "proposition": "#/propositionSomaticClinicalImpact/VCV000012582-S-SCI-CP-T2",
       "quality": {
         "conceptType": "Quality",
@@ -903,21 +990,43 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-S-SCI-NOCP": {
+    "VCV000012582.70-S-SCI-NOCP": {
       "classification": {
         "conceptType": "Classification",
         "name": "Tier I (Strong)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
-      "direction": "supports",
-      "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-SCI-NOCP.contributing"
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-04-08",
+          "type": "Contribution"
+        }
       ],
-      "id": "VCV000012582.69-S-SCI-NOCP",
+      "direction": "supports",
+      "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        }
+      ],
+      "hasEvidenceLines": [
+        "#/evidenceLine/VCV000012582.70-S-SCI-NOCP.contributing"
+      ],
+      "id": "VCV000012582.70-S-SCI-NOCP",
       "proposition": "#/propositionSomaticClinicalImpact/VCV000012582-S-SCI-NOCP",
       "quality": {
         "conceptType": "Quality",
@@ -931,27 +1040,47 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-S-SCI-NOCP-T1": {
+    "VCV000012582.70-S-SCI-NOCP-T1": {
       "classification": {
         "conceptType": "Classification",
         "name": "Tier I (Strong)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-04-08",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-SCI-NOCP-T1.contributing"
+        "#/evidenceLine/VCV000012582.70-S-SCI-NOCP-T1.contributing"
       ],
-      "id": "VCV000012582.69-S-SCI-NOCP-T1",
+      "id": "VCV000012582.70-S-SCI-NOCP-T1",
       "proposition": "#/propositionSomaticClinicalImpact/VCV000012582-S-SCI-NOCP-T1",
       "quality": {
         "conceptType": "Quality",

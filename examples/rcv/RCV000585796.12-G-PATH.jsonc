@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:4617": {
       "aliases": [
@@ -166,8 +169,23 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-11-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV000585796"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "12"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, single submitter"
@@ -201,8 +219,23 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-11-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV000585796"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "12"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, single submitter"
@@ -235,8 +268,23 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-11-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV000585796"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "12"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"

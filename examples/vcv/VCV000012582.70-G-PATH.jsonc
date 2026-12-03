@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:11277": {
       "aliases": [
@@ -1616,7 +1619,7 @@
     }
   },
   "evidenceLine": {
-    "VCV000012582.69-G-PATH-CP.contributing": {
+    "VCV000012582.70-G-PATH-CP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV000329383.7",
@@ -1625,7 +1628,7 @@
         "#/scv/clinvar.submission:SCV002318898.4",
         "#/scv/clinvar.submission:SCV002525678.1",
         "#/scv/clinvar.submission:SCV002601600.1",
-        "#/scv/clinvar.submission:SCV002821689.27",
+        "#/scv/clinvar.submission:SCV002821689.28",
         "#/scv/clinvar.submission:SCV004176950.1",
         "#/scv/clinvar.submission:SCV005023563.1",
         "#/scv/clinvar.submission:SCV005044128.1",
@@ -1635,7 +1638,7 @@
         "#/scv/clinvar.submission:SCV007538136.1",
         "#/scv/clinvar.submission:SCV007771141.1"
       ],
-      "id": "VCV000012582.69-G-PATH-CP.contributing",
+      "id": "VCV000012582.70-G-PATH-CP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -1643,7 +1646,7 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-G-PATH-NOCP.contributing": {
+    "VCV000012582.70-G-PATH-NOCP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV000033658.6",
@@ -1667,7 +1670,7 @@
         "#/scv/clinvar.submission:SCV001739511.1",
         "#/scv/clinvar.submission:SCV007591183.1"
       ],
-      "id": "VCV000012582.69-G-PATH-NOCP.contributing",
+      "id": "VCV000012582.70-G-PATH-NOCP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -1675,12 +1678,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-G-PATH.contributing": {
+    "VCV000012582.70-G-PATH.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-G-PATH-CP"
+        "#/vcv/VCV000012582.70-G-PATH-CP"
       ],
-      "id": "VCV000012582.69-G-PATH.contributing",
+      "id": "VCV000012582.70-G-PATH.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -1688,12 +1691,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-G-PATH.non-contributing": {
+    "VCV000012582.70-G-PATH.non-contributing": {
       "directionOfEvidenceProvided": "neutral",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-G-PATH-NOCP"
+        "#/vcv/VCV000012582.70-G-PATH-NOCP"
       ],
-      "id": "VCV000012582.69-G-PATH.non-contributing",
+      "id": "VCV000012582.70-G-PATH.non-contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Non-contributing",
@@ -1703,7 +1706,7 @@
     }
   },
   "vcv": {
-    "VCV000012582.69-G-PATH": {
+    "VCV000012582.70-G-PATH": {
       "classification": {
         "conceptType": "Classification",
         "name": "Pathogenic/Likely pathogenic",
@@ -1713,18 +1716,38 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2026-01-23",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, multiple submitters, no conflicts"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-G-PATH.contributing",
-        "#/evidenceLine/VCV000012582.69-G-PATH.non-contributing"
+        "#/evidenceLine/VCV000012582.70-G-PATH.contributing",
+        "#/evidenceLine/VCV000012582.70-G-PATH.non-contributing"
       ],
-      "id": "VCV000012582.69-G-PATH",
+      "id": "VCV000012582.70-G-PATH",
       "proposition": "#/propositionPathogenicity/VCV000012582-G-PATH",
       "quality": {
         "conceptType": "Quality",
@@ -1733,7 +1756,7 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-G-PATH-CP": {
+    "VCV000012582.70-G-PATH-CP": {
       "classification": {
         "conceptType": "Classification",
         "name": "Pathogenic/Likely pathogenic",
@@ -1743,17 +1766,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2026-01-23",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, multiple submitters, no conflicts"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-G-PATH-CP.contributing"
+        "#/evidenceLine/VCV000012582.70-G-PATH-CP.contributing"
       ],
-      "id": "VCV000012582.69-G-PATH-CP",
+      "id": "VCV000012582.70-G-PATH-CP",
       "proposition": "#/propositionPathogenicity/VCV000012582-G-PATH-CP",
       "quality": {
         "conceptType": "Quality",
@@ -1762,7 +1805,7 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-G-PATH-NOCP": {
+    "VCV000012582.70-G-PATH-NOCP": {
       "classification": {
         "conceptType": "Classification",
         "name": "Pathogenic/Likely pathogenic",
@@ -1772,17 +1815,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2026-01-23",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-G-PATH-NOCP.contributing"
+        "#/evidenceLine/VCV000012582.70-G-PATH-NOCP.contributing"
       ],
-      "id": "VCV000012582.69-G-PATH-NOCP",
+      "id": "VCV000012582.70-G-PATH-NOCP",
       "proposition": "#/propositionPathogenicity/VCV000012582-G-PATH-NOCP",
       "quality": {
         "conceptType": "Quality",

@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:42004": {
       "aliases": [
@@ -107,8 +110,23 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2019-10-14",
+          "type": "Contribution"
+        }
+      ],
       "direction": "neutral",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV001781420"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "15"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, conflicting classifications"
@@ -142,8 +160,23 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2019-10-14",
+          "type": "Contribution"
+        }
+      ],
       "direction": "neutral",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV001781420"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "15"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, conflicting classifications"
