@@ -30,22 +30,23 @@ from the published JSON bundle. You can run the same tool yourself to:
       with 0.6.14), [pipx](https://pipx.pypa.io/stable/), or `pip` in a virtual environment of your own. See
       [Install](#install).
     - **bash or zsh.** The commands work in both, on macOS and Linux.
-    - **A bundle.** The examples read the **2026-11-15 weekly delta**,
-      `clinvar-gkm-delta_2026-1115.json.gz` (5 MB, 39,062 records), downloaded in
+    - **A bundle.** The examples read the 1.3 line's **2026-11-15 weekly delta**,
+      `clinvar-gkm-delta_2026-1115.json.gz` (6 MB, 62,343 records), downloaded in
       [Build the tables](#build-the-tables). The full-bundle examples read the newest monthly,
-      `clinvar-gkm_00-latest.json.gz` (4.9 GB compressed), from [Monthly Full Bundles](../data-access/monthly-full.md).
-    - **Resources.** Every command on the delta finishes in under 15 s with under 2 GB of memory. A full-bundle
-      `build` takes about 3.5 hours on a 16 GB machine (10 GiB of memory, about 30 GB of free disk), or 40
-      minutes on a large one ([A full bundle](#a-full-bundle)); a full-bundle `select` streams, taking about 11
-      minutes and under 100 MB of memory.
+      `clinvar-gkm_00-latest.json.gz` (5.3 GB compressed), from [Monthly Full Bundles](../data-access/monthly-full.md).
+    - **Resources.** Every command on the delta finishes in under 15 s with under 2 GB of memory. Measured on the
+      1.2 line's full bundles (4.9 GB), a full-bundle `build` takes about 3.5 hours on a 16 GB machine (10 GiB of
+      memory, about 30 GB of free disk), or 40 minutes on a large one ([A full bundle](#a-full-bundle)); a
+      full-bundle `select` streams, taking about 11 minutes and under 100 MB of memory.
     - Run every command from one working directory: later blocks read the files earlier blocks write.
 
 !!! info "Measured runs"
     Every command on this page was run with `gkm-bundle-parquet` 2.0.0 from PyPI, on an Apple M2 Pro laptop
-    (16 GB of memory, 10 cores), against the published **2026-11-15 weekly delta**
-    (`v1/1.2/deltas/clinvar-gkm-delta_2026-1115.json.gz`, 5 MB, 39,062 records). The output quoted is the real
-    output. Figures for a **full** bundle come from a 16 GB cloud machine and the tool's own release measurements
-    ([A full bundle](#a-full-bundle)), except the full-bundle `select` and the
+    (16 GB of memory, 10 cores), on 2026-12-03, against the published 1.3 **2026-11-15 weekly delta**
+    (`v1/1.3/deltas/clinvar-gkm-delta_2026-1115.json.gz`, 6 MB, 62,343 records). The output quoted is the real
+    output. Figures for a **full** bundle were measured on the **1.2 line** (schema 1.2.0, full bundles of 4.9 GB)
+    and not rerun for 1.3, whose full bundles are about 5.3 GB: they come from a 16 GB cloud machine and the
+    tool's own release measurements ([A full bundle](#a-full-bundle)), except the full-bundle `select` and the
     [weekly replay](#rebuild-a-weeks-full-bundle), which were run on this laptop.
 
 ---
@@ -101,6 +102,7 @@ own `schema_version`, and `--version-property schema_version`:
 
 | Bundle `schema_version` | `--bundle-schema` |
 | --- | --- |
+| `1.3.0` (line `v1/1.3/`) | `https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json` |
 | `1.2.0` (line `v1/1.2/`) | `https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json` |
 | `1.1.0` (line `v1/1.1/`) | `https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json` |
 
@@ -108,10 +110,13 @@ The tool fetches the schema and every schema it references once, and caches them
 (`~/.cache/gkm-bundle-parquet/`). A schema-set directory works too, for
 [offline use](#offline-schema-set).
 
-- **A 1.2.0 bundle gives exactly the tables this guide documents.** Its schema narrows ClinVar-GKM's classes and
-  declares the target table of most references, so nearly every value gets a typed column: 146 top-level columns
-  over the 20 tables. `generate` lists the 51 positions it keeps as JSON text, mostly extensions nested inside
-  extensions.
+- **A 1.3.0 bundle gives exactly the tables this guide documents.** Its schema narrows ClinVar-GKM's classes and
+  declares the target table of most references, so nearly every value gets a typed column: 160 top-level columns
+  over the 22 tables (one per section, `changeEvent` among them, and `root_values`, which holds the bundle's root
+  values such as `release` and `kind`). `generate` lists the 53 positions it keeps as JSON text, mostly extensions
+  nested inside extensions.
+- **A 1.2.0 bundle**, built with the 1.2.0 schema, gives 20 tables (146 top-level columns): no `changeEvent` and
+  no `root_values`.
 - **A 1.1.0 bundle gives wider tables.** Its schema leaves many classes open, so the 1.1.0 2026-10-31 delta
   (495,547 records) built with the 1.1.0 schema has 339 top-level columns, and `generate` lists 181 JSON-text
   positions. The records are the same;
@@ -123,7 +128,7 @@ zsh, where a plain string variable would reach the tool as one argument. Set it 
 other blocks in:
 
 ```bash
-P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
+P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
 ```
 
 ### Work offline with a schema set { #offline-schema-set }
@@ -135,22 +140,22 @@ PyPI package; `uvx --from` runs it with the tool's own libraries):
 ```bash
 curl -fsSO https://raw.githubusercontent.com/clingen-data-model/gkm-bundle-parquet/v2.0.0/scripts/vendor-schemas.py
 uvx --from gkm-bundle-parquet==2.0.0 python vendor-schemas.py \
-    https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json clinvar-gkm-1.2.0-schemas/
+    https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json clinvar-gkm-1.3.0-schemas/
 ```
 
 ```text
-clinvar-gkm-1.2.0-schemas: 143 files, schema set sha256 3b3920180d08f3343d7466ce55bbcb95f5cbc467c505a4e03797b8f3c48d6798
+clinvar-gkm-1.3.0-schemas: 149 files, schema set sha256 a44b2411d34321869e7407f0c79afb7ab9f5ea50fb243cc0a660d8be8579e44f
 ```
 
 Then pass the directory as `--bundle-schema`; the tool reads it with no network:
 
 ```bash
-P_OFFLINE=(--bundle-schema clinvar-gkm-1.2.0-schemas/ --version-property schema_version)
+P_OFFLINE=(--bundle-schema clinvar-gkm-1.3.0-schemas/ --version-property schema_version)
 ```
 
 Use `"${P_OFFLINE[@]}"` wherever this page writes `"${P[@]}"`. The schema set sha256 is the same as the URL's, so
 the tables are the same: built from the 2026-11-15 delta with the network blocked and an empty schema cache, all
-20 files had the same sha256 as the build from the URL. On a machine without a network, the tool must already be
+22 files had the same sha256 as the build from the URL. On a machine without a network, the tool must already be
 installed there too.
 
 ---
@@ -162,9 +167,11 @@ this page reads it. Its path changes when its month ends (it moves to `deltas/20
 up in the line's `index.json`:
 
 ```bash
-DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
 import json, sys
-print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))')
+index = json.load(sys.stdin)
+deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]
+print(next(d["bundle"]["path"] for d in deltas if d["release"] == "2026-11-15"))')
 curl -fO "https://data.clinvar-gkm.org/${DELTA}"
 curl -fO "https://data.clinvar-gkm.org/${DELTA}.sha256"
 ```
@@ -177,24 +184,27 @@ uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1115.json.gz "$
 ```
 
 ```text
-built 20 table(s) of spec sections 2.0, 39062 rows
-  sequenceReference                               0  e3e7d2b96baf
-  location                                      176  8b17d4d0e861
-  allele                                        230  dbc7056a155d
+built 22 table(s) of spec sections 2.0, 62347 rows
+  sequenceReference                               0  c3b241b72cd1
+  location                                      176  8e0266243c61
+  allele                                        230  a951dab42ce4
   …
-  propositionPathogenicity                     3399  4f59dd9944fe
+  propositionPathogenicity                     3399  95fccde506d8
   …
-  evidenceLine                                 6064  038fd5c573b3
-  scv                                         17562  333222b90a40
-  vcv                                          2941  ca684960ee57
-  rcv                                          2548  b7796596ea52
+  evidenceLine                                 6064  b9a6de767ce6
+  scv                                         17562  481f779f0bf3
+  vcv                                          2951  ed548edc4adb
+  rcv                                          2548  8a96c6c55f19
+  changeEvent                                 23271  f9ff0f359657
+  root_values                                     4  6c19638e129e
 manifest: parquet/manifest.json
 ```
 
 The last column is the start of each file's sha256. Progress lines go to stderr. A delta holds only the records
-that changed that week, so some tables are empty.
+that changed that week, so some tables are empty. `root_values` holds the delta's four root values (`release`,
+`line`, `kind`, `baseline_release`), so the 62,347 rows are the 62,343 records and those four.
 
-On the delta: **9 s**, 1.9 GB peak memory, 5 MB of output (20 tables, `manifest.json`, `table-spec.json`).
+On the delta: **9 s**, 1.8 GB peak memory, 6 MB of output (22 tables, `manifest.json`, `table-spec.json`).
 
 - **The bundle's checksum.** Pass `--sha256 <hex>`, or keep the published `<file>.sha256` sidecar beside the
   bundle and the tool checks it. A bundle URL works as `--full` too; it is streamed.
@@ -202,15 +212,17 @@ On the delta: **9 s**, 1.9 GB peak memory, 5 MB of output (20 tables, `manifest.
   source record. A difference stops the build; nothing is dropped silently.
 - **What you get is the published layout.** The same bundle and schema give the same tables and the same
   `table_spec_sha256` as the published set.
-- **Only some tables.** `--tables submitter,scv` builds only those tables (on the delta: 4 s, 1.0 GB peak
+- **Only some tables.** `--tables submitter,scv` builds only those tables (on the delta: 3 s, 1.3 GB peak
   memory). Such a set is for querying: `verify` reports the other tables missing, and `rebuild` and
   `verify --roundtrip` need every table.
 
 ### A full bundle
 
-To build the tables of a whole release, pass a monthly or weekly full bundle (about 4.9 GB compressed; 91,973,603
-records in the 2026-11-15 weekly full), such as `clinvar-gkm_00-latest.json.gz` from
-[Monthly Full Bundles](../data-access/monthly-full.md). It builds on a 16 GB machine; more memory makes it faster.
+To build the tables of a whole release, pass a monthly or weekly full bundle (about 5.3 GB compressed; 92,959,771
+records in the 1.3 line's 2026-11-29 weekly full, from which the published Parquet is built), such as
+`clinvar-gkm_00-latest.json.gz` from [Monthly Full Bundles](../data-access/monthly-full.md). It builds on a 16 GB
+machine; more memory makes it faster. The figures below were measured on the **1.2 line**, whose full bundles are
+about 9% smaller (4.9 GB, 20 sections), and were not rerun for 1.3.
 
 | Command | 16 GB machine | 128 GiB machine |
 | --- | ---: | ---: |
@@ -221,21 +233,23 @@ records in the 2026-11-15 weekly full), such as `clinvar-gkm_00-latest.json.gz` 
 | `validate` (`rs` engine) | | 11 min |
 
 The **16 GB machine** is a Google Cloud `e2-standard-4` (4 vCPUs, 16 GB of memory, SSD, Debian 12), building the
-2026-11-15 weekly full on 2026-11-22 with the defaults and a `--work-dir`. The same command for the newest monthly
-(replace `/big/disk/tmp` with a directory on a disk with about 30 GB free):
+1.2 line's 2026-11-15 weekly full on 2026-11-22 with the defaults and a `--work-dir`. The same command for the
+newest monthly (replace `/big/disk/tmp` with a directory on a disk with about 30 GB free):
 
 ```bash
 uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm_00-latest.json.gz "${P[@]}" --out parquet-full/ \
     --work-dir /big/disk/tmp
 ```
 
-All 20 tables were written, with no `--threads 1` needed. The machine as a whole peaked at 11.3 GiB used, with no
-swap. The round trip was stopped after 2 hours, still running, when the measurement ended. The **128 GiB machine**
-figures are the tool maintainers' own, on a 16-core cloud machine, for the 2026-10-31 full relabelled as 1.2.0.
+All 20 tables of the 1.2.0 schema were written, with no `--threads 1` needed. The machine as a whole peaked at
+11.3 GiB used, with no swap. The round trip was stopped after 2 hours, still running, when the measurement ended.
+The **128 GiB machine** figures are the tool maintainers' own, on a 16-core cloud machine, for the 2026-10-31 full
+relabelled as 1.2.0.
 
-The output is 4.6 GB. **Disk:** the staged records and DuckDB's spill files go to `--work-dir` (default: beside
-`--out`); on the 16 GB machine they peaked at 24 GiB beside the bundle, so plan for about 30 GB free there plus the
-bundle and the output. `validate` was also run on the laptop, on a full bundle: 24 minutes, with 0 failing records
+The output was 4.6 GB (the published 1.3 set for 2026-11-29, 22 files, is 4.7 GB). **Disk:** the staged records
+and DuckDB's spill files go to `--work-dir` (default: beside `--out`); on the 16 GB machine they peaked at 24 GiB
+beside the bundle, so plan for about 30 GB free there plus the bundle and the output. `validate` was also run on
+the laptop, on a 1.2 full bundle: 24 minutes, with 0 failing records
 (see [Parquet for one weekly release](#parquet-for-one-weekly-release)).
 
 **Memory.** Without `--memory-limit`, the tool gives DuckDB half the memory the process may use (the machine's, or
@@ -254,8 +268,8 @@ you need only part of a release, cut a mini-bundle instead.
 
 | The week | How |
 | --- | --- |
-| The newest release | Already published at `v1/1.2/parquet/`; see [Parquet Files](../data-access/parquet.md) |
-| A week in the current month | Download its weekly full from `v1/1.2/weekly/` ([Weekly Full Bundles](../data-access/weekly-full.md)) and `build --full` it |
+| The newest release | Already published at `v1/1.3/parquet/`; see [Parquet Files](../data-access/parquet.md) |
+| A week in the current month | Download its weekly full from `v1/1.3/weekly/` ([Weekly Full Bundles](../data-access/weekly-full.md)) and `build --full` it |
 | Any earlier week | Rebuild that week's full bundle from a monthly plus deltas (below), then `build --full` it |
 
 Building any full bundle takes about 3.5 hours on a 16 GB machine, or 40 minutes on a large one
@@ -269,15 +283,15 @@ Weekly fulls are kept only for the current month. For an earlier week, download
 (3.9 or later, standard library), in bash or zsh:
 
 ```bash
-curl -fsSO --retry 5 https://clinvar-gkm.org/1.2/assets/scripts/replay-bundle.py
+curl -fsSO --retry 5 https://clinvar-gkm.org/1.3/assets/scripts/replay-bundle.py
 python3 replay-bundle.py --release 2026-11-15 --plan
 ```
 
 ```text
-line v1/1.2, release 2026-11-15
-  monthly clinvar-gkm_2026-11.json.gz (source_release 2026-10-31, 4,881,641,096 bytes)
-  delta   clinvar-gkm-delta_2026-1108.json.gz (60,824,851 bytes)
-  delta   clinvar-gkm-delta_2026-1115.json.gz (5,355,360 bytes)
+line v1/1.3, release 2026-11-15
+  monthly clinvar-gkm_2026-11.json.gz (source_release 2026-10-31, 5,281,673,620 bytes)
+  delta   clinvar-gkm-delta_2026-1108.json.gz (91,740,836 bytes)
+  delta   clinvar-gkm-delta_2026-1115.json.gz (5,823,269 bytes)
 ```
 
 `--plan` lists what it would use and stops. Without it, the script downloads them and writes the week's bundle:
@@ -299,18 +313,25 @@ What it does:
   deletes (from its manifest) and then its records. It then streams the monthly once: a record a delta replaced
   is written from the delta, a deleted one is dropped, any other is copied as it is, and each section ends with
   the deltas' new records.
+- **It checks the roots.** In a 1.3 bundle the root says `release`, `line` and `kind`: the monthly must say
+  `kind: full`, and each delta `kind: delta`, with the `release` and `baseline_release` its manifest names.
 - **It writes the published layout.** The result, `clinvar-gkm_2026-1115.replayed.json.gz`, has the same
-  one-record-per-line layout and `schema_version` as the published bundles, and a `.sha256` sidecar beside it.
+  one-record-per-line layout and `schema_version` as the published bundles, and a `.sha256` sidecar beside it. Its
+  root is a full's: the week's `release`, `kind: full` and no `baseline_release`.
 
-Measured on the laptop, rebuilding 2026-11-15 from the 2026-11 monthly and the 2026-11-08 and 2026-11-15 deltas
-(1,818,764 records and 1,669,779 deletes): **7.6 minutes** in an empty folder, downloads included (6.4 minutes
-with the monthly already there), 2.2 GB peak memory, a 4.9 GB bundle of 91,973,603 records. Both runs wrote the
-same bytes (sha256 `876b41ec…`): the output doesn't depend on the run.
+Measured on the laptop **on the 1.2 line** (the 1.3 replay downloads a 5.3 GB monthly and writes a 5.3 GB
+bundle, and was not rerun for this page), rebuilding 2026-11-15 from that line's 2026-11 monthly and its
+2026-11-08 and 2026-11-15 deltas (1,818,764 records and 1,669,779 deletes): **7.6 minutes** in an empty folder,
+downloads included (6.4 minutes with the monthly already there), 2.2 GB peak memory, a 4.9 GB bundle of
+91,973,603 records. Both runs wrote the same bytes (sha256 `876b41ec…`): the output doesn't depend on the run.
 
-**It matches the published weekly full.** Compared with `v1/1.2/weekly/clinvar-gkm_2026-1115.json.gz` section by
-section, by the record count and the sum of the sha256 of every record line (its key and its text, so the order
-of records doesn't matter), all 20 sections are equal: every record of the rebuilt bundle has the published
-record's exact text. Only the order of the records within a section differs. And the tool reads it:
+**It matched the published weekly full.** On the 1.2 line, compared with that line's weekly full of 2026-11-15
+(deleted since, as every weekly full is when its month ends) section by section, by the record count and the sum
+of the sha256 of every record line (its key and its text, so the order of records doesn't matter), all 20
+sections were equal: every record of the rebuilt bundle had the published record's exact text. Only the order of
+the records within a section differed. The same comparison for a 1.3 week needs its weekly full while it is still
+published (the current month only) beside the replayed bundle, two 5.3 GB files; it wasn't run for this page.
+And the tool read it (the 1.2 run's output):
 
 ```bash
 uvx gkm-bundle-parquet@2.0.0 validate clinvar-gkm_2026-1115.replayed.json.gz "${P[@]}"
@@ -326,8 +347,9 @@ records: 91,973,603  failing: 0  (1,438.0 s)
 PASS
 ```
 
-Then build it, as for any full bundle ([A full bundle](#a-full-bundle); not run on the replayed file for this page,
-which holds the same records as the weekly full measured there):
+A replayed 1.3 bundle has a full's root, so `validate` reports no root failures on it, unlike a delta
+([Validate a bundle](#validate-a-bundle)). Then build it, as for any full bundle ([A full bundle](#a-full-bundle);
+not run on a replayed file for this page):
 
 ```bash
 uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm_2026-1115.replayed.json.gz "${P[@]}" --out parquet-2026-1115/
@@ -382,7 +404,7 @@ uvx gkm-bundle-parquet@2.0.0 select --full clinvar-gkm-delta_2026-1115.json.gz "
 ```
 
 ```text
-selected 219 record(s) in 5 section(s) from clinvar-gkm-delta_2026-1115.json.gz: leukodystrophy-ep.json.gz (17718 bytes, sha256 989c64af…)
+selected 219 record(s) in 5 section(s) from clinvar-gkm-delta_2026-1115.json.gz: leukodystrophy-ep.json.gz (18282 bytes, sha256 0e69632c…)
   submitter                                       1
   evidenceLine                                   73
   scv                                            72
@@ -412,8 +434,8 @@ uvx gkm-bundle-parquet@2.0.0 select --full clinvar-gkm_00-latest.json.gz "${P[@]
 (depth 2). To add what those statements point to (submitters, conditions, the VRS records), run a second
 selection from the statements with `--follow out`, for example `--driver vcv --ids-file vcv-ids.txt --follow out`.
 
-Run on this laptop against the `2026-11` monthly (4.9 GB): **11 min**, two passes over the file, under 100 MB
-of memory, 336 records. A selection streams the bundle, so it needs neither the memory nor
+Run on this laptop against the 1.2 line's `2026-11` monthly (4.9 GB): **11 min**, two passes over the file, under
+100 MB of memory, 336 records. A selection streams the bundle, so it needs neither the memory nor
 the disk of a full build.
 
 ### One gene's variants
@@ -446,11 +468,13 @@ uvx gkm-bundle-parquet@2.0.0 select --full clinvar-gkm-delta_2026-1115.json.gz "
 ```
 
 ```text
-selected 2242 record(s) in 1 section(s) from clinvar-gkm-delta_2026-1115.json.gz: pathogenic-scvs.json.gz (491629 bytes, sha256 2253d30d…)
+selected 2242 record(s) in 1 section(s) from clinvar-gkm-delta_2026-1115.json.gz: pathogenic-scvs.json.gz (489127 bytes, sha256 7515efef…)
   scv                                          2242
 ```
 
-**2 s**, 0.45 GB peak memory. The result is a bundle with one section; `validate` passes it.
+**1 s**, 0.4 GB peak memory. The result is a bundle with one section. A mini-bundle keeps its source's root
+values, so this one has the delta's: `validate` passes all 2,242 records and reports the delta root's two
+failures described in [Validate a bundle](#validate-a-bundle).
 
 ### Tables straight from a selection
 
@@ -463,7 +487,7 @@ uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1115.json.gz "$
     --out leukodystrophy-ep/
 ```
 
-**3 s**, 0.3 GB peak memory, 264 KB of tables. Every file records the selection in its key-value metadata
+**3 s**, 0.3 GB peak memory, 231 KB of tables. Every file records the selection in its key-value metadata
 (`gkm_bundle_parquet.selection`), and so does `manifest.json`. `verify --bundle-recompute` checks such a set
 against its mini-bundle. `rebuild` refuses a set built with `--driver`; to get tables you can rebuild from,
 `select` the mini-bundle first and `build --full` it.
@@ -479,7 +503,7 @@ uvx gkm-bundle-parquet@2.0.0 rebuild parquet/ -o rebuilt.json.gz
 ```
 
 ```text
-rebuilt rebuilt.json.gz: bundle schema 1.2.0, 14 section(s), 39062 records, 68660443 bytes of text, records sha256 473016fd65cf2b61a81c04487597fa6f4b2a6cdea71ee694a14e6b518cb66927 (matches the manifest's records_sha256 and every section's section_records_sha256: record-identical to the source)
+rebuilt rebuilt.json.gz: bundle schema 1.3.0, 15 section(s), 62343 records, 76534553 bytes of text, records sha256 ae138414b3aaeac3c8afb685b6b1409ddb9b3daa41a3ca427195d7370adbc5ed (matches the manifest's records_sha256 and every section's section_records_sha256: record-identical to the source)
 ```
 
 **5 s**, 0.7 GB peak memory, a 4 MB bundle. It needs every table, `manifest.json` and `table-spec.json`, but neither the
@@ -511,7 +535,7 @@ verify pass: directory check: 0 problem(s); bundle recompute: 0 group(s) differ
 | Check | What it proves | Delta |
 | --- | --- | ---: |
 | `verify DIR` | every file matches the manifest's sha256 and row counts, and carries the expected metadata | < 1 s |
-| `--roundtrip` | the tables rebuild the bundle's records exactly | 6 s, 0.7 GB |
+| `--roundtrip` | the tables rebuild the bundle's records exactly | 7 s, 0.6 GB |
 | `--bundle-recompute` | every row and value equals what the bundle gives | 1 s, 0.2 GB |
 
 This is how the published set is checked before each upload, and how you can check a downloaded copy against
@@ -529,17 +553,30 @@ uvx gkm-bundle-parquet@2.0.0 validate clinvar-gkm-delta_2026-1115.json.gz "${P[@
 ```
 
 ```text
-bundle: clinvar-gkm-delta_2026-1115.json.gz (sha256 b370d385…, sidecar)
-version: 1.2.0; schema set sha256 3b392018…
+  FAIL kind: /: "baseline_release" is a required property
+  FAIL baseline_release: /: False schema does not allow "2026-11-08"
+bundle: clinvar-gkm-delta_2026-1115.json.gz (sha256 78468d22…, sidecar)
+version: 1.3.0; schema set sha256 a44b2411…
 engine: rs; 10 workers
   section                                records  failing cpu ms/rec  compile s
+  release                                      1        0      0.139        0.0
+  line                                         1        0      0.331        0.0
+  kind                                         1        1      0.770        0.0
+  baseline_release                             1        1      0.508        0.0
   …
-  scv                                     17,562        0      0.050        0.0
-  vcv                                      2,941        0      0.069        0.0
-  rcv                                      2,548        0      0.079        0.0
-records: 39,062  failing: 0  (3.7 s)
-PASS
+  scv                                     17,562        0      0.152        0.3
+  vcv                                      2,951        0      0.083        0.0
+  rcv                                      2,548        0      0.080        0.0
+  changeEvent                             23,271        0      0.007        0.0
+records: 62,347  failing: 2  (3.5 s)
+FAIL
 ```
+
+Every record passes. The two failures are the delta's root values, and they are the tool's, not the bundle's:
+`gkm-bundle-parquet` 2.0.0 checks each root value on its own, and the 1.3.0 bundle schema's rule for a delta root
+needs two of them at once (`"kind": "delta"` requires a `baseline_release`, and only a delta may have one). So
+`validate` exits 1 and prints `FAIL` on every 1.3.0 delta, and on every mini-bundle cut from one, with exactly
+these two failures. A full bundle's root (`kind: full`, no `baseline_release`) passes.
 
 **4 s** on the delta. `--failures bad.jsonl` writes each failing record's section, key and error paths. The
 default engine is `jsonschema-rs`; `--engine python` uses the GA4GH GKM Toolkit's validator instead (much
@@ -553,11 +590,11 @@ slower; install `gkm-bundle-parquet[reference]`). Validate a bundle against its 
 text or as an IRI without a declared target:
 
 ```bash
-uvx gkm-bundle-parquet@2.0.0 generate "${P[@]}" -o clinvar-gkm-1.2.0.columns.yaml
+uvx gkm-bundle-parquet@2.0.0 generate "${P[@]}" -o clinvar-gkm-1.3.0.columns.yaml
 ```
 
 ```yaml
-schema: "https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json"
+schema: "https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json"
 version_property: "schema_version"
 sections:
   sequenceReference: {type, name, extensions, refgetAccession, residueAlphabet, moleculeType}
@@ -569,19 +606,21 @@ sections:
 A column set you write yourself is a **projection** and must say `projection: <name>`. In 2.0.0 a projection can
 rename a column (`name as submitter_name`) and give a type to a position the schema leaves as JSON text, but it
 can't drop data: it must list every section, and the build stops on any record that holds a property no column
-covers. The 1.2.0 schema allows only what the pipeline writes, so a 1.2.0 column set has no column it can leave
+covers. The 1.3.0 schema allows only what the pipeline writes, so a 1.3.0 column set has no column it can leave
 out. On the 2026-11-15 delta, leaving `name` out of `submitter`, and leaving the `submitter` section out, stop the
 build with:
 
 ```text
-error: table submitter: query failed: Invalid Input Error: table submitter: record: key clinvar.submitter:509533: top-level field(s) no column covers: [name]
-error: schema …/1.2.0/clinvar-gkm-bundle.schema.json: section submitter: position (the record): the collection has no entry in the column set; the column set must list its properties
+gkm-bundle-parquet: error: table submitter: query failed: Invalid Input Error: table submitter: record: key clinvar.submitter:510896: top-level field(s) no column covers: [name]
+gkm-bundle-parquet: error: schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json: section submitter: position (the record): the collection has no entry in the column set; the column set must list its properties
 ```
 
 The [1.1.0 column set](previous-releases.md#the-110-column-set) has fewer columns than its default only because
 the 1.1.0 schema allows properties no 1.1 bundle holds. See
 [column-set-format.md](https://github.com/clingen-data-model/gkm-bundle-parquet/blob/main/docs/column-set-format.md).
-The published tables use no column set: they are the 1.2.0 schema's default.
+The published tables use no column set: they are the 1.3.0 schema's default. A default build of the 2026-11-15
+delta records the same `table_spec_sha256` (`663dd2c7…`) as the published 2026-11-29 set's manifest, and its 22
+tables have the published tables' columns and types, column for column.
 
 To get **fewer tables**, build with `--tables` ([Build the tables](#build-the-tables)). To get **fewer columns**,
 build the tables and copy the columns you want into a file of your own with DuckDB, as in

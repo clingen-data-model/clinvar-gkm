@@ -50,7 +50,8 @@ doesn't know. A JSON parser reading the whole file needs no change.
 
 No. Each version line holds bundles of one schema, and its deltas apply only to its own records. The 1.2 line's
 first delta builds on 2026-10-31, the last release of the 1.1 line, so the dates line up, but applying it to 1.1
-data would mix 1.1.0 and 1.2.0 records. Check that a delta's `schema_version` equals your copy's, and when the
+data would mix 1.1.0 and 1.2.0 records. The same holds for 1.3 deltas and 1.2 data: both lines start at the
+2026-10-31 checkpoint and both have deltas for 2026-11-08 to 2026-11-22. Check that a delta's `schema_version` equals your copy's, and when the
 line changes, start again from the new line's first monthly. See
 [Line changes](../data-access/keep-current.md#line-changes) and
 [Versioning & Releases](versioning.md).

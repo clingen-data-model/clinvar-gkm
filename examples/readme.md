@@ -9,7 +9,10 @@ Each file is a small fragment of a bundle, with the same shape as a published bu
 
 ```json
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "<section>": { "<key>": { ... } },
   ...
 }
@@ -73,12 +76,13 @@ python3 src/scripts/extract-example.py --bundle clinvar-gkm_YYYY-MM.json.gz --al
 ```
 
 `--schema-version` overrides the `schema_version` written to the files. To print one fragment instead, pass a section
-and a key: `extract-example.py --bundle <bundle> vcv VCV000012582.69-G-PATH`.
+and a key: `extract-example.py --bundle <bundle> vcv VCV000012582.70-G-PATH`.
 
 To validate a file, gzip it and run the official toolkit engine, which reads any JSON layout (the default `rs`
 engine reads only the bundle's one-record-per-line layout, and these files are indented):
-`gzip -c examples/vcv/VCV000012582.69-G-PATH.jsonc > /tmp/x.json.gz && src/scripts/validate-bundle.sh /tmp/x.json.gz --engine toolkit`.
+`gzip -c examples/vcv/VCV000012582.70-G-PATH.jsonc > /tmp/x.json.gz && src/scripts/validate-bundle.sh /tmp/x.json.gz --engine toolkit`.
 
-The current files come from the first 1.2.0 full bundle, `v1/1.2/clinvar-gkm_2026-11.json.gz` (built from the
-2026-10-31 release; sha256 `157ef338…`), regenerated on 2026-11-23. Every file validates against the 1.2.0 bundle
-schema (42 files, 425 records, 0 failing).
+The current files come from the 1.3.0 weekly full bundle of the 2026-11-29 release,
+`v1/1.3/weekly/clinvar-gkm_2026-1129.json.gz` (sha256 `90482a2d…`), regenerated on 2026-12-03. Every file validates
+against the 1.3.0 bundle schema with the toolkit engine (42 files, 425 records, 0 failing). Weekly fulls are deleted
+when their month ends; the 2026-12 monthly, `v1/1.3/clinvar-gkm_2026-12.json.gz`, is built from the same release.

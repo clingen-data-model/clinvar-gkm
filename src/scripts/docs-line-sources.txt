@@ -24,6 +24,11 @@
 # download commands moved to clinvar-gkm.org (#290, #291, #293, #295), and the clinvar-ingest table
 # diagram on the Pipeline Overview (#300). e58bf61 is that commit on 1.0.
 #
+# 1.3: the 1.3.0 tag (the release commit, #313) predates the 1.3 docs on live 1.3 data: the pages rerun on the
+# published November deltas and the 1.3 Parquet set, the regenerated examples, the 1.3.0 delta-gate results in
+# Release Validation and the refreshed deck (#314). 913d834 is that merge on 1.0.
+#
 # line  source                                    label
 1.1     bec912dec492403b6d21c993457fb42aa70f23a9  1.1.0
 1.2     e58bf6158a9ea77be413c633580bd121b2021679  1.2.0
+1.3     913d834963720c17a3c2e693658c29e7dec9cd3e  1.3.0

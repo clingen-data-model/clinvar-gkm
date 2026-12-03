@@ -4,10 +4,10 @@
 
 ClinVar-GKM turns each ClinVar release into records in the GA4GH **GKM (Genomic Knowledge Model)** schemas — [VRS](https://vrs.ga4gh.org/), [Cat-VRS](https://cat-vrs.readthedocs.io/) and [VA-Spec](https://va-spec.ga4gh.org/) — and publishes them as JSON bundles and Parquet tables, free, with no sign-in. It is built and maintained by [ClinGen](https://clinicalgenome.org/).
 
-**Current version line:** 1.2 (`v1/1.2/`, schema 1.2.0), with a new release within a day or two of each ClinVar weekly release. The newest files are on [Downloads](data-access/download.md).
+**Current version line:** 1.3 (`v1/1.3/`, schema 1.3.0), with a new release within a day or two of each ClinVar weekly release. The newest files are on [Downloads](data-access/download.md).
 
 !!! warning ""
-    **1.2.0 started a new version line.** Change `v1/1.1/` to `v1/1.2/` in your scripts; see [Version Lines](data-access/release-model.md#version-lines).
+    **1.3.0 started a new version line.** Change `v1/1.2/` to `v1/1.3/` in your scripts, and download the 1.3 versions of `keep-current.py`, `track-history.py` and `replay-bundle.py` ([Changelog](reference/changelog.md#130)); see [Version Lines](data-access/release-model.md#version-lines).
 
 ## Get started { #getting-started }
 

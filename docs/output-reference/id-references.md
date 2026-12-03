@@ -102,15 +102,17 @@ Objects reference each other using `#/{section}/{key}` strings. To resolve a ref
 ### Resolution Example
 
 !!! note "Prerequisites"
-    Python 3.9 or later (standard library only; tested with 3.14.5) and the 5 MB 2026-11-15
-    [weekly delta](../data-access/weekly-deltas.md), a 1.2.0 bundle:
+    Python 3.9 or later (standard library only; tested with 3.14.5) and the 6 MB 2026-11-15
+    [weekly delta](../data-access/weekly-deltas.md), a 1.3.0 bundle:
 
     Its path changes when its month ends, so the commands look it up in the line's `index.json`:
 
     ```bash
-    DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+    DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
     import json, sys
-    print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))')
+    index = json.load(sys.stdin)
+    deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]
+    print(next(d["bundle"]["path"] for d in deltas if d["release"] == "2026-11-15"))')
     curl -fsO "https://data.clinvar-gkm.org/${DELTA}"
     ```
 
@@ -159,7 +161,7 @@ ga4gh:SL.sF-Pr6l0-_uRAtk8bv9UzOPYvr6TK9IC #/sequenceReference/SQ.209Z7zJ-mFypBEW
     reference and loads each record into the GA4GH model libraries. The
     [GKM Toolkit](https://ga4gh.github.io/gkm-starter-kit/latest/tools/gkm-toolkit/) resolves and exports
     pointers for the bundles its loader reads; the loader needs
-    [upstream updates](../working-in-python.md#loading-bundles) before it reads ClinVar-GKM 1.1.0 or 1.2.0 bundles.
+    [upstream updates](../working-in-python.md#loading-bundles) before it reads ClinVar-GKM 1.1.0, 1.2.0 or 1.3.0 bundles.
 
 ---
 

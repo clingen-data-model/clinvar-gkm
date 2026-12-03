@@ -19,7 +19,7 @@ wrong?" into a query that produces a fresh report each time ClinVar updates.
   [Parquet](data-access/parquet.md); a [mini-bundle](parquet/build-your-own.md#cut-a-mini-bundle) cut with
   `gkm-bundle-parquet select`;
   optionally [va-spec-python](https://github.com/ga4gh/va-spec-python)
-- **Status** — In production: generally available since 1.1.0; current line 1.2
+- **Status** — In production: generally available since 1.1.0; current line 1.3
 
 !!! tip "New to GKM datasets?"
     The GA4GH [**GKM Starter Kit**](https://ga4gh.github.io/gkm-starter-kit/) is the best place to get
@@ -57,7 +57,7 @@ ClinVar-GKM makes the whole submission set queryable and self-describing:
 - **The whole release is typed Parquet** — one file per bundle section, keyed by `id`, with every
   property of a record in its own typed column — so filtering *your* SCVs and joining them to
   conditions, therapies, and variants is ordinary SQL.
-- **Releases are dated and incremental.** The Parquet dataset at `v1/1.2/parquet/` is rebuilt from the
+- **Releases are dated and incremental.** The Parquet dataset at `v1/1.3/parquet/` is rebuilt from the
   newest release every week, so the same audit re-runs against each release and its results can be diffed
   over time.
 
@@ -78,14 +78,14 @@ single DuckDB query flags the records that need a second look:
 
 !!! note "Prerequisites"
     The [DuckDB CLI](https://duckdb.org/docs/installation/), tested with **1.5.4**, run from a directory holding
-    six files from `v1/1.2/parquet/`: `scv.parquet`, the four `proposition*.parquet` tables and
+    six files from `v1/1.3/parquet/`: `scv.parquet`, the four `proposition*.parquet` tables and
     `condition.parquet`, about 1.2 GB together ([Downloads → Parquet Files](data-access/parquet.md#download)).
     They must be local: `read_parquet('proposition*.parquet')` is a glob, and DuckDB can't expand a glob over
     HTTPS.
 
 ```sql
 -- Everything submitter 196472 has in ClinVar, flagged for review.
--- Reads six downloaded files from v1/1.2/parquet/ (rebuilt from the newest release
+-- Reads six downloaded files from v1/1.3/parquet/ (rebuilt from the newest release
 -- every week): scv.parquet, the four proposition*.parquet tables and condition.parquet.
 WITH mine AS (
   SELECT
@@ -146,7 +146,7 @@ and newly odd conditions surface on their own.
 ## How to explore this
 
 - **Get the data** — [Parquet Files](data-access/parquet.md) (the one Parquet dataset, at
-  `v1/1.2/parquet/`).
+  `v1/1.3/parquet/`).
 - **See one submitter's whole footprint** — open
   [`nch-igm-bundle.json.gz`](https://github.com/clingen-data-model/clinvar-gkm/blob/main/nch-igm-bundle.json.gz)
   (2,443 SCVs, self-contained).

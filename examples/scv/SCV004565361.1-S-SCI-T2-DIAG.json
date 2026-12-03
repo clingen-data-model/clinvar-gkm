@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:73010": {
       "conceptType": "Disease",
@@ -175,8 +178,9 @@
         ],
         "name": "Tier II - Potential",
         "primaryCoding": {
-          "code": "tier 2",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier ii",
+          "name": "Tier II",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
@@ -306,7 +310,7 @@
         "name": "Potential",
         "primaryCoding": {
           "code": "potential",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },

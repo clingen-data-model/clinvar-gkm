@@ -1,15 +1,15 @@
 # Quick Start
 
-This page follows one ClinVar variant, **variation 10** (the HFE p.His63Asp variant, `clinvar:10`), from its name to the classifications ClinVar gives it and the conditions they are about, first in SQL and then as JSON. It takes about ten minutes, and nothing larger than a 61 MB download.
+This page follows one ClinVar variant, **variation 10** (the HFE p.His63Asp variant, `clinvar:10`), from its name to the classifications ClinVar gives it and the conditions they are about, first in SQL and then as JSON. It takes about ten minutes, and nothing larger than a 92 MB download.
 
 !!! note "Prerequisites"
     - **Steps 1 to 4:** a web browser. The queries run in the query console on [Query with SQL](../parquet/index.md), which needs nothing installed.
     - **To run the queries on your machine, and the join that lists the conditions:** the DuckDB CLI (tested with 1.5.4). The browser console was tested in Chrome on 2026-11-23.
-    - **Step 5:** `curl`, `gunzip` and Python 3 (standard library only; tested with 3.14.5), and about 61 MB of disk.
+    - **Step 5:** `curl`, `gunzip` and Python 3 (standard library only; tested with 3.14.5), and about 92 MB of disk.
 
     [Set Up Your Tools](setup.md) has install commands for each.
 
-The counts and versions shown are from the **2026-11-15 release**. ClinVar updates this variant often, so the version number in its ids (`.143` below) and the counts may be higher when you run the queries.
+The counts and versions shown are from the **2026-11-29 release**. ClinVar updates this variant often, so the version number in its ids (`.143` below) and the counts may be higher when you run the queries.
 
 ---
 
@@ -17,7 +17,7 @@ The counts and versions shown are from the **2026-11-15 release**. ClinVar updat
 
 The console runs SQL **in your browser**, against the published Parquet tables of the current release. Open it on [Query with SQL](../parquet/index.md), paste a query below into the text box, and press **Run**.
 
-Each query names the table by its URL under `https://data.clinvar-gkm.org/v1/1.2/parquet/`, the current line's tables, so it runs unchanged in the console and in DuckDB on your machine. The console runs one query every 10 seconds and stops any query that runs longer than 15 seconds; each query in Steps 2 to 4 reads only a few small parts of the files and finishes in a few seconds. If one is stopped, wait for the countdown and press **Run** again.
+Each query names the table by its URL under `https://data.clinvar-gkm.org/v1/1.3/parquet/`, the current line's tables, so it runs unchanged in the console and in DuckDB on your machine. The console runs one query every 10 seconds and stops any query that runs longer than 15 seconds; each query in Steps 2 to 4 reads only a few small parts of the files and finishes in a few seconds. If one is stopped, wait for the countdown and press **Run** again.
 
 ## Step 2: Find the variant
 
@@ -25,7 +25,7 @@ ClinVar's variation 10 has the id `clinvar:10` in the `variation` table:
 
 ```sql
 SELECT id, name
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/variation.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/variation.parquet'
 WHERE id = 'clinvar:10';
 ```
 
@@ -44,7 +44,7 @@ ClinVar's classification of the variant, the summary at the top of its ClinVar p
 SELECT id,
        classification.name AS classification,
        quality.name AS quality
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/vcv.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/vcv.parquet'
 WHERE id >= 'VCV000000010.' AND id < 'VCV000000010/'   -- ids that start with VCV000000010.
 ORDER BY id;
 ```
@@ -77,7 +77,7 @@ The overall pathogenicity call is *Conflicting classifications of pathogenicity*
 SELECT id,
        [e.value_string FOR e IN extensions IF e.name = 'clinvarReviewStatus'][1] AS review_status,
        [e.value_string FOR e IN classification.extensions IF e.name = 'conflictingExplanation'][1] AS submissions
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/vcv.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/vcv.parquet'
 WHERE id >= 'VCV000000010.' AND id < 'VCV000000010/'
   AND id LIKE '%-G-PATH';
 ```
@@ -91,7 +91,7 @@ What a statement claims (this variant causes these conditions) is its **proposit
 
 ```sql
 SELECT id, subject, predicate, object
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/propositionPathogenicity.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/propositionPathogenicity.parquet'
 WHERE id = 'VCV000000010-G-PATH';
 ```
 
@@ -109,7 +109,7 @@ The queries run unchanged in the DuckDB CLI: start `duckdb` and paste one in, or
 ```bash
 duckdb -c "
 SELECT id, classification.name AS classification, quality.name AS quality
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/vcv.parquet'
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/vcv.parquet'
 WHERE id >= 'VCV000000010.' AND id < 'VCV000000010/'
 ORDER BY id"
 ```
@@ -120,11 +120,11 @@ Joins can take longer than the console's 15-second limit, so run them on your ma
 duckdb -c "
 SELECT c.name AS condition
 FROM (SELECT object
-      FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/propositionPathogenicity.parquet'
+      FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/propositionPathogenicity.parquet'
       WHERE id = 'VCV000000010-G-PATH') p
-JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/conditionSet.parquet' cs ON cs.id = p.object
+JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/conditionSet.parquet' cs ON cs.id = p.object
 CROSS JOIN unnest(cs.concepts) AS t(member)
-JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/condition.parquet' c ON c.id = member.id
+JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/condition.parquet' c ON c.id = member.id
 ORDER BY condition"
 ```
 
@@ -145,12 +145,12 @@ DuckDB installs its `httpfs` extension the first time a query reads a URL. The s
 
 ## Step 5: Read the same statement as JSON
 
-The Parquet tables are built from the **bundle**: one JSON file in which each record is stored once under its id, in a section named for its kind (`variation`, `vcv`, `scv`, …). A full bundle is 4.9 GB, but a **weekly delta** holds only the records that changed that week, in the same format. ClinVar updated variation 10 to version 143 in the 2026-11-08 release, so that week's delta (61 MB) has its VCV statements.
+The Parquet tables are built from the **bundle**: one JSON file in which each record is stored once under its id, in a section named for its kind (`variation`, `vcv`, `scv`, …). A full bundle is 5.3 GB, but a **weekly delta** holds only the records that changed that week, in the same format. ClinVar updated variation 10 to version 143 in the 2026-11-08 release, so that week's delta has its VCV statements. It is the 1.3 line's first delta, so it is larger than the ones after it (92 MB; the later ones are under 7 MB).
 
 A delta's path changes when its month ends, so this looks it up in the line's `index.json`, then downloads it:
 
 ```bash
-DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
 import json, sys
 index = json.load(sys.stdin)
 deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]
@@ -190,8 +190,14 @@ The first record printed is the statement (shown here with a few small objects o
     "primaryCoding": { "code": "conflicting classifications of pathogenicity", "system": "ClinVar" },
     "type": "MappableConcept"
   },
+  "contributions": [
+    { "activityType": "created", "date": "2015-09-29", "type": "Contribution" },
+    { "activityType": "evaluated", "date": "2026-08-06", "type": "Contribution" }
+  ],
   "direction": "neutral",
   "extensions": [
+    { "name": "clinvarVcvId", "value": "VCV000000010" },
+    { "name": "clinvarVcvVersion", "value": "143" },
     { "name": "clinvarReviewStatus", "value": "criteria provided, conflicting classifications" }
   ],
   "hasEvidenceLines": [
@@ -205,7 +211,7 @@ The first record printed is the statement (shown here with a few small objects o
 }
 ```
 
-These are the values the SQL in Steps 3 and 4 read. In the bundle, a record points to another with a **`#/section/id`** string: `#/propositionPathogenicity/VCV000000010-G-PATH` is the record with that id in the `propositionPathogenicity` section. The second record printed is the evidence line `#/evidenceLine/VCV000000010.143-G-PATH.contributing`, which points down to the `-CP` statement, and that statement's evidence line points to the 46 submissions (SCVs) behind the call. A full bundle resolves every pointer; a delta holds only what changed that week, so the proposition and the variant itself are not in this file.
+These are the values the SQL in Steps 3 and 4 read. The statement also carries the VCV accession and version in its `extensions`, and ClinVar's dates for the VCV in `contributions` ([VCV Statements](../output-reference/vcv-statements.md#contributions)). In the bundle, a record points to another with a **`#/section/id`** string: `#/propositionPathogenicity/VCV000000010-G-PATH` is the record with that id in the `propositionPathogenicity` section. The second record printed is the evidence line `#/evidenceLine/VCV000000010.143-G-PATH.contributing`, which points down to the `-CP` statement, and that statement's evidence line points to the 46 submissions (SCVs) behind the call. A full bundle resolves every pointer; a delta holds only what changed that week, so the proposition and the variant itself are not in this file.
 
 ---
 

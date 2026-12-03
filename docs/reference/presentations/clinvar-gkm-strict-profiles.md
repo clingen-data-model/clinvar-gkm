@@ -38,15 +38,17 @@ fullscreen (link above) to read it at full size.
 
 ## What it covers
 
-The deck describes schema 1.2.0 and the `gkm-bundle-parquet` 2.0.0 tool, as of November 2026. The slides on the
-SCV statement profiles also preview a draft design for schema 1.3.0, which may still change.
+The deck describes schema 1.3.0 and the `gkm-bundle-parquet` 2.0.0 tool, as of December 2026. It was first written
+for 1.2.0 in November 2026; the part on the 1.2.0 narrowing describes that release.
 
 1. **Open specs, strict profiles** — why base classes are open; three layers that only restrict (base classes,
    standard profiles and recipes, implementation profiles); five ways a profile narrows; a proposition and a
    variant traced end to end
-2. **What ClinVar-GKM materializes** — the subset of each specification it uses; the planned 1.3.0 SCV statement
-   profiles modelled on the ACMG 2015, CCV 2022 and AMP/ASCO/CAP 2017 community profiles, and how far ClinVar data
-   departs from them; and the ClinVar profiles it adds where no standard exists yet
+2. **What ClinVar-GKM materializes** — the subset of each specification it uses; the 1.3.0 SCV statement
+   profiles modelled on the ACMG 2015, CCV 2022 and AMP/ASCO/CAP 2017 community profiles
+   ([ADR 0015](../../decisions/0015-clinvar-gkm-scv-statement-profiles.md)), and how far ClinVar data departs from
+   them ([Community Profiles](../../profiles/community-profiles.md)); and the ClinVar profiles it adds where no
+   standard exists yet
 3. **The 1.2.0 narrowing** — what was pruned, locked and made required, and what the bundles now guarantee
 4. **Parquet from the bundle** — Parquet as a reversible projection of the bundle; a default column set generated
    from the schema; why a narrowed schema makes narrower, typed, joinable tables

@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:10532": {
       "aliases": [
@@ -136,12 +139,29 @@
         "conceptType": "Classification",
         "name": "Tier I (Strong) - diagnostic - supports diagnosis (1)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-10-12",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
+      "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV006253518"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "1"
+        }
+      ],
       "hasEvidenceLines": [
         "#/evidenceLine/RCV006253518.1-S-SCI.contributing"
       ],
@@ -164,12 +184,29 @@
         "conceptType": "Classification",
         "name": "Tier I (Strong) - diagnostic - supports diagnosis (1)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-10-12",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
+      "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV006253518"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "1"
+        }
+      ],
       "hasEvidenceLines": [
         "#/evidenceLine/RCV006253518.1-S-SCI-CP.contributing"
       ],
@@ -192,13 +229,28 @@
         "conceptType": "Classification",
         "name": "Tier I (Strong) - diagnostic - supports diagnosis (1)",
         "primaryCoding": {
-          "code": "tier 1",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier i",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-10-12",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV006253518"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "1"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, single submitter"

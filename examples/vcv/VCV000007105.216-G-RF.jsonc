@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:10302": {
       "conceptType": "Disease",
@@ -34,12 +37,12 @@
     }
   },
   "evidenceLine": {
-    "VCV000007105.214-G-RF-NOCP.contributing": {
+    "VCV000007105.216-G-RF-NOCP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV000053487.10"
       ],
-      "id": "VCV000007105.214-G-RF-NOCP.contributing",
+      "id": "VCV000007105.216-G-RF-NOCP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -47,12 +50,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000007105.214-G-RF.contributing": {
+    "VCV000007105.216-G-RF.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/vcv/VCV000007105.214-G-RF-NOCP"
+        "#/vcv/VCV000007105.216-G-RF-NOCP"
       ],
-      "id": "VCV000007105.214-G-RF.contributing",
+      "id": "VCV000007105.216-G-RF.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -62,7 +65,7 @@
     }
   },
   "vcv": {
-    "VCV000007105.214-G-RF": {
+    "VCV000007105.216-G-RF": {
       "classification": {
         "conceptType": "Classification",
         "name": "risk factor",
@@ -72,17 +75,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2013-10-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2004-03-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000007105"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "216"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000007105.214-G-RF.contributing"
+        "#/evidenceLine/VCV000007105.216-G-RF.contributing"
       ],
-      "id": "VCV000007105.214-G-RF",
+      "id": "VCV000007105.216-G-RF",
       "proposition": "#/propositionClinvarCustom/VCV000007105-G-RF",
       "quality": {
         "conceptType": "Quality",
@@ -91,7 +114,7 @@
       },
       "type": "Statement"
     },
-    "VCV000007105.214-G-RF-NOCP": {
+    "VCV000007105.216-G-RF-NOCP": {
       "classification": {
         "conceptType": "Classification",
         "name": "risk factor",
@@ -101,17 +124,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2013-10-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2004-03-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000007105"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "216"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000007105.214-G-RF-NOCP.contributing"
+        "#/evidenceLine/VCV000007105.216-G-RF-NOCP.contributing"
       ],
-      "id": "VCV000007105.214-G-RF-NOCP",
+      "id": "VCV000007105.216-G-RF-NOCP",
       "proposition": "#/propositionClinvarCustom/VCV000007105-G-RF-NOCP",
       "quality": {
         "conceptType": "Quality",
