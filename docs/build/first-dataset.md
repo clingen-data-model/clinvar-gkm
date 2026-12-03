@@ -1,7 +1,7 @@
 # Your First Dataset
 
 This page builds one small dataset end to end: the submissions one laboratory added to ClinVar in one week, as
-Parquet tables, queried with DuckDB, and as a mini-bundle of the published records. It reads a 5 MB weekly delta
+Parquet tables, queried with DuckDB, and as a mini-bundle of the published records. It reads a 6 MB weekly delta
 and takes about five minutes, most of it reading.
 
 !!! note "Prerequisites"
@@ -10,9 +10,9 @@ and takes about five minutes, most of it reading.
       instead, see [Install](../parquet/build-your-own.md#install).
     - **[DuckDB CLI](https://duckdb.org/docs/installation/)**, tested with 1.5.4, and `curl` and `python3`.
     - **bash or zsh**, on macOS or Linux. Tested in zsh 5.9, bash 5.2 and macOS's bash 3.2.
-    - **Data:** the 2026-11-15 weekly delta (5 MB) and two small published Parquet tables, `submitter.parquet`
-      (0.1 MB) and `condition.parquet` (2 MB), all downloaded below. Every command finishes in a few seconds
-      with under 2 GB of memory.
+    - **Data:** the 1.3 line's 2026-11-15 weekly delta (6 MB) and two small published Parquet tables,
+      `submitter.parquet` (0.1 MB) and `condition.parquet` (2 MB), all downloaded below. Every command finishes in
+      a few seconds with under 2 GB of memory.
     - Run the blocks in order, in one shell and one folder: later blocks use the files and the `P` array that
       earlier blocks make.
 
@@ -25,9 +25,11 @@ month ends, so the command looks the path up in the line's `index.json`:
 
 ```bash
 mkdir -p first-dataset && cd first-dataset
-DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
 import json, sys
-print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))')
+index = json.load(sys.stdin)
+deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]
+print(next(d["bundle"]["path"] for d in deltas if d["release"] == "2026-11-15"))')
 curl -fO "https://data.clinvar-gkm.org/${DELTA}"
 curl -fO "https://data.clinvar-gkm.org/${DELTA}.sha256"
 ```
@@ -65,7 +67,7 @@ Every command that reads a bundle needs the bundle's schema. Put the two schema 
 array works in both bash and zsh, where a plain string variable would reach the tool as one argument:
 
 ```bash
-P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
+P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
 ```
 
 Build the tables of a **selection**: start from the submitter (`--driver submitter --ids …`), follow pointers in
@@ -79,18 +81,20 @@ uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1115.json.gz "$
 ```
 
 ```text
-built 20 table(s) of spec sections 2.0, 1149 rows, a selection driven by submitter
+built 22 table(s) of spec sections 2.0, 1153 rows, a selection driven by submitter
   …
-  submitter                                       1  80e5a1eaa6de
-  propositionPathogenicity                      287  4556b6f69c83
+  submitter                                       1  cdc940e34f32
+  propositionPathogenicity                      287  1eb7d789dd6b
   …
-  evidenceLine                                  574  9df13aafdb32
-  scv                                           287  ca7d38662aef
+  evidenceLine                                  574  177423de6e3e
+  scv                                           287  8129960e6f7d
   …
+  root_values                                     4  7bfec19391a1
 manifest: hema/manifest.json
 ```
 
-Progress lines go to stderr; tables with no rows are written too. The walk, hop by hop:
+Progress lines go to stderr; tables with no rows are written too. `root_values` holds the delta's four root
+values (`release`, `line`, `kind`, `baseline_release`). The walk, hop by hop:
 
 | Hop | Direction | Records |
 | --- | --- | --- |
@@ -115,7 +119,7 @@ SELECT s.classification.name     AS classification,
 FROM 'hema/scv.parquet' s
 JOIN 'hema/propositionPathogenicity.parquet' p ON p.id = s.proposition
 GROUP BY ALL
-ORDER BY scvs DESC"
+ORDER BY scvs DESC, classification"
 ```
 
 ```text
@@ -126,8 +130,8 @@ ORDER BY scvs DESC"
 │ Uncertain significance     │   191 │      191 │
 │ Pathogenic                 │    66 │       66 │
 │ Likely pathogenic          │    26 │       26 │
-│ Pathogenic, low penetrance │     2 │        2 │
 │ Established risk allele    │     2 │        2 │
+│ Pathogenic, low penetrance │     2 │        2 │
 └────────────────────────────┴───────┴──────────┘
 ```
 
@@ -178,15 +182,33 @@ uvx gkm-bundle-parquet@2.0.0 validate hema.json.gz "${P[@]}"
 ```
 
 ```text
-selected 1149 record(s) in 4 section(s) from clinvar-gkm-delta_2026-1115.json.gz: hema.json.gz (99427 bytes, sha256 28e17faa…)
+selected 1149 record(s) in 4 section(s) from clinvar-gkm-delta_2026-1115.json.gz: hema.json.gz (98797 bytes, sha256 41faf49c…)
   submitter                                       1
   propositionPathogenicity                      287
   evidenceLine                                  574
   scv                                           287
 …
-records: 1,149  failing: 0  (0.4 s)
-PASS
+  FAIL kind: /: "baseline_release" is a required property
+  FAIL baseline_release: /: False schema does not allow "2026-11-08"
+…
+  section                                records  failing cpu ms/rec  compile s
+  submitter                                    1        0      0.051        0.0
+  propositionPathogenicity                   287        0      0.026        0.0
+  evidenceLine                               574        0      0.014        0.0
+  scv                                        287        0      0.114        0.0
+  release                                      1        0      0.049        0.0
+  line                                         1        0      0.020        0.0
+  kind                                         1        1      0.108        0.0
+  baseline_release                             1        1      0.076        0.0
+records: 1,153  failing: 2  (0.3 s)
+FAIL
 ```
+
+Every record passes. The two failures are the delta's root values, and they are the tool's, not the bundle's:
+`gkm-bundle-parquet` 2.0.0 checks each root value on its own, and the 1.3.0 bundle schema's rule for a delta root
+needs two of them at once (`"kind": "delta"` requires a `baseline_release`, and only a delta may have one). The
+tool reports the same two on the published delta itself, and none on a full bundle, whose root has no
+`baseline_release`.
 
 The same inputs and options give the same bytes, so the sha256 identifies the selection. A mini-bundle is a real
 bundle: every tool that reads ClinVar-GKM bundles reads it, including `build`.
@@ -205,7 +227,7 @@ The dataset holds what the 2026-11-15 **delta** holds, and nothing else:
 - **The latest release can differ.** The published `submitter.parquet` and `condition.parquet` are the newest
   release, overwritten weekly; the delta is fixed to 2026-11-15.
 
-For everything about a submitter, run the same command on a full bundle (about 4.9 GB, from
+For everything about a submitter, run the same command on a full bundle (about 5.3 GB, from
 [Monthly Full Bundles](../data-access/monthly-full.md)); `select` streams it in about 11 minutes with under 100 MB
 of memory. For the newest release, the published Parquet answers without the tool:
 [One submitter's dataset](../parquet/recipes.md#submitter-dataset).

@@ -1,11 +1,11 @@
 # Quick Start
 
-This page follows one ClinVar variant, **variation 10** (the HFE p.His63Asp variant, `clinvar:10`), from its name to the classifications ClinVar gives it and the conditions they are about, first in SQL and then as JSON. It takes about ten minutes, and nothing larger than a 61 MB download.
+This page follows one ClinVar variant, **variation 10** (the HFE p.His63Asp variant, `clinvar:10`), from its name to the classifications ClinVar gives it and the conditions they are about, first in SQL and then as JSON. It takes about ten minutes, and nothing larger than a 92 MB download.
 
 !!! note "Prerequisites"
     - **Steps 1 to 4:** a web browser. The queries run in the query console on [Query with SQL](../parquet/index.md), which needs nothing installed.
     - **To run the queries on your machine, and the join that lists the conditions:** the DuckDB CLI (tested with 1.5.4). The browser console was tested in Chrome on 2026-11-23.
-    - **Step 5:** `curl`, `gunzip` and Python 3 (standard library only; tested with 3.14.5), and about 61 MB of disk.
+    - **Step 5:** `curl`, `gunzip` and Python 3 (standard library only; tested with 3.14.5), and about 92 MB of disk.
 
     [Set Up Your Tools](setup.md) has install commands for each.
 
@@ -145,7 +145,7 @@ DuckDB installs its `httpfs` extension the first time a query reads a URL. The s
 
 ## Step 5: Read the same statement as JSON
 
-The Parquet tables are built from the **bundle**: one JSON file in which each record is stored once under its id, in a section named for its kind (`variation`, `vcv`, `scv`, …). A full bundle is 4.9 GB, but a **weekly delta** holds only the records that changed that week, in the same format. ClinVar updated variation 10 to version 143 in the 2026-11-08 release, so that week's delta (61 MB) has its VCV statements.
+The Parquet tables are built from the **bundle**: one JSON file in which each record is stored once under its id, in a section named for its kind (`variation`, `vcv`, `scv`, …). A full bundle is 5.3 GB, but a **weekly delta** holds only the records that changed that week, in the same format. ClinVar updated variation 10 to version 143 in the 2026-11-08 release, so that week's delta has its VCV statements. It is the 1.3 line's first delta, so it is larger than the ones after it (92 MB; the later ones are under 7 MB).
 
 A delta's path changes when its month ends, so this looks it up in the line's `index.json`, then downloads it:
 
@@ -190,8 +190,14 @@ The first record printed is the statement (shown here with a few small objects o
     "primaryCoding": { "code": "conflicting classifications of pathogenicity", "system": "ClinVar" },
     "type": "MappableConcept"
   },
+  "contributions": [
+    { "activityType": "created", "date": "2015-09-29", "type": "Contribution" },
+    { "activityType": "evaluated", "date": "2026-08-06", "type": "Contribution" }
+  ],
   "direction": "neutral",
   "extensions": [
+    { "name": "clinvarVcvId", "value": "VCV000000010" },
+    { "name": "clinvarVcvVersion", "value": "143" },
     { "name": "clinvarReviewStatus", "value": "criteria provided, conflicting classifications" }
   ],
   "hasEvidenceLines": [
@@ -205,7 +211,7 @@ The first record printed is the statement (shown here with a few small objects o
 }
 ```
 
-These are the values the SQL in Steps 3 and 4 read. In the bundle, a record points to another with a **`#/section/id`** string: `#/propositionPathogenicity/VCV000000010-G-PATH` is the record with that id in the `propositionPathogenicity` section. The second record printed is the evidence line `#/evidenceLine/VCV000000010.143-G-PATH.contributing`, which points down to the `-CP` statement, and that statement's evidence line points to the 46 submissions (SCVs) behind the call. A full bundle resolves every pointer; a delta holds only what changed that week, so the proposition and the variant itself are not in this file.
+These are the values the SQL in Steps 3 and 4 read. The statement also carries the VCV accession and version in its `extensions`, and ClinVar's dates for the VCV in `contributions` ([VCV Statements](../output-reference/vcv-statements.md#contributions)). In the bundle, a record points to another with a **`#/section/id`** string: `#/propositionPathogenicity/VCV000000010-G-PATH` is the record with that id in the `propositionPathogenicity` section. The second record printed is the evidence line `#/evidenceLine/VCV000000010.143-G-PATH.contributing`, which points down to the `-CP` statement, and that statement's evidence line points to the 46 submissions (SCVs) behind the call. A full bundle resolves every pointer; a delta holds only what changed that week, so the proposition and the variant itself are not in this file.
 
 ---
 

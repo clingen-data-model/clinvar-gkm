@@ -32,7 +32,7 @@ The files are regenerated from a published full bundle by `src/scripts/extract-e
 ## Annotated Walk-Through { #annotated-walk-through }
 
 One submission, read field by field: `clinvar.submission:SCV008145211.1`, a likely pathogenic classification of
-an RP1 deletion for RP1-related dominant retinopathy, from the 2026-11-15 weekly delta of the 1.2 line. The
+an RP1 deletion for RP1-related dominant retinopathy, from the 2026-11-15 weekly delta of the 1.3 line. The
 record below is the delta's `scv` record with its keys reordered for reading; two `contributions` entries, the
 classification's `description` extension and most of the `description` text are left out (marked `/* … */`). The
 numbered comments are callouts, not part of the data.
@@ -131,14 +131,16 @@ Every field is described on [SCV Statements](../output-reference/scv-statements.
 ### Read it yourself { #read-it-yourself }
 
 !!! note "Prerequisites"
-    Python 3.9 or later (standard library only; tested with 3.14.5) and the 5 MB 2026-11-15
-    [weekly delta](weekly-deltas.md), a 1.2.0 bundle. Its path changes when its month ends, so look it up in the
+    Python 3.9 or later (standard library only; tested with 3.14.5) and the 6 MB 2026-11-15
+    [weekly delta](weekly-deltas.md), a 1.3.0 bundle. Its path changes when its month ends, so look it up in the
     line's `index.json`:
 
     ```bash
-    DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+    DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
     import json, sys
-    print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))')
+    index = json.load(sys.stdin)
+    deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]
+    print(next(d["bundle"]["path"] for d in deltas if d["release"] == "2026-11-15"))')
     curl -fsO "https://data.clinvar-gkm.org/${DELTA}"
     ```
 
