@@ -12,13 +12,13 @@ timings on a full bundle.
       `uvx gkm-bundle-parquet@2.0.0`, or the tool installed as in
       [Install](../parquet/build-your-own.md#install). Python 3.10 or later (tested with 3.14.5).
     - **bash or zsh** on macOS or Linux (tested in zsh 5.9 and bash 5.2).
-    - **Data:** the examples read the 2026-11-15 weekly delta, `clinvar-gkm-delta_2026-1115.json.gz` (5 MB), and
-      its `.sha256` sidecar, in the folder you run them from. [Your First Dataset](first-dataset.md#get-the-input)
-      downloads both. Each example finishes in under 15 seconds.
+    - **Data:** the examples read the 1.3 line's 2026-11-15 weekly delta, `clinvar-gkm-delta_2026-1115.json.gz`
+      (6 MB), and its `.sha256` sidecar, in the folder you run them from.
+      [Your First Dataset](first-dataset.md#get-the-input) downloads both. Each example finishes in under 15 seconds.
     - The examples use the shell array `P` for the schema options; set it once:
 
         ```bash
-        P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
+        P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
         ```
 
 | Command | Does |
@@ -33,9 +33,9 @@ timings on a full bundle.
 | [`version`](#version) | prints the tool, spec, policy, DuckDB and validator versions |
 
 **Exit codes.** `0` success. `1` a check failed: `verify` found a problem, `validate` found a failing record (or
-the bundle lacks a root property the schema requires), `generate --check` found a difference. `2` anything else:
-a missing or unreadable input, an unknown option or section, a missing `--bundle-schema`, a refused column set,
-a selection with no driver keys.
+the bundle lacks a root property the schema requires; in 2.0.0 also on every 1.3.0 delta, see
+[`validate`](#validate)), `generate --check` found a difference. `2` anything else: a missing or unreadable input,
+an unknown option or section, a missing `--bundle-schema`, a refused column set, a selection with no driver keys.
 
 ---
 
@@ -107,7 +107,8 @@ table and follows the bundle's `#/…` pointers.
     walk that reaches a pointer into an omitted section keeps reading the bundle and does not finish: for
     example `--follow out` from `scv` with no `--max-depth` reaches `location` and then `sequenceReference`. A
     full bundle has every section and is not affected. On a delta, stop the walk before it gets there: from
-    `scv`, `--follow out --max-depth 4` ends at `location` (tested on the 2026-11-15 delta).
+    `scv`, `--follow out --max-depth 3` ends at `location`, and `--max-depth 4` was still running after 5 minutes
+    (tested on the 1.3 2026-11-15 delta).
 
 ---
 
@@ -130,12 +131,14 @@ uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1115.json.gz "$
 ```
 
 ```text
-built 20 table(s) of spec sections 2.0, 39062 rows
-  sequenceReference                               0  e3e7d2b96baf
+built 22 table(s) of spec sections 2.0, 62347 rows
+  sequenceReference                               0  c3b241b72cd1
   …
-  scv                                         17562  333222b90a40
-  vcv                                          2941  ca684960ee57
-  rcv                                          2548  b7796596ea52
+  scv                                         17562  481f779f0bf3
+  vcv                                          2951  ed548edc4adb
+  rcv                                          2548  8a96c6c55f19
+  changeEvent                                 23271  f9ff0f359657
+  root_values                                     4  6c19638e129e
 manifest: parquet/manifest.json
 ```
 
@@ -148,8 +151,8 @@ uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1115.json.gz "$
 
 ```text
 built 2 table(s) of spec sections 2.0, 17572 rows
-  submitter                                      10  6451c8a350e0
-  scv                                         17562  333222b90a40
+  submitter                                      10  676e7e5f754b
+  scv                                         17562  481f779f0bf3
 manifest: two/manifest.json
 ```
 
@@ -161,7 +164,8 @@ change the output. `--keep-work` left the staging directory under `work/`.
 ## select
 
 Writes the mini-bundle of a selection: the selected records, verbatim, in the bundle's own layout (`.json.gz`;
-the file must not exist). The same inputs and options give the same bytes.
+the file must not exist), with the source's root values (in 2.0.0, all but `schema_version` come after the
+sections). The same inputs and options give the same bytes.
 
 | Option | Meaning |
 | --- | --- |
@@ -180,7 +184,7 @@ uvx gkm-bundle-parquet@2.0.0 select --full clinvar-gkm-delta_2026-1115.json.gz "
 ```
 
 ```text
-selected 2242 record(s) in 1 section(s) from clinvar-gkm-delta_2026-1115.json.gz: pathogenic-scvs.json.gz (491629 bytes, sha256 2253d30d…)
+selected 2242 record(s) in 1 section(s) from clinvar-gkm-delta_2026-1115.json.gz: pathogenic-scvs.json.gz (489127 bytes, sha256 7515efef…)
   scv                                          2242
 ```
 
@@ -193,7 +197,7 @@ uvx gkm-bundle-parquet@2.0.0 select --full clinvar-gkm-delta_2026-1115.json.gz "
 ```
 
 ```text
-selected 288 record(s) in 2 section(s) from clinvar-gkm-delta_2026-1115.json.gz: hema-scvs.json.gz (64432 bytes, sha256 bc89e6be…)
+selected 288 record(s) in 2 section(s) from clinvar-gkm-delta_2026-1115.json.gz: hema-scvs.json.gz (63881 bytes, sha256 0ce7f40d…)
   submitter                                       1
   scv                                           287
 ```
@@ -221,7 +225,7 @@ uvx gkm-bundle-parquet@2.0.0 rebuild parquet/ -o rebuilt.json.gz
 ```
 
 ```text
-rebuilt rebuilt.json.gz: bundle schema 1.2.0, 14 section(s), 39062 records, 68660443 bytes of text, records sha256 473016fd… (matches the manifest's records_sha256 and every section's section_records_sha256: record-identical to the source)
+rebuilt rebuilt.json.gz: bundle schema 1.3.0, 15 section(s), 62343 records, 76534553 bytes of text, records sha256 ae138414… (matches the manifest's records_sha256 and every section's section_records_sha256: record-identical to the source)
 ```
 
 ---
@@ -279,12 +283,24 @@ uvx gkm-bundle-parquet@2.0.0 validate clinvar-gkm-delta_2026-1115.json.gz "${P[@
 ```
 
 ```text
+  FAIL kind: /: "baseline_release" is a required property
+  FAIL baseline_release: /: False schema does not allow "2026-11-08"
+bundle: clinvar-gkm-delta_2026-1115.json.gz (sha256 78468d22…, sidecar)
+version: 1.3.0; schema set sha256 a44b2411…
+engine: rs; 4 workers
 …
-records: 39,062  failing: 0  (8.3 s)
-PASS
+records: 62,347  failing: 2  (3.6 s)
+FAIL
 ```
 
-`bad.jsonl` is empty when nothing fails. `validate.json` holds `bundle`, `bundle_sha256`, `engine`, `failing`,
+Every record passes; the exit code is 1. The two failures are the delta's root values, and they are the tool's,
+not the bundle's: 2.0.0 checks each root value on its own, and the 1.3.0 bundle schema's rule for a delta root
+needs two of them at once (`"kind": "delta"` requires a `baseline_release`, and only a delta may have one). Every
+1.3.0 delta, and every mini-bundle cut from one, reports exactly these two (the date is the delta's
+`baseline_release`); a full bundle passes.
+
+`bad.jsonl` holds the two, one line each (`"section": "kind"` and `"section": "baseline_release"`, `"key": null`),
+and is empty when nothing fails. `validate.json` holds `bundle`, `bundle_sha256`, `engine`, `failing`,
 `records`, `schema_set_sha256`, `seconds`, `sections`, `version` and `workers`. The `python` engine wasn't run
 for this page.
 
@@ -305,7 +321,7 @@ On stderr it lists every position kept as JSON text and every IRI with no declar
 ```bash
 uvx gkm-bundle-parquet@2.0.0 generate "${P[@]}" -o cols.yaml
 uvx gkm-bundle-parquet@2.0.0 generate --check \
-    --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json \
+    --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json \
     --column-set cols.yaml
 ```
 
@@ -333,9 +349,9 @@ head -5 spec.yaml
 
 ```text
 # Table spec sections 2.0, compiled (ADR 0006): the default (policy 2.0).
-# schema_set_sha256: 3b3920180d08f3343d7466ce55bbcb95f5cbc467c505a4e03797b8f3c48d6798
-# column_set_sha256: e07436add989762e1ffaefe157565e660a5b5ee57178fcffdeb23b3826e7a6fd
-# table_spec_sha256: 8f87c3bcc6cc4ee22da9c3c0f2b8a2cf666d848fbafee2d949ea17ab0a9a3b32 (of what affects the tables, compiler.table_spec_sha256)
+# schema_set_sha256: a44b2411d34321869e7407f0c79afb7ab9f5ea50fb243cc0a660d8be8579e44f
+# column_set_sha256: bb7648aef8485d50c68bf156319663e2db6d1f34380a90b035475c7cbf36570f
+# table_spec_sha256: 663dd2c7034c5b6a8eefe2a98a5e59fa7f148167d0a3d6685645c50e9e6971af (of what affects the tables, compiler.table_spec_sha256)
 name: sections
 ```
 

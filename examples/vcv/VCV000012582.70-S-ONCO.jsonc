@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:32759": {
       "aliases": [
@@ -84,12 +87,12 @@
     }
   },
   "evidenceLine": {
-    "VCV000012582.69-S-ONCO-CP.contributing": {
+    "VCV000012582.70-S-ONCO-CP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV005094257.2"
       ],
-      "id": "VCV000012582.69-S-ONCO-CP.contributing",
+      "id": "VCV000012582.70-S-ONCO-CP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -97,12 +100,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000012582.69-S-ONCO.contributing": {
+    "VCV000012582.70-S-ONCO.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/vcv/VCV000012582.69-S-ONCO-CP"
+        "#/vcv/VCV000012582.70-S-ONCO-CP"
       ],
-      "id": "VCV000012582.69-S-ONCO.contributing",
+      "id": "VCV000012582.70-S-ONCO.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -112,7 +115,7 @@
     }
   },
   "vcv": {
-    "VCV000012582.69-S-ONCO": {
+    "VCV000012582.70-S-ONCO": {
       "classification": {
         "conceptType": "Classification",
         "name": "Oncogenic",
@@ -122,17 +125,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-03-04",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, single submitter"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-ONCO.contributing"
+        "#/evidenceLine/VCV000012582.70-S-ONCO.contributing"
       ],
-      "id": "VCV000012582.69-S-ONCO",
+      "id": "VCV000012582.70-S-ONCO",
       "proposition": "#/propositionOncogenicity/VCV000012582-S-ONCO",
       "quality": {
         "conceptType": "Quality",
@@ -146,7 +169,7 @@
       },
       "type": "Statement"
     },
-    "VCV000012582.69-S-ONCO-CP": {
+    "VCV000012582.70-S-ONCO-CP": {
       "classification": {
         "conceptType": "Classification",
         "name": "Oncogenic",
@@ -156,17 +179,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2014-11-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2025-03-04",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000012582"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "70"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, single submitter"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000012582.69-S-ONCO-CP.contributing"
+        "#/evidenceLine/VCV000012582.70-S-ONCO-CP.contributing"
       ],
-      "id": "VCV000012582.69-S-ONCO-CP",
+      "id": "VCV000012582.70-S-ONCO-CP",
       "proposition": "#/propositionOncogenicity/VCV000012582-S-ONCO-CP",
       "quality": {
         "conceptType": "Quality",

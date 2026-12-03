@@ -2,9 +2,9 @@
 
 Links: [Monthly Full Bundles](monthly-full.md) · [Weekly Deltas](weekly-deltas.md) · [Parquet Files](parquet.md) · [How Releases Work](release-model.md)
 
-Older release lines (1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
+Older release lines (1.2.0, 1.1.x, 1.0.1) are on [Previous Releases](previous-releases.md).
 
-A weekly full bundle is published for every ClinVar weekly release. It has the same content and structure as a monthly full, built from that week's release, so the newest one is the current state with no replay. The weekly fulls live in `v1/1.2/weekly/`, the counterpart of NCBI's [`xml/weekly_release/`](https://ftp.ncbi.nlm.nih.gov/pub/clinvar/xml/weekly_release/); `weekly/clinvar-gkm_00-latest_weekly.json.gz` is a stable URL for the newest one ([Directory Structure](release-model.md#directory-structure)).
+A weekly full bundle is published for every ClinVar weekly release. It has the same content and structure as a monthly full, built from that week's release, so the newest one is the current state with no replay. The weekly fulls live in `v1/1.3/weekly/`, the counterpart of NCBI's [`xml/weekly_release/`](https://ftp.ncbi.nlm.nih.gov/pub/clinvar/xml/weekly_release/); `weekly/clinvar-gkm_00-latest_weekly.json.gz` is a stable URL for the newest one ([Directory Structure](release-model.md#directory-structure)).
 
 !!! warning "Weekly fulls are kept for the current month only"
     A month's weekly fulls are **deleted** after the month ends, as NCBI deletes its weekly releases ([Month and Year Rollover](release-model.md#month-and-year-rollover) gives the timing). Every past week can be rebuilt exactly from a monthly plus deltas ([Rebuild a past week](weekly-deltas.md#rebuild-a-past-week)). Don't hard-code a dated weekly URL in a script that runs after the month ends.
@@ -19,11 +19,11 @@ A weekly full bundle is published for every ClinVar weekly release. It has the s
 ??? example "Download a weekly full with curl"
     ```bash
     # Newest weekly full (stable URL)
-    curl -fO https://data.clinvar-gkm.org/v1/1.2/weekly/clinvar-gkm_00-latest_weekly.json.gz
+    curl -fO https://data.clinvar-gkm.org/v1/1.3/weekly/clinvar-gkm_00-latest_weekly.json.gz
 
     # Or a dated weekly full, with its checksum. index.json lists the current month's weekly fulls
     # (they are deleted when the month ends); this takes the newest, or pick one by its "release" date.
-    W=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+    W=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
     import json, sys
     weekly = [w for w in json.load(sys.stdin)["datasets"]["weekly"] if not w["latest"]]
     print(max(weekly, key=lambda w: w["release"])["path"])')

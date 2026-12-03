@@ -394,8 +394,8 @@ page that already covers them.
 
 ## In depth { #in-depth }
 
-The five tested cards. Each query ran as written against the **2026-11-15 release** (the Parquet set published
-2026-11-20 at `v1/1.2/parquet/`); re-run them to get today's numbers.
+The five tested cards. Each query ran as written against the **2026-11-29 release** (the Parquet set published
+2026-12-03 at `v1/1.3/parquet/`), except where a card says otherwise; re-run them to get today's numbers.
 
 !!! note "Prerequisites"
     - **[DuckDB CLI](https://duckdb.org/docs/installation/)**, tested with **1.5.4**. No extension is needed for
@@ -427,7 +427,7 @@ submissions), lets the highest level win, and treats only *P/LP* against *B/LB* 
 significance* submission no longer blocks a call. It then counts the variants whose call differs from ClinVar's.
 The lines marked `-- <-` are the rules; change them to try your own.
 
-**CLI.** Tables: `scv.parquet` (785 MB), `propositionPathogenicity.parquet` (403 MB), `vcv.parquet` (148 MB). About 5
+**CLI.** Tables: `scv.parquet` (786 MB), `propositionPathogenicity.parquet` (403 MB), `vcv.parquet` (205 MB). About 5
 seconds on a laptop.
 
 ```sql
@@ -475,22 +475,22 @@ ORDER BY variants DESC;
 
 ```text
 clinvar_call  my_call  variants
-conflicting   B/LB      152,833
-conflicting   P/LP       29,763
+conflicting   B/LB      152,826
+conflicting   P/LP       29,814
 NULL          VUS           191
-NULL          P/LP           61
+NULL          P/LP           62
 conflicting   VUS            58
 ```
 
-Under this rule, 182,596 of ClinVar's 184,296 *Conflicting* variants get a single call: most of ClinVar's
+Under this rule, 182,640 of ClinVar's 184,340 *Conflicting* variants get a single call: most of ClinVar's
 conflicts are a *VUS* against a benign or a pathogenic majority. The `NULL` rows are variants whose ClinVar call
 is outside the four groups (a risk allele, a low-penetrance call), and the `conflicting → VUS` rows conflict over
 such a call.
 
 As a check, change rule 2 to ClinVar's own (`WHEN count(DISTINCT tier) > 1 THEN 'conflicting'`): the call then
-matches ClinVar's for all but 361 of the 4,323,971 variants the query covers, and each of those 361 has a
+matches ClinVar's for all but 363 of the 4,324,761 variants the query covers, and each of those 363 has a
 submission at the winning level outside the four groups. The query covers only variants with at least one
-submission that has assertion criteria; ClinVar still calls the others (132,157 more) from their *no assertion
+submission that has assertion criteria; ClinVar still calls the others (132,148 more) from their *no assertion
 criteria* submissions.
 
 !!! warning "A research tool, not a new classification"
@@ -510,7 +510,7 @@ extension:
 - `original_medgen_match`: set when the submitted MedGen concept was remapped to a different one.
 - `direct_match`: set when the condition the submitted reference matched directly differs from the final one.
 
-**CLI.** Tables: `scv.parquet` (785 MB). About 10 seconds.
+**CLI.** Tables: `scv.parquet` (786 MB). About 10 seconds.
 
 ```sql
 WITH sc AS (
@@ -529,21 +529,21 @@ ORDER BY scvs DESC;
 
 ```text
 resolution                 scvs       medgen_remapped  direct_differs
-tm reftype xref medgen     3,992,100                0               0
-tm reftype preferred name  1,816,033          303,702               0
-tm reftype xref omim         619,809                0               0
-tm reftype xref mondo         91,710                0               0
-random trait assignment       39,922            2,114          28,058
-tm reftype xref HP             9,848                0               0
+tm reftype xref medgen     3,991,896                0               0
+tm reftype preferred name  1,816,223          303,677               0
+tm reftype xref omim         621,794                0               0
+tm reftype xref mondo         91,799                0               0
+random trait assignment       40,277            2,348          28,178
+tm reftype xref HP             9,788                0               0
 tm reftype xref omim.ps          485                0               0
 tm reftype xref orpha             55               12              20
 (none)                             2                0               2
 ```
 
-About 6.57 million SCVs name one condition. 39,922 of them were paired by position, not matched; 28,058 of
+About 6.57 million SCVs name one condition. 40,277 of them were paired by position, not matched; 28,178 of
 those carry a `direct_match`, a ClinVar condition the submitted reference points to directly that is not the one
 the SCV was paired with. Where that happens
-most, by submitter (`submitter.parquet`, 138 KB, as well):
+most, by submitter (`submitter.parquet`, 139 KB, as well):
 
 ```sql
 WITH sc AS (
@@ -570,7 +570,7 @@ submitter                                                            scvs     ra
 LDLR-LOVD, British Heart Foundation                                    1,686              1,678  99.5
 ClinVar Staff, National Center for Biotechnology Information (NCBI)    1,189                505  42.5
 NIHR Bioresource Rare Diseases, University of Cambridge                2,000                295  14.8
-OMIM                                                                  37,958              4,860  12.8
+OMIM                                                                  37,965              4,861  12.8
 …
 ```
 
@@ -593,31 +593,31 @@ SELECT p.subject                                  AS variant,
        p.geneContextQualifier.name                AS gene,
        p.predicate,
        coalesce(t.name, (SELECT string_agg(m.name, ' + ' ORDER BY m.name)
-                         FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/therapy.parquet' m
+                         FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/therapy.parquet' m
                          WHERE list_contains(g.concepts, m.id)))   AS therapy,
        tumor.name                                 AS tumor_type,
        count(*)                                   AS scvs
-FROM 'https://data.clinvar-gkm.org/v1/1.2/parquet/propositionSomaticClinicalImpact.parquet' p
-LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/therapy.parquet'      t ON t.id = p.object
-LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/therapyGroup.parquet' g ON g.id = p.object
-LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.2/parquet/condition.parquet'    tumor ON tumor.id = p.conditionQualifier
+FROM 'https://data.clinvar-gkm.org/v1/1.3/parquet/propositionSomaticClinicalImpact.parquet' p
+LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/therapy.parquet'      t ON t.id = p.object
+LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/therapyGroup.parquet' g ON g.id = p.object
+LEFT JOIN 'https://data.clinvar-gkm.org/v1/1.3/parquet/condition.parquet'    tumor ON tumor.id = p.conditionQualifier
 WHERE p.type = 'VariantTherapeuticResponseProposition'
 GROUP BY ALL
-ORDER BY gene, therapy;
+ORDER BY gene, therapy, variant;
 ```
 
 ```text
 variant          gene  predicate              therapy                                 tumor_type                                                   scvs
 clinvar:3906852  ABL1  predictsResistanceTo   Dasatinib                               Blast phase chronic myelogenous leukemia, BCR-ABL1 positive     1
 clinvar:13961    BRAF  predictsSensitivityTo  Cobimetinib + Vemurafenib               Melanoma                                                        1
-clinvar:375941   BRAF  predictsSensitivityTo  Dabrafenib + Trametinib                 Melanoma                                                        1
 clinvar:13961    BRAF  predictsSensitivityTo  Dabrafenib + Trametinib                 Melanoma                                                        1
+clinvar:375941   BRAF  predictsSensitivityTo  Dabrafenib + Trametinib                 Melanoma                                                        1
 clinvar:16609    EGFR  predictsSensitivityTo  Afatinib                                Non-small cell lung carcinoma                                   1
 clinvar:16609    EGFR  predictsSensitivityTo  Erlotinib                               Non-small cell lung carcinoma                                   2
 clinvar:16613    EGFR  predictsSensitivityTo  Osimertinib                             Non-small cell lung carcinoma                                   1
-clinvar:4688085  IRF4  predictsSensitivityTo  Rituximab + acalabrutinib + durvalumab  Primary central nervous system lymphoma                         1
-clinvar:4688084  IRF4  predictsSensitivityTo  Rituximab + acalabrutinib + durvalumab  Primary central nervous system lymphoma                         1
 clinvar:4327835  IRF4  predictsSensitivityTo  Rituximab + acalabrutinib + durvalumab  Primary central nervous system lymphoma                         1
+clinvar:4688084  IRF4  predictsSensitivityTo  Rituximab + acalabrutinib + durvalumab  Primary central nervous system lymphoma                         1
+clinvar:4688085  IRF4  predictsSensitivityTo  Rituximab + acalabrutinib + durvalumab  Primary central nervous system lymphoma                         1
 clinvar:189406   PTEN  predictsResistanceTo   Rituximab + acalabrutinib + durvalumab  Primary central nervous system lymphoma                         1
 clinvar:13919    RET   predictsSensitivityTo  Selpercatinib                           Medullary thyroid carcinoma                                     1
 ```
@@ -629,35 +629,78 @@ download it first): `evidenceOutcome.name` of the row whose `targetProposition` 
 
 ### A weekly reclassification alert { #weekly-alert }
 
-A delta lists the records a week replaced, and holds their new versions. Since a new ClinVar version is a new
-key (`VCV000066284.2-G-PATH` becomes `VCV000066284.3-G-PATH`), a reclassification shows up as a key in the
-manifest's `deleted` list and a record with the same accession and statement code in the delta. Pair them, look
-the old key up in last week's `vcv` table, and compare the calls. A new version doesn't always mean a new call:
-most version bumps are a new or updated submission that leaves the call as it was.
+A delta holds the records a week added or changed, and its `changeEvent` section says what happened to each
+statement. Since a new ClinVar version is a new key (`VCV000002232.85-G-PATH` becomes `VCV000002232.86-G-PATH`),
+a reclassification usually shows up as a `versioned` event, with the old key as `previous_key` and the new one as
+`key`; a statement that changed without a new version is an `updated` event
+([Change Events](../output-reference/change-events.md)). Look the old key up in last week's `vcv` table, the new
+one in the delta, and compare the calls. A new version doesn't always mean a new call: most version bumps are a
+new or updated submission that leaves the call as it was.
 
 **CLI.** You need:
 
 - **Last week's `vcv.parquet`**, in a folder `last-week/`: the published file you downloaded the week before, or
   the copy you keep current ([Keep Your Data Current](../data-access/keep-current.md)). For a week whose Parquet is
   no longer published, build it: [Parquet for one weekly release](../parquet/build-your-own.md#parquet-for-one-weekly-release).
-- **This week's delta and its manifest**, and the delta's `vcv` table. The commands look the paths up in the
-  line's `index.json` (a delta moves to its month's folder when the month ends), then build the table, in about
-  10 seconds. They work in bash and zsh:
+- **This week's delta**, and its `vcv` and `changeEvent` tables. The commands look the path up in the line's
+  `index.json` (a delta moves to its month's folder when the month ends), then build the tables, in a few
+  seconds. They work in bash and zsh:
 
 ```bash
-P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
-curl -fsS -o index.json https://data.clinvar-gkm.org/v1/1.2/index.json
+P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
+curl -fsS -o index.json https://data.clinvar-gkm.org/v1/1.3/index.json
 for f in $(python3 -c '
 import json, sys
-d = next(x for x in json.load(open("index.json"))["deltas"] if x["release"] == sys.argv[1])
-print(d["bundle"]["path"], d["manifest"])' 2026-11-08); do
+index = json.load(open("index.json"))
+deltas = index["deltas"] + [d for year in index.get("archives", {}).values() for d in year.get("deltas", [])]
+d = next(x for x in deltas if x["release"] == sys.argv[1])
+print(d["bundle"]["path"], d["manifest"])' 2026-11-29); do
   curl -fsS -O "https://data.clinvar-gkm.org/$f"
 done
-uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1108.json.gz "${P[@]}" --tables vcv --out delta/
+uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1129.json.gz "${P[@]}" --tables vcv,changeEvent --out delta/
 ```
 
-Change `2026-11-08` (and the file name in the last line) to the week you are checking. Then, in `duckdb`, list
+Change `2026-11-29` (and the file name in the last line) to the week you are checking. Then, in `duckdb`, list
 the variants on your watch list whose call changed:
+
+```sql
+WITH watch(accession) AS (       -- <- your variants' VCV accessions
+  VALUES ('VCV000000010'), ('VCV000002232'), ('VCV000013499'), ('VCV000813233')
+),
+changed AS (                     -- this week's root statements that changed, old key and new
+  SELECT split_part(stable_id, '-', 1) AS accession, previous_key, key
+  FROM 'delta/changeEvent.parquet'
+  WHERE section = 'vcv' AND event IN ('versioned', 'updated')
+    AND NOT regexp_matches(stable_id, '-(PG|EP|CP|NOCP|NOCL|FLAG)(-T[0-9])?$')
+)
+SELECT c.accession, c.key AS new_id, o.classification.name AS old_call, n.classification.name AS new_call
+FROM changed c
+JOIN 'last-week/vcv.parquet' o ON o.id = c.previous_key
+JOIN 'delta/vcv.parquet' n ON n.id = c.key
+WHERE c.accession IN (SELECT accession FROM watch)
+  AND o.classification.name IS DISTINCT FROM n.classification.name
+ORDER BY c.accession;
+```
+
+```text
+accession     new_id                  old_call                                      new_call
+VCV000002232  VCV000002232.86-G-PATH  Conflicting classifications of pathogenicity  Benign
+VCV000013499  VCV000013499.24-G-PATH  Conflicting classifications of pathogenicity  Pathogenic/Likely pathogenic
+VCV000813233  VCV000813233.46-G-PATH  Pathogenic/Likely pathogenic                  Pathogenic
+```
+
+Tested with the 1.3 line's 2026-11-29 delta. As last week's `vcv` table the test used the line's 2026-11-22 records
+of every VCV statement that changed since the line's checkpoint, built from its deltas and merged as
+[Keep Parquet current](../data-access/keep-current.md#keep-parquet-current) does; the old keys of these three
+statements are among them. `VCV000000010` had no new version that week, so it isn't listed. Over every variant,
+the 2026-11-29 delta has 269 `versioned` events for VCV root statements (the query reads the root statement of
+each classification type: `-G-PATH`, `-G-RF`, `-S-ONCO`, …). The same pairing works for submissions: use
+`section = 'scv'` and the delta's `scv` table.
+
+**For a delta before 1.3.0, pair the keys yourself.** A 1.2 or earlier delta has no `changeEvent` section: a new
+version is a key in the manifest's `deleted` list and a record with the same accession and statement code in the
+delta. Build the delta's `vcv` table with that line's `index.json` and bundle schema (`v1/1.2/index.json` and
+`1.2.0` in the commands above, `--tables vcv`), and pair on the key without its version:
 
 ```sql
 WITH watch(accession) AS (       -- <- your variants' VCV accessions
@@ -693,41 +736,12 @@ VCV000066284  VCV000066284.3-G-PATH   Uncertain significance  Likely pathogenic
 VCV000546873  VCV000546873.42-G-PATH  Uncertain significance  Likely pathogenic
 ```
 
-Tested with the 2026-11-08 delta, and the 2026-10-31 release's `vcv` table as last week's (built from the
-`2026-11` monthly). `VCV000000010` also got a new version that week, `.143`, but kept its calls, so it isn't
-listed. Over every variant, without the `watch` filter, 167,758 VCV accessions got a new version of a root
-statement, and 2,252 of them changed call: most often *Likely benign* to *Benign/Likely benign* (1,086) and
-*Uncertain significance* to *Conflicting* (481). The 2026-11-08 delta opened the 1.2 line and is much larger than
-a usual week; its manifest is 71 MB, which is why `read_json` is given a larger `maximum_object_size`.
-
-The query reads the root statement of each classification type (`-G-PATH`, `-G-RF`, `-S-ONCO`, …). The same
-pairing works for submissions: an SCV key is `clinvar.submission:SCV<n>.<version>`, so match `scv` rows on the
-key without its version, using `sections.scv.deleted` and the delta's `scv` table.
-
-**From the 1.3 line, the delta pairs the keys for you.** A 1.3 delta's `changeEvent` section has one `versioned`
-event for each new version, with the old key as `previous_key` and the new one as `key`, and one `updated` event
-for each statement that changed without a new version ([Change Events](../output-reference/change-events.md)).
-Build its table with the `vcv` table (`--tables vcv,changeEvent`, with the 1.3.0 bundle schema in `P`), and the
-query needs no key parsing; it also finds calls that changed without a new version:
-
-```sql
-WITH watch(accession) AS (       -- <- your variants' VCV accessions
-  VALUES ('VCV000000010'), ('VCV000051592'), ('VCV000066284'), ('VCV000546873')
-),
-changed AS (                     -- this week's root statements that changed, old key and new
-  SELECT split_part(stable_id, '-', 1) AS accession, previous_key, key
-  FROM 'delta/changeEvent.parquet'
-  WHERE section = 'vcv' AND event IN ('versioned', 'updated')
-    AND NOT regexp_matches(stable_id, '-(PG|EP|CP|NOCP|NOCL|FLAG)(-T[0-9])?$')
-)
-SELECT c.accession, c.key AS new_id, o.classification.name AS old_call, n.classification.name AS new_call
-FROM changed c
-JOIN 'last-week/vcv.parquet' o ON o.id = c.previous_key
-JOIN 'delta/vcv.parquet' n ON n.id = c.key
-WHERE c.accession IN (SELECT accession FROM watch)
-  AND o.classification.name IS DISTINCT FROM n.classification.name
-ORDER BY c.accession;
-```
+Tested on the frozen 1.2 line, with its 2026-11-08 delta and the 2026-10-31 release's `vcv` table as last week's
+(built from the 1.2 `2026-11` monthly). Over every variant, without the `watch` filter, 167,758 VCV accessions got
+a new version of a root statement that week, and 2,252 of them changed call. The 2026-11-08 delta opened the 1.2
+line and is much larger than a usual week; its manifest is 71 MB, which is why `read_json` is given a larger
+`maximum_object_size`. This pairing also misses a call that changed without a new version, which a 1.3
+`updated` event catches.
 
 ### Compare classifications across releases { #compare-releases }
 
@@ -748,13 +762,13 @@ curl -f --retry 5 -O "https://data.clinvar-gkm.org/$M" -O "https://data.clinvar-
 shasum -a 256 -c clinvar-gkm_2026-07.json.gz.sha256
 uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm_2026-07.json.gz \
     --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json \
-    --column-set https://clinvar-gkm.org/1.2/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
+    --column-set https://clinvar-gkm.org/1.3/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
     --driver vcv --where "regexp_matches(id, '-G-PATH$')" --max-depth 0 \
     --out vcv-2026-07/
 ```
 
 The monthly is 4.5 GB. The build streams it and keeps only the selected rows: 11 minutes on a 16 GB laptop, writing `vcv-2026-07/vcv.parquet` (4,273,584 rows). On Linux, use `sha256sum -c` for
-`shasum -a 256 -c`. Then compare it with the current `vcv.parquet` (148 MB), matching on the VCV accession
+`shasum -a 256 -c`. Then compare it with the current `vcv.parquet` (205 MB), matching on the VCV accession
 without its version:
 
 ```sql
@@ -790,8 +804,10 @@ Pathogenic/Likely pathogenic  Conflicting classifications of pathogenicity      
 Pathogenic                    Conflicting classifications of pathogenicity       590
 ```
 
-Between 2026-06-27 and 2026-11-15, 52,675 of the 4,272,983 variants with a germline pathogenicity call in both
-releases changed call; 736 went from *Uncertain significance* to pathogenic or likely pathogenic, and 865 to
+This card was last run on 2026-11-21, with the 1.2 line's tables (the 2026-11-15 release) as the current
+`vcv.parquet`, so the output above compares 2026-06-27 with 2026-11-15; its build needs the 4.5 GB monthly and was
+not rerun for the 1.3 tables. Between those releases, 52,675 of the 4,272,983 variants with a germline
+pathogenicity call in both releases changed call; 736 went from *Uncertain significance* to pathogenic or likely pathogenic, and 865 to
 benign or likely benign. Add `AND accession = 'VCV000066284'` to the `WHERE` clause to follow one variant.
 
 !!! note "What this comparison can and can't tell you"
@@ -799,7 +815,7 @@ benign or likely benign. Add `AND accession = 'VCV000066284'` to the `WHERE` cla
       earlier releases transformed, which is [on the roadmap](../reference/roadmap.md).
     - **It compares two snapshots.** To see each step in between, compare consecutive releases, or read the
       weekly deltas' manifests as in [A weekly reclassification alert](#weekly-alert).
-    - **The two releases are from different lines.** The 2026-07 monthly has schema 1.1.0, today's tables 1.2.0.
+    - **The two releases are from different lines.** The 2026-07 monthly has schema 1.1.0, today's tables 1.3.0.
       The VCV ids and `classification.name` are the same in both; other columns can differ
       ([Parquet for Previous Releases](../parquet/previous-releases.md)).
 

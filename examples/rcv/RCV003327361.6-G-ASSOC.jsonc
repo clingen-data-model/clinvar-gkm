@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:44717": {
       "conceptType": "Disease",
@@ -128,6 +131,14 @@
       "direction": "supports",
       "extensions": [
         {
+          "name": "clinvarRcvId",
+          "value": "RCV003327361"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "6"
+        },
+        {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"
         }
@@ -156,6 +167,14 @@
       },
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV003327361"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "6"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"

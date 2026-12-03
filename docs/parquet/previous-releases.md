@@ -1,6 +1,6 @@
 # Parquet for Previous Releases
 
-From release 1.2.0, only the current line (`v1/1.2/`) has published Parquet. A frozen line keeps its bundles and
+From release 1.2.0, only the current line (now `v1/1.3/`) has published Parquet. A frozen line keeps its bundles and
 no Parquet ([ADR 0008](../decisions/0008-bundles-are-the-public-record.md)): the bundle is the record, and the
 tables are derived from it. This page shows how to build the tables of a frozen line yourself, with
 [`gkm-bundle-parquet`](build-your-own.md) 2.0.0 and a column set ClinVar-GKM publishes, so that you get compact
@@ -8,6 +8,7 @@ tables and can prove that no value was lost.
 
 | Line | Bundle `schema_version` | Build its Parquet |
 | --- | --- | --- |
+| `v1/1.2/` | `1.2.0` | with no column set: the 1.2.0 schema's default is the 1.2 line's published tables; see [Build Your Own Tables and Mini-Bundles](build-your-own.md) |
 | `v1/1.1/` | `1.1.0` | with the [1.1.0 column set](#the-110-column-set), on this page |
 | `v1/1.0/` | `1.0.1` | not supported: build from the `v1/1.1/` bundle of the same release; see [The 1.0 line](#the-10-line) |
 
@@ -49,7 +50,7 @@ completes kept every value, and the round-trip check below proves it record by r
 | | |
 | --- | --- |
 | File | [`clinvar-gkm-1.1.0.columns.yaml`](../assets/column-sets/clinvar-gkm-1.1.0.columns.yaml) |
-| URL | `https://clinvar-gkm.org/1.2/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml` |
+| URL | `https://clinvar-gkm.org/1.3/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml` |
 | For | bundles of `schema_version` `1.1.0`: every bundle in `v1/1.1/` |
 | Schema it pairs with | `--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json` |
 | Tool | `gkm-bundle-parquet` 2.0.0 |
@@ -121,7 +122,7 @@ page hold no `#` comments: zsh, unlike bash, reads `#` in a pasted command as te
 ```bash
 uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-0928.json.gz \
     --bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.1.0/clinvar-gkm-bundle.schema.json \
-    --column-set https://clinvar-gkm.org/1.2/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
+    --column-set https://clinvar-gkm.org/1.3/assets/column-sets/clinvar-gkm-1.1.0.columns.yaml \
     --out parquet/
 ```
 
@@ -169,11 +170,14 @@ To keep the rebuilt bundle, run `rebuild parquet/ -o rebuilt.json.gz` instead: i
 | --- | ---: | ---: | --- |
 | 2026-10-31 delta, 495,547 records | 22 s, 2.4 GB | 16 s, 0.9 GB | a 16 GB laptop |
 | 2026-09-23 delta, 4,530,457 records (the largest) | 82 s, 3.3 GB | 66 s, 1.7 GB | a 16 GB laptop |
-| a full bundle, about 92 million records | 3 h 19 min, 10.0 GiB | over 2 h | a 16 GB cloud machine |
-| a full bundle, about 92 million records | 38 min, 65 GiB | 30 min | a 128 GiB machine |
+| the 1.2 line's 2026-11-15 weekly full, about 92 million records | 3 h 19 min, 10.0 GiB | over 2 h | a 16 GB cloud machine |
+| the 2026-10-31 full relabelled as 1.2.0, about 92 million records | 38 min, 65 GiB | 30 min | a 128 GiB machine |
+| the 1.3 line's 2026-11-29 weekly full, 92,959,771 records | `build` and `verify --roundtrip` together: 81 min, 44.9 GiB | (included) | a 125 GiB, 16-CPU cloud machine |
 
-Every delta builds on a laptop. The full-bundle figures are for the 1.2 line's 2026-11-15 weekly full
-([A full bundle](build-your-own.md#a-full-bundle)); a 1.1.0 monthly with this column set is the same size of job.
+Every delta builds on a laptop. The first two full-bundle rows were measured on the 1.2 line
+([A full bundle](build-your-own.md#a-full-bundle)) and not rerun for 1.3. The last row is the build of the
+1.3 line's published tables, read from the URL of `clinvar-gkm_2026-1129.json.gz` (5,312,675,781 bytes
+compressed). A 1.1.0 monthly with this column set is the same size of job.
 On a 16 GB machine it needs about 30 GB free in `--work-dir` and a few hours; a monthly was not built on a laptop
 for this page. If you need only
 part of a release, [cut a mini-bundle](build-your-own.md#cut-a-mini-bundle) instead: `select` takes the same

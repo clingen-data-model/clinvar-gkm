@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:36871": {
       "conceptType": "Condition",
@@ -51,13 +54,13 @@
     }
   },
   "evidenceLine": {
-    "VCV000007105.214-G-DR-EP.contributing": {
+    "VCV000007105.216-G-DR-EP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV002031250.1",
         "#/scv/clinvar.submission:SCV002031251.1"
       ],
-      "id": "VCV000007105.214-G-DR-EP.contributing",
+      "id": "VCV000007105.216-G-DR-EP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -65,12 +68,12 @@
       },
       "type": "EvidenceLine"
     },
-    "VCV000007105.214-G-DR.contributing": {
+    "VCV000007105.216-G-DR.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/vcv/VCV000007105.214-G-DR-EP"
+        "#/vcv/VCV000007105.216-G-DR-EP"
       ],
-      "id": "VCV000007105.214-G-DR.contributing",
+      "id": "VCV000007105.216-G-DR.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -80,7 +83,7 @@
     }
   },
   "vcv": {
-    "VCV000007105.214-G-DR": {
+    "VCV000007105.216-G-DR": {
       "classification": {
         "conceptType": "Classification",
         "name": "drug response",
@@ -90,17 +93,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2013-10-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2004-03-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000007105"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "216"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "reviewed by expert panel"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000007105.214-G-DR.contributing"
+        "#/evidenceLine/VCV000007105.216-G-DR.contributing"
       ],
-      "id": "VCV000007105.214-G-DR",
+      "id": "VCV000007105.216-G-DR",
       "proposition": "#/propositionClinvarCustom/VCV000007105-G-DR",
       "quality": {
         "conceptType": "Quality",
@@ -109,7 +132,7 @@
       },
       "type": "Statement"
     },
-    "VCV000007105.214-G-DR-EP": {
+    "VCV000007105.216-G-DR-EP": {
       "classification": {
         "conceptType": "Classification",
         "name": "drug response",
@@ -119,17 +142,37 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2013-10-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2004-03-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000007105"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "216"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "reviewed by expert panel"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/VCV000007105.214-G-DR-EP.contributing"
+        "#/evidenceLine/VCV000007105.216-G-DR-EP.contributing"
       ],
-      "id": "VCV000007105.214-G-DR-EP",
+      "id": "VCV000007105.216-G-DR-EP",
       "proposition": "#/propositionClinvarCustom/VCV000007105-G-DR-EP",
       "quality": {
         "conceptType": "Quality",
