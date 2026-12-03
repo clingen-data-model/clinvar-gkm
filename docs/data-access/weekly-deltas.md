@@ -66,11 +66,11 @@ From 1.3.0 a delta's root says what it is: `"kind": "delta"`, its `release` and 
 ```text
 {
   "schema_version": "1.3.0",
-  "release": "2026-12-06",
+  "release": "2026-11-29",
   "line": "v1/1.3",
   "kind": "delta",
-  "baseline_release": "2026-11-29",
-  "scv": {
+  "baseline_release": "2026-11-22",
+  "location": {
 ```
 
 ### The delta manifest { #manifestjson }
@@ -82,32 +82,33 @@ Each delta's manifest, `clinvar-gkm-delta_YYYY-MMDD.manifest.json`, describes ex
   "release": "2026-11-15",
   "baseline_release": "2026-11-08",
   "compare_release": "2026-11-15",
-  "pipeline_version": "1.2.0",
+  "pipeline_version": "1.3.0",
   "checkpoint_full": {
-    "path": "v1/1.2/clinvar-gkm_2026-11.json.gz",
+    "path": "v1/1.3/clinvar-gkm_2026-11.json.gz",
     "release": "2026-10-31",
     "month": "2026-11",
-    "sha256": "157ef338d1948cce…"
+    "sha256": "d7704e02dc5f833c…"
   },
   "sections": {
-    "allele": { "added": 230,  "updated": 0,     "deleted": ["ga4gh:VA.zZ9dcuDMYuDkSzBwy7rLMI0R1zvZalla", "…"] },
-    "scv":    { "added": 1023, "updated": 16539, "deleted": ["clinvar.submission:SCV007600890.1", "…"] },
-    "vcv":    { "added": 2937, "updated": 4,     "deleted": ["VCV000183114.34-G-PATH", "…"] },
+    "allele":      { "added": 230,   "updated": 0,     "deleted": ["ga4gh:VA.b4jGN2vYldcr2JeVTJEa3qYCO1-sRjrZ", "…"] },
+    "changeEvent": { "added": 23271, "updated": 0,     "deleted": [] },
+    "scv":         { "added": 1023,  "updated": 16539, "deleted": ["clinvar.submission:SCV000020748.1", "…"] },
+    "vcv":         { "added": 2937,  "updated": 14,    "deleted": ["VCV000660537.6-G-PATH-CP", "…"] },
     "…": {}
   },
-  "counts": { "A": 16335, "U": 22738, "D": 8296 },
-  "schema_version": "1.2.0",
+  "counts": { "A": 39595, "U": 22748, "D": 8296 },
+  "schema_version": "1.3.0",
   "bundle": {
     "name": "clinvar-gkm-delta_2026-1115.json.gz",
-    "path": "v1/1.2/deltas/clinvar-gkm-delta_2026-1115.json.gz",
-    "size": 5355360,
-    "sha256": "b370d3857ffd709b…"
+    "path": "v1/1.3/deltas/clinvar-gkm-delta_2026-1115.json.gz",
+    "size": 5823269,
+    "sha256": "78468d2220a43bde…"
   },
-  "sha256": "b370d3857ffd709b…"
+  "sha256": "78468d2220a43bde…"
 }
 ```
 
-That is the 2026-11-15 manifest, cut to three of its 14 sections and the first key of each `deleted` list.
+That is the 1.3 line's 2026-11-15 manifest, cut to four of its 15 sections and the first key of each `deleted` list.
 
 | Field | Description |
 | --- | --- |
@@ -124,9 +125,9 @@ That is the 2026-11-15 manifest, cut to three of its 14 sections and the first k
 
 **Deletes live only in the manifest.** For each section, `deleted` is the list of keys that must be removed; the delta bundle itself carries only the added and updated records.
 
-**A new ClinVar version is a new key.** SCV, VCV and RCV keys carry the ClinVar accession's version (`clinvar.submission:SCV000024262.157`, `VCV000183114.34-G-PATH`). When ClinVar bumps the version, the record's key changes, so the delta shows a **delete of the old key and an add of the new one**, not an update. In the 2026-11-15 delta, `clinvar.submission:SCV000024262.157` is in the `scv` deleted list and `clinvar.submission:SCV000024262.158` is a record of the bundle; 108 of the 128 deleted SCV keys, 2,394 of the 2,416 VCV keys and 1,224 of the 1,254 RCV keys come back under the same accession with a new version. A change that keeps the version is an update under the same key. To follow one accession across releases, match on the accession without its version, not on the key. From 1.3.0 the delta's `changeEvent` section pairs them for you: one `versioned` event per new version, with the old key as `previous_key` and the new one as `key` ([Change Events](../output-reference/change-events.md)).
+**A new ClinVar version is a new key.** SCV, VCV and RCV keys carry the ClinVar accession's version (`clinvar.submission:SCV000024262.157`, `VCV000183114.34-G-PATH`). When ClinVar bumps the version, the record's key changes, so the delta shows a **delete of the old key and an add of the new one**, not an update. In the 1.3 line's 2026-11-15 delta, `clinvar.submission:SCV000024262.157` is in the `scv` deleted list and `clinvar.submission:SCV000024262.158` is a record of the bundle; 108 of the 128 deleted SCV keys, 2,394 of the 2,416 VCV keys and 1,224 of the 1,254 RCV keys come back under the same accession with a new version. A change that keeps the version is an update under the same key. To follow one accession across releases, match on the accession without its version, not on the key. From 1.3.0 the delta's `changeEvent` section pairs them for you: one `versioned` event per new version, with the old key as `previous_key` and the new one as `key` ([Change Events](../output-reference/change-events.md)). A VCV or RCV key is paired only with the same statement under the new version (`…-G-PATH-CP` with `…-G-PATH-CP`), so that delta has 108 SCV, 2,326 VCV and 1,154 RCV `versioned` events; each other deleted key (20 SCV, 90 VCV, 100 RCV) is a `deleted` event.
 
-**Check a replay by its records, not by the manifest's counts.** Before 1.3.0 a section's `added` + `updated` could be larger than the number of records in the delta bundle: in the 2026-11-15 delta, `conditionSet` has `added` 149 and the bundle holds 138 records, because condition sets with a single member are left out when the bundle is written but were counted. From 1.3.0 the change log leaves them out too, so the counts equal the delta's records. Still, check a replay by comparing records, or against a published weekly full: a count can't show a changed value.
+**Check a replay by its records, not by the manifest's counts.** Before 1.3.0 a section's `added` + `updated` could be larger than the number of records in the delta bundle: in the 1.2 line's 2026-11-15 delta, `conditionSet` has `added` 149 and the bundle holds 138 records, because condition sets with a single member are left out when the bundle is written but were counted. From 1.3.0 the change log leaves them out too, so the counts equal the delta's records (the 1.3 line's 2026-11-15 delta: `added` 138, 138 records). Still, check a replay by comparing records, or against a published weekly full: a count can't show a changed value.
 
 ### Consumer Replay Model
 

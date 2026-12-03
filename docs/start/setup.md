@@ -70,7 +70,7 @@ pip install -q "duckdb==1.5.4"
 pip install -q "ga4gh.vrs==2.4.0a6" "ga4gh.cat_vrs==0.8.0a6" "ga4gh.va_spec==0.5.0a7" "ga4gh.gkm==0.4.1"
 ```
 
-The first `pip install` is all the SQL examples need. The second installs the GA4GH reference libraries (vrs-python, cat-vrs-python, va-spec-python) and the GKM Toolkit, at the versions that read ClinVar-GKM 1.2.0 records: they are **pre-releases**, because the latest stable releases implement older schema versions and reject most records. They need **Python 3.11 or later**. [Working in Python](../working-in-python.md) explains the versions and uses the libraries.
+The first `pip install` is all the SQL examples need. The second installs the GA4GH reference libraries (vrs-python, cat-vrs-python, va-spec-python) and the GKM Toolkit, at the versions that read ClinVar-GKM 1.3.0 records: they are **pre-releases**, because the latest stable releases implement older schema versions and reject most records. They need **Python 3.11 or later**. [Working in Python](../working-in-python.md) explains the versions and uses the libraries.
 
 Check the install:
 

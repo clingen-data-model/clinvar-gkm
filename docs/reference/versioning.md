@@ -104,17 +104,19 @@ folder, and the line it replaces is frozen and kept indefinitely, its records un
 the frozen line `v1/1.2/`, the 1.1.x releases `v1/1.1/`, the 1.0.1 generation `v1/1.0/`). Inside
 a line the layout mirrors NCBI's ClinVar FTP site; see [Downloads](../data-access/download.md#directory-structure).
 A small **root manifest** at the bucket root, `index.json`, lists every line, its status and schema version,
-and where its own `index.json` and feed are. Its shape, as published for 1.2.0:
+and where its own `index.json` and feed are. As published on 2026-12-03, for 1.3.0:
 
 ```json
 {
   "manifest_version": 2,
-  "updated_at": "2026-11-30T00:00:00Z",
+  "updated_at": "2026-12-03T07:11:05Z",
   "base_url": "https://data.clinvar-gkm.org",
-  "current": "v1/1.2",
+  "current": "v1/1.3",
   "versions": {
-    "1.2": {"line": "v1/1.2", "major": 1, "minor": 2, "status": "current", "schema": "1.2.0",
-            "superseded_by": null, "index": "v1/1.2/index.json", "feed": "v1/1.2/feed.xml"},
+    "1.3": {"line": "v1/1.3", "major": 1, "minor": 3, "status": "current", "schema": "1.3.0",
+            "superseded_by": null, "index": "v1/1.3/index.json", "feed": "v1/1.3/feed.xml"},
+    "1.2": {"line": "v1/1.2", "major": 1, "minor": 2, "status": "frozen", "schema": "1.2.0",
+            "superseded_by": "v1/1.3", "index": "v1/1.2/index.json", "feed": "v1/1.2/feed.xml"},
     "1.1": {"line": "v1/1.1", "major": 1, "minor": 1, "status": "frozen", "schema": "1.1.0",
             "superseded_by": "v1/1.2", "index": "v1/1.1/index.json", "feed": "v1/1.1/feed.xml"},
     "1.0": {"line": "v1/1.0", "major": 1, "minor": 0, "status": "frozen", "schema": "1.0.1",
