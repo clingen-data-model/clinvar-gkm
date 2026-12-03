@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:17556": {
       "aliases": [
@@ -44,15 +47,15 @@
     }
   },
   "evidenceLine": {
-    "RCV000272938.40-G-PATH-CP.contributing": {
+    "RCV000272938.41-G-PATH-CP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV000329383.7",
         "#/scv/clinvar.submission:SCV002525678.1",
-        "#/scv/clinvar.submission:SCV002821689.27",
+        "#/scv/clinvar.submission:SCV002821689.28",
         "#/scv/clinvar.submission:SCV005414064.1"
       ],
-      "id": "RCV000272938.40-G-PATH-CP.contributing",
+      "id": "RCV000272938.41-G-PATH-CP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -60,12 +63,12 @@
       },
       "type": "EvidenceLine"
     },
-    "RCV000272938.40-G-PATH-NOCP.contributing": {
+    "RCV000272938.41-G-PATH-NOCP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
         "#/scv/clinvar.submission:SCV001550138.2"
       ],
-      "id": "RCV000272938.40-G-PATH-NOCP.contributing",
+      "id": "RCV000272938.41-G-PATH-NOCP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -73,12 +76,12 @@
       },
       "type": "EvidenceLine"
     },
-    "RCV000272938.40-G-PATH.contributing": {
+    "RCV000272938.41-G-PATH.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/rcv/RCV000272938.40-G-PATH-CP"
+        "#/rcv/RCV000272938.41-G-PATH-CP"
       ],
-      "id": "RCV000272938.40-G-PATH.contributing",
+      "id": "RCV000272938.41-G-PATH.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -86,12 +89,12 @@
       },
       "type": "EvidenceLine"
     },
-    "RCV000272938.40-G-PATH.non-contributing": {
+    "RCV000272938.41-G-PATH.non-contributing": {
       "directionOfEvidenceProvided": "neutral",
       "hasEvidenceItems": [
-        "#/rcv/RCV000272938.40-G-PATH-NOCP"
+        "#/rcv/RCV000272938.41-G-PATH-NOCP"
       ],
-      "id": "RCV000272938.40-G-PATH.non-contributing",
+      "id": "RCV000272938.41-G-PATH.non-contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Non-contributing",
@@ -101,7 +104,7 @@
     }
   },
   "rcv": {
-    "RCV000272938.40-G-PATH": {
+    "RCV000272938.41-G-PATH": {
       "classification": {
         "conceptType": "Classification",
         "name": "Pathogenic",
@@ -111,18 +114,33 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-11-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV000272938"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "41"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, multiple submitters, no conflicts"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/RCV000272938.40-G-PATH.contributing",
-        "#/evidenceLine/RCV000272938.40-G-PATH.non-contributing"
+        "#/evidenceLine/RCV000272938.41-G-PATH.contributing",
+        "#/evidenceLine/RCV000272938.41-G-PATH.non-contributing"
       ],
-      "id": "RCV000272938.40-G-PATH",
+      "id": "RCV000272938.41-G-PATH",
       "proposition": "#/propositionPathogenicity/RCV000272938-G-PATH",
       "quality": {
         "conceptType": "Quality",
@@ -136,7 +154,7 @@
       },
       "type": "Statement"
     },
-    "RCV000272938.40-G-PATH-CP": {
+    "RCV000272938.41-G-PATH-CP": {
       "classification": {
         "conceptType": "Classification",
         "name": "Pathogenic",
@@ -146,17 +164,32 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-11-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV000272938"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "41"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "criteria provided, multiple submitters, no conflicts"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/RCV000272938.40-G-PATH-CP.contributing"
+        "#/evidenceLine/RCV000272938.41-G-PATH-CP.contributing"
       ],
-      "id": "RCV000272938.40-G-PATH-CP",
+      "id": "RCV000272938.41-G-PATH-CP",
       "proposition": "#/propositionPathogenicity/RCV000272938-G-PATH-CP",
       "quality": {
         "conceptType": "Quality",
@@ -170,7 +203,7 @@
       },
       "type": "Statement"
     },
-    "RCV000272938.40-G-PATH-NOCP": {
+    "RCV000272938.41-G-PATH-NOCP": {
       "classification": {
         "conceptType": "Classification",
         "name": "Pathogenic",
@@ -180,17 +213,32 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "evaluated",
+          "date": "2023-11-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarRcvId",
+          "value": "RCV000272938"
+        },
+        {
+          "name": "clinvarRcvVersion",
+          "value": "41"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no assertion criteria provided"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/RCV000272938.40-G-PATH-NOCP.contributing"
+        "#/evidenceLine/RCV000272938.41-G-PATH-NOCP.contributing"
       ],
-      "id": "RCV000272938.40-G-PATH-NOCP",
+      "id": "RCV000272938.41-G-PATH-NOCP",
       "proposition": "#/propositionPathogenicity/RCV000272938-G-PATH-NOCP",
       "quality": {
         "conceptType": "Quality",

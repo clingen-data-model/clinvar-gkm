@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "sequenceReference": {
     "SQ.6wlJpONE3oNb4D69ULmEXhqyDZ4vwNfl": {
       "extensions": [

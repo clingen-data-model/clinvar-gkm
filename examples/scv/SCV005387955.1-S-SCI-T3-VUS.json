@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:3902": {
       "aliases": [
@@ -116,8 +119,9 @@
         ],
         "name": "Tier III - Unknown",
         "primaryCoding": {
-          "code": "tier 3",
-          "system": "AMP/ASCO/CAP (AAC) Guidelines, 2017"
+          "code": "tier iii",
+          "name": "Tier III",
+          "system": "AMP/ASCO/CAP Guidelines, 2017"
         },
         "type": "MappableConcept"
       },

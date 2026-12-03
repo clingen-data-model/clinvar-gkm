@@ -1,5 +1,8 @@
 {
-  "schema_version": "1.2.0",
+  "schema_version": "1.3.0",
+  "release": "2026-11-29",
+  "line": "v1/1.3",
+  "kind": "full",
   "condition": {
     "clinvar.trait:1695": {
       "aliases": [
@@ -164,16 +167,6 @@
             "code": "GTR000514611",
             "iris": [
               "https://www.ncbi.nlm.nih.gov/gtr/tests/GTR000514611"
-            ],
-            "system": "https://www.ncbi.nlm.nih.gov/gtr/"
-          },
-          "relation": "relatedMatch"
-        },
-        {
-          "coding": {
-            "code": "GTR000521905",
-            "iris": [
-              "https://www.ncbi.nlm.nih.gov/gtr/tests/GTR000521905"
             ],
             "system": "https://www.ncbi.nlm.nih.gov/gtr/"
           },
@@ -353,32 +346,138 @@
         "system": "https://www.ncbi.nlm.nih.gov/medgen/"
       },
       "type": "MappableConcept"
+    },
+    "clinvar.trait:17556": {
+      "aliases": [
+        "none provided"
+      ],
+      "conceptType": "Disease",
+      "id": "clinvar.trait:17556",
+      "name": "not provided",
+      "primaryCoding": {
+        "code": "C3661900",
+        "iris": [
+          "https://identifiers.org/medgen:C3661900",
+          "https://www.ncbi.nlm.nih.gov/medgen/C3661900"
+        ],
+        "name": "not provided",
+        "system": "https://www.ncbi.nlm.nih.gov/medgen/"
+      },
+      "type": "MappableConcept"
+    },
+    "clinvar.trait:3261": {
+      "aliases": [
+        "Hereditary chronic pancreatitis",
+        "PRSS1-Related Hereditary Pancreatitis"
+      ],
+      "conceptType": "Disease",
+      "id": "clinvar.trait:3261",
+      "mappings": [
+        {
+          "coding": {
+            "code": "0008185",
+            "iris": [
+              "http://purl.obolibrary.org/obo/MONDO_0008185",
+              "https://identifiers.org/mondo:0008185"
+            ],
+            "system": "https://mondo.monarchinitiative.org/"
+          },
+          "relation": "relatedMatch"
+        },
+        {
+          "coding": {
+            "code": "NBK84399",
+            "iris": [
+              "https://www.ncbi.nlm.nih.gov/books/NBK84399"
+            ],
+            "system": "https://www.ncbi.nlm.nih.gov/books/"
+          },
+          "relation": "relatedMatch"
+        },
+        {
+          "coding": {
+            "code": "167800",
+            "iris": [
+              "https://identifiers.org/mim:167800",
+              "https://www.omim.org/entry/167800"
+            ],
+            "system": "https://www.omim.org/"
+          },
+          "relation": "relatedMatch"
+        },
+        {
+          "coding": {
+            "code": "676",
+            "iris": [
+              "http://www.orpha.net/ORDO/Orphanet_676",
+              "https://identifiers.org/orphanet:676"
+            ],
+            "system": "https://www.orpha.net/"
+          },
+          "relation": "relatedMatch"
+        },
+        {
+          "coding": {
+            "code": "68072000",
+            "iris": [
+              "https://identifiers.org/snomedct:68072000"
+            ],
+            "system": "https://www.snomed.org/"
+          },
+          "relation": "relatedMatch"
+        }
+      ],
+      "name": "Hereditary pancreatitis",
+      "primaryCoding": {
+        "code": "C0238339",
+        "iris": [
+          "https://identifiers.org/medgen:C0238339",
+          "https://www.ncbi.nlm.nih.gov/medgen/C0238339"
+        ],
+        "name": "Hereditary pancreatitis",
+        "system": "https://www.ncbi.nlm.nih.gov/medgen/"
+      },
+      "type": "MappableConcept"
+    }
+  },
+  "conditionSet": {
+    "clinvar.conditionset:vcv-f1a8a179cff521852c056c8cf4eb2ee7": {
+      "concepts": [
+        "#/condition/clinvar.trait:1695",
+        "#/condition/clinvar.trait:17556",
+        "#/condition/clinvar.trait:3261"
+      ],
+      "id": "clinvar.conditionset:vcv-f1a8a179cff521852c056c8cf4eb2ee7",
+      "membershipOperator": "OR",
+      "type": "ConceptSet"
     }
   },
   "propositionClinvarCustom": {
-    "RCV000007523-G-NP": {
-      "id": "RCV000007523-G-NP",
-      "object": "#/condition/clinvar.trait:1695",
+    "VCV000007105-G-NP": {
+      "id": "VCV000007105-G-NP",
+      "object": "#/conditionSet/clinvar.conditionset:vcv-f1a8a179cff521852c056c8cf4eb2ee7",
       "predicate": "hasNoProvidedClassificationFor",
       "subject": "#/variation/clinvar:7105",
       "type": "ClinvarNotProvidedProposition"
     },
-    "RCV000007523-G-NP-NOCL": {
-      "id": "RCV000007523-G-NP-NOCL",
-      "object": "#/condition/clinvar.trait:1695",
+    "VCV000007105-G-NP-NOCL": {
+      "id": "VCV000007105-G-NP-NOCL",
+      "object": "#/conditionSet/clinvar.conditionset:vcv-f1a8a179cff521852c056c8cf4eb2ee7",
       "predicate": "hasNoProvidedClassificationFor",
       "subject": "#/variation/clinvar:7105",
       "type": "ClinvarNotProvidedProposition"
     }
   },
   "evidenceLine": {
-    "RCV000007523.120-G-NP-NOCL.contributing": {
+    "VCV000007105.216-G-NP-NOCL.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
+        "#/scv/clinvar.submission:SCV000090450.1",
+        "#/scv/clinvar.submission:SCV000153744.3",
         "#/scv/clinvar.submission:SCV000607274.4",
         "#/scv/clinvar.submission:SCV001622798.2"
       ],
-      "id": "RCV000007523.120-G-NP-NOCL.contributing",
+      "id": "VCV000007105.216-G-NP-NOCL.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -386,12 +485,12 @@
       },
       "type": "EvidenceLine"
     },
-    "RCV000007523.120-G-NP.contributing": {
+    "VCV000007105.216-G-NP.contributing": {
       "directionOfEvidenceProvided": "supports",
       "hasEvidenceItems": [
-        "#/rcv/RCV000007523.120-G-NP-NOCL"
+        "#/vcv/VCV000007105.216-G-NP-NOCL"
       ],
-      "id": "RCV000007523.120-G-NP.contributing",
+      "id": "VCV000007105.216-G-NP.contributing",
       "strengthOfEvidenceProvided": {
         "conceptType": "Strength",
         "name": "Contributing",
@@ -400,8 +499,8 @@
       "type": "EvidenceLine"
     }
   },
-  "rcv": {
-    "RCV000007523.120-G-NP": {
+  "vcv": {
+    "VCV000007105.216-G-NP": {
       "classification": {
         "conceptType": "Classification",
         "name": "not provided",
@@ -411,18 +510,38 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2013-10-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2004-03-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000007105"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "216"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no classification provided"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/RCV000007523.120-G-NP.contributing"
+        "#/evidenceLine/VCV000007105.216-G-NP.contributing"
       ],
-      "id": "RCV000007523.120-G-NP",
-      "proposition": "#/propositionClinvarCustom/RCV000007523-G-NP",
+      "id": "VCV000007105.216-G-NP",
+      "proposition": "#/propositionClinvarCustom/VCV000007105-G-NP",
       "quality": {
         "conceptType": "Quality",
         "name": "no classification",
@@ -430,7 +549,7 @@
       },
       "type": "Statement"
     },
-    "RCV000007523.120-G-NP-NOCL": {
+    "VCV000007105.216-G-NP-NOCL": {
       "classification": {
         "conceptType": "Classification",
         "name": "not provided",
@@ -440,18 +559,38 @@
         },
         "type": "MappableConcept"
       },
+      "contributions": [
+        {
+          "activityType": "created",
+          "date": "2013-10-22",
+          "type": "Contribution"
+        },
+        {
+          "activityType": "evaluated",
+          "date": "2004-03-03",
+          "type": "Contribution"
+        }
+      ],
       "direction": "supports",
       "extensions": [
+        {
+          "name": "clinvarVcvId",
+          "value": "VCV000007105"
+        },
+        {
+          "name": "clinvarVcvVersion",
+          "value": "216"
+        },
         {
           "name": "clinvarReviewStatus",
           "value": "no classification provided"
         }
       ],
       "hasEvidenceLines": [
-        "#/evidenceLine/RCV000007523.120-G-NP-NOCL.contributing"
+        "#/evidenceLine/VCV000007105.216-G-NP-NOCL.contributing"
       ],
-      "id": "RCV000007523.120-G-NP-NOCL",
-      "proposition": "#/propositionClinvarCustom/RCV000007523-G-NP-NOCL",
+      "id": "VCV000007105.216-G-NP-NOCL",
+      "proposition": "#/propositionClinvarCustom/VCV000007105-G-NP-NOCL",
       "quality": {
         "conceptType": "Quality",
         "name": "no classification",
