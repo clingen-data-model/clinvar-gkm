@@ -1,10 +1,10 @@
 # Recipes
 
 !!! info "Release"
-    Outputs on this page are from the published Parquet of the **2026-11-15 release** (the 1.2 line, built
-    2026-11-20 with `gkm-bundle-parquet` 2.0.0), queried with DuckDB 1.5.4 on an Apple M2 Pro laptop (16 GB of
-    memory), except the [gene-panel](#gene-panel) recipe, which was run on the 1.3 line's **2026-11-29 release**
-    and its weekly delta. The published set is overwritten every release: re-run a recipe to get today's numbers.
+    Outputs on this page are from the published Parquet of the **2026-11-29 release** (the 1.3 line, published
+    2026-12-03, built with `gkm-bundle-parquet` 2.0.0), queried with DuckDB 1.5.4 on an Apple M2 Pro laptop (16 GB
+    of memory). The [gene-panel](#gene-panel) recipe's tool step reads the 2026-11-29 weekly delta. The published
+    set is overwritten every release: re-run a recipe to get today's numbers.
 
 Each recipe answers one question: the question in plain language, a query you can run, and what to expect. They run against **downloaded** files; most touch one of the larger tables, which is too much for the [live console](index.md#run-a-query-now). See [Start Here](index.md#put-the-file-on-your-machine) to download.
 
@@ -22,7 +22,7 @@ Change the line marked `-- <-` to ask about your own variant, condition, gene or
       memory.
     - **The [gene-panel](#gene-panel) recipe** also runs `gkm-bundle-parquet` 2.0.0 with
       [uv](https://docs.astral.sh/uv/getting-started/installation/) (tested with 0.6.14), in bash or zsh, and reads
-      a weekly delta (5 MB) it downloads.
+      a weekly delta it downloads (usually a few MB; 0.5 MB for 2026-11-29).
 
 | Recipe | Tables it reads |
 | --- | --- |
@@ -247,9 +247,9 @@ LIMIT 10;
 
 ```text
 variant_id      variant_name                                scvs  p_lp  vus  b_lb
-clinvar:163462  NM_000138.5(FBN1):c.7754T>C (p.Ile2585Thr)    13    13    0     0
+clinvar:163462  NM_000138.5(FBN1):c.7754T>C (p.Ile2585Thr)    14    14    0     0
+clinvar:42394   NM_000138.5(FBN1):c.5788+5G>A                 14    14    0     0
 clinvar:16451   NM_000138.5(FBN1):c.3509G>A (p.Arg1170His)    13     1    4     7
-clinvar:42394   NM_000138.5(FBN1):c.5788+5G>A                 13    13    0     0
 clinvar:16445   NM_000138.5(FBN1):c.8176C>T (p.Arg2726Trp)    11     0    4     7
 …
 ```
@@ -287,7 +287,7 @@ Find a submitter's exact name with `SELECT id, name FROM 'submitter.parquet' WHE
 
 ## Why a variant is "conflicting" { #conflicting-classifications }
 
-ClinVar calls 184,296 variants *Conflicting classifications of pathogenicity* in 2026-11-15. This finds them:
+ClinVar calls 184,340 variants *Conflicting classifications of pathogenicity* in 2026-11-29. This finds them:
 
 ```sql
 SELECT classification.name AS classification, count(*) AS variants
@@ -365,7 +365,7 @@ clinvar:59851   GRCh38/hg38 13q11-34(chr13:18565048-114327173)x3  NULL       185
 …
 ```
 
-244 variants in this 100-base window in 2026-11-15. 35 of them are copy-number variants whose start or end is an uncertain range, like the three above: ClinVar knows the deleted or duplicated span covers at least `[start_max, end_min)`, but not how far beyond it. For a definite coordinate the min and max columns are equal.
+244 variants in this 100-base window in 2026-11-29. 35 of them are copy-number variants whose start or end is an uncertain range, like the three above: ClinVar knows the deleted or duplicated span covers at least `[start_max, end_min)`, but not how far beyond it. For a definite coordinate the min and max columns are equal.
 
 The query matches on the span each variant **certainly** covers. To include every variant that **may** reach the window, match on the outer bounds instead, treating NULL as unbounded: `coalesce(start_min, 0) < 32338500 AND coalesce(end_max, 9e9) > 32338400` (641 variants here).
 
@@ -397,8 +397,8 @@ ORDER BY variants DESC;
 clinvar_call                                  variants
 Uncertain significance                           3,034
 Likely benign                                    1,697
-Conflicting classifications of pathogenicity       560
-Likely pathogenic                                  257
+Conflicting classifications of pathogenicity       562
+Likely pathogenic                                  258
 Benign                                             146
 Pathogenic/Likely pathogenic                        95
 …
@@ -445,7 +445,7 @@ GROUP BY ALL
 ORDER BY v.id, c.pmid;
 ```
 
-One row per (variant, PubMed id). For MYH7 that is 6,981 rows in 2026-11-15, covering 1,696 variants and 1,095 distinct PubMed ids. For a list of distinct PubMed ids instead, wrap the final `SELECT` and group by `pmid`. Like the rollup, nearly all of its 13 seconds on the test laptop is reading the gene lists.
+One row per (variant, PubMed id). For MYH7 that is 6,981 rows in 2026-11-29, covering 1,696 variants and 1,095 distinct PubMed ids. For a list of distinct PubMed ids instead, wrap the final `SELECT` and group by `pmid`. Like the rollup, nearly all of its 13 seconds on the test laptop is reading the gene lists.
 
 ## Gene-panel subset { #gene-panel }
 
@@ -559,7 +559,7 @@ ClinVar's call, in one file sorted by position for joining to a VCF, gnomAD or a
 
 **For** bioinformaticians annotating variant calls, and knowledgebases that match their variants to ClinVar's.
 
-**Reads** `sequenceReference`, `location` (428 MB), `allele` (701 MB), `variation` (1.7 GB) and `vcv` (148 MB).
+**Reads** `sequenceReference`, `location` (428 MB), `allele` (702 MB), `variation` (1.7 GB) and `vcv` (205 MB).
 
 ```sql
 COPY (
@@ -600,7 +600,7 @@ COPY (
 ) TO 'clinvar-vrs-grch38.parquet' (FORMAT parquet);
 ```
 
-14 seconds and 2.7 GB of memory on the test laptop; a 500 MB file of 4,618,658 rows, one per GRCh38 allele, in
+4 seconds and 4.4 GB of memory on the test laptop; a 502 MB file of 4,619,372 rows, one per GRCh38 allele, in
 chromosome order (1–22, X, Y, MT) and then by position. Selected columns:
 
 ```text
@@ -614,7 +614,7 @@ chrom  pos    ref  alt  vrs_id                                     variation_id 
   VCF's anchor base for insertions and deletions, and chromosomes named without `chr`.
 - `vrs_id` is the key for VRS-aware data: compute the same id for your variants with
   [vrs-python](https://github.com/ga4gh/vrs-python) and join on it, with no coordinates involved.
-- 254,276 rows have no `clinvar_call`: variants with no germline pathogenicity classification (somatic-only
+- 254,271 rows have no `clinvar_call`: variants with no germline pathogenicity classification (somatic-only
   submissions, or none). 1,440 alleles are left out: 1,031 neither on GRCh38 nor with a gnomAD-style
   expression, 305 on another assembly, and 104 on GRCh38 with no gnomAD-style expression.
 
@@ -661,7 +661,7 @@ how many submissions sit on each side and who submitted them.
 **For** curators, expert panels and laboratories deciding which conflicts to resolve, and anyone tracking whether
 a lab's submissions disagree with others'.
 
-**Reads** `vcv` (148 MB), `evidenceLine` (265 MB), `scv` (785 MB) and `submitter`.
+**Reads** `vcv` (205 MB), `evidenceLine` (265 MB), `scv` (786 MB) and `submitter`.
 
 The call comes from one level of submissions (expert panel, criteria provided, …). The root statement's
 `.contributing` evidence line names that level's statement, and the level's own `.contributing` evidence line
@@ -716,7 +716,7 @@ COPY (
 ) TO 'conflicts-watchlist.parquet' (FORMAT parquet);
 ```
 
-4 seconds; 184,296 rows, one per conflicting variant, matching the count in
+2 seconds; 184,340 rows, one per conflicting variant, matching the count in
 [Why a variant is "conflicting"](#conflicting-classifications). The submitter lists are `NULL` where a side has
 no submissions. The widest disagreements, pathogenic against benign:
 
@@ -735,8 +735,8 @@ VCV000002542.117    33     1   17    15          1         15
 VCV000163878.87     33     3   29     1          3          1
 ```
 
-1,297 conflicts have submissions on both the pathogenic and the benign side; 152,879 are uncertain against
-benign, and 30,004 pathogenic against uncertain. A few dozen count other classifications (risk factor, low
+1,297 conflicts have submissions on both the pathogenic and the benign side; 152,872 are uncertain against
+benign, and 30,054 pathogenic against uncertain. A few dozen count other classifications (risk factor, low
 penetrance) on one side, which the three columns leave out. Filter on a submitter's name in the lists to watch
 one laboratory's conflicts, or join `variation_id` to the [gene-panel](#gene-panel) ids.
 
@@ -753,8 +753,8 @@ and date, next to ClinVar's own call for the variant.
 submitter with the aggregate. [Auditing a Submitter's Footprint](../user-story-audit.md) tells this story in
 depth.
 
-**Reads** `submitter`, `scv` (785 MB), the four proposition tables (405 MB), `variation` (1.7 GB), `condition` and
-`vcv` (148 MB).
+**Reads** `submitter`, `scv` (786 MB), the four proposition tables (405 MB), `variation` (1.7 GB), `condition` and
+`vcv` (205 MB).
 
 ```sql
 COPY (
@@ -811,14 +811,14 @@ LIMIT 4;
 
 ```text
 classification          clinvar_call                                  scvs
-Uncertain significance  Uncertain significance                        12963
+Uncertain significance  Uncertain significance                        12966
 Benign                  Benign                                        10046
 Benign                  Benign/Likely benign                           8805
-Uncertain significance  Conflicting classifications of pathogenicity   6112
+Uncertain significance  Conflicting classifications of pathogenicity   6109
 ```
 
 **As records.** To keep the submitter's records as published, for sharing or for the GA4GH libraries, cut a
-mini-bundle from a full bundle (about 4.9 GB) with `gkm-bundle-parquet`. It streams the bundle once per hop, with
+mini-bundle from a full bundle (about 5.3 GB) with `gkm-bundle-parquet`. It streams the bundle once per hop, with
 little memory; this full-bundle command wasn't run for this page:
 
 ```bash
@@ -831,9 +831,10 @@ uvx gkm-bundle-parquet@2.0.0 select --full clinvar-gkm_00-latest.json.gz "${P[@]
 `P` is the schema array from [Gene-panel subset](#gene-panel); look up the submitter id with
 `SELECT id, name FROM 'submitter.parquet' WHERE name ILIKE '%mayo%'`. `--follow out` from the SCVs adds their
 propositions, variants, alleles, locations, conditions and the submitter. The same command on a weekly delta
-returns only the week's changed SCVs, and needs `--max-depth 4`
-([On a delta, set `--max-depth`](../build/cli-reference.md#selection)); [Your First Dataset](../build/first-dataset.md)
-walks one.
+returns only the week's changed SCVs, and needs a `--max-depth`
+([On a delta, set `--max-depth`](../build/cli-reference.md#selection)): on the 1.3 line's 2026-11-22 delta,
+`--max-depth 3` selects the submitter's 3 changed SCVs, whose propositions and submitter that delta doesn't
+carry. [Your First Dataset](../build/first-dataset.md) walks one.
 
 **Why this is hard with ClinVar's XML.** A submitter's assertions are spread across the variant records they are
 about, so collecting one submitter's work means reading every variant record in the release. Here it is one
@@ -846,7 +847,7 @@ submitter, the classification, the date and the cited PubMed ids, for pandas, R 
 
 **For** analysts who want ClinVar as a single data frame.
 
-**Reads** `scv` (785 MB), the four proposition tables (405 MB), `variation` (1.7 GB), `submitter`, `condition`
+**Reads** `scv` (786 MB), the four proposition tables (405 MB), `variation` (1.7 GB), `submitter`, `condition`
 and `conditionSet`.
 
 ```sql
@@ -883,7 +884,7 @@ COPY (
 ) TO 'scv-flat.parquet' (FORMAT parquet);
 ```
 
-10 seconds and 4.8 GB of memory on the test laptop; 6,895,428 rows, every SCV in the release, in a 254 MB file.
+5 seconds and 4.9 GB of memory on the test laptop; 6,897,800 rows, every SCV in the release, in a 255 MB file.
 Every row has a variant name, a condition name and a submitter. Three rows for one variant, selected columns:
 
 ```text
@@ -922,6 +923,6 @@ COPY (
 ) TO 'expert_scvs.csv' (HEADER);
 ```
 
-In 2026-11-15 that writes 25,962 rows plus a header. For another analytics tool, write Parquet instead, which keeps the column types and is far smaller: `TO 'expert_scvs.parquet' (FORMAT parquet)`.
+In 2026-11-29 that writes 26,036 rows plus a header. For another analytics tool, write Parquet instead, which keeps the column types and is far smaller: `TO 'expert_scvs.parquet' (FORMAT parquet)`.
 
 To share a slice as **records** rather than rows, so others can read it with the same tools as the full release, cut a [mini-bundle](build-your-own.md#cut-a-mini-bundle) instead.
