@@ -1,0 +1,5530 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="ClinVar data transformation pipeline to GA4GH GKS format">
+      
+      
+      
+        <link rel="canonical" href="https://clinvar-gkm.org/1.3/data-access/examples/">
+      
+      
+        <link rel="prev" href="../../output-reference/id-references/">
+      
+      
+        <link rel="next" href="../../profiles/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="zensical-0.0.59">
+    
+    
+      
+        <title>Examples - ClinVar-GKM</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../assets/stylesheets/classic/main.38807bfb.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/classic/palette.c7ab7c71.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  <link rel="stylesheet" href="../../stylesheets/versions.css">
+  <script>
+    try {
+      var s = sessionStorage.getItem("gkm-docs-state:" + new URL("../../", location.href).pathname);
+      if (s) document.documentElement.setAttribute("data-gkm-version", JSON.parse(s).state);
+    } catch (e) {}
+  </script>
+
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-label="Navigation"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#examples" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="ClinVar-GKM" class="md-header__button md-logo" aria-label="ClinVar-GKM" data-md-component="logo">
+      <img src="../../assets/images/clingen-logo-white.svg" alt="ClinVar-GKM" height="40">
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis"><div class="md-header__topic">
+          <a href="../.." style="text-decoration: none; color: inherit;">
+            <span class="md-ellipsis">
+              ClinVar-GKM
+            </span>
+          </a>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Examples
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    <a href="https://www.ga4gh.org" title="GA4GH" target="_blank" rel="noopener" class="md-header__ga4gh">
+      <img src="../../assets/images/ga4gh-logo.svg" alt="GA4GH" height="40">
+    </a>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search" aria-label="Search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        
+
+  <a href="https://github.com/clingen-data-model/clinvar-gkm/tree/1.3.0" title="Go to repository" class="md-source">
+    <div class="md-source__icon md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    </div>
+    <div class="md-source__repository">
+      clingen-data-model/clinvar-gkm
+      <ul class="md-source__facts">
+        <li class="md-source__fact md-source__fact--version">1.3.0</li>
+      </ul>
+    </div>
+  </a>
+
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../.." class="md-tabs__link">
+          
+  
+  Start Here
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../download/" class="md-tabs__link">
+          
+  
+  Get the Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../parquet/" class="md-tabs__link">
+          
+  
+  Build & Query
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../../output-reference/overview/" class="md-tabs__link">
+          
+  
+  Understand the Data
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../pipeline/" class="md-tabs__link">
+          
+  
+  How It's Built
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+      
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      
+  
+  
+  
+  
+    
+      
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../output-reference/classes/" class="md-tabs__link">
+          
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="ClinVar-GKM" class="md-nav__button md-logo" aria-label="ClinVar-GKM" data-md-component="logo">
+      
+  <img src="../../assets/images/clingen-logo-white.svg" alt="ClinVar-GKM">
+
+    </a>
+    ClinVar-GKM
+  </label>
+  
+    <div class="md-nav__source">
+      
+
+  <a href="https://github.com/clingen-data-model/clinvar-gkm/tree/1.3.0" title="Go to repository" class="md-source">
+    <div class="md-source__icon md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    </div>
+    <div class="md-source__repository">
+      clingen-data-model/clinvar-gkm
+      <ul class="md-source__facts">
+        <li class="md-source__fact md-source__fact--version">1.3.0</li>
+      </ul>
+    </div>
+  </a>
+
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../.." class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Start Here
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_1" id="__nav_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Start Here
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quick Start
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Key Concepts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/choose-your-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Choose Your Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/what-you-can-do/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What You Can Do
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../start/setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Set Up Your Tools
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reading-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How to Read These Docs
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../data-use/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Use and Citation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../stay-informed/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Stay Informed
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Get the Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Get the Data
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../download/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Downloads
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../monthly-full/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Monthly Full Bundles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../weekly-full/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Weekly Full Bundles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../weekly-deltas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Weekly Deltas
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../keep-current/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Keep Your Data Current
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parquet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Parquet Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../previous-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Previous Releases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../release-model/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How Releases Work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build & Query
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Build & Query
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../parquet/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Query with SQL
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Query with SQL
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/table-anatomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Anatomy of a Table
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/tables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/joining/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Joining Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/performance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working at Scale
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/other-tools/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Beyond DuckDB
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/recipes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Recipes
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../build/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build Your Own Dataset
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Build Your Own Dataset
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/build-your-own/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Build Your Own Tables and Mini-Bundles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../build/first-dataset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Your First Dataset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../build/cli-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  CLI Reference
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../build/track-change/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Track Change Over Time
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../working-in-python/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working in Python
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/previous-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Parquet for Previous Releases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parquet/migrating-from-1.1/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Moving from 1.1 to 2.0
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  User Stories
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  User Stories
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-story/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Harmonizing by VRS Identity
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-story-audit/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Auditing a Submitter's Footprint
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Understand the Data
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Understand the Data
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/overview/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Output Format
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/cat-vrs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/scv-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SCV Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/vcv-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  VCV Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/rcv-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RCV Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/change-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Change Events
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/id-references/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ID References
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+        <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Examples
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#file-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        File Format
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annotated-walk-through" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annotated Walk-Through
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Annotated Walk-Through">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#read-it-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read it yourself
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#categorical-variants-cat-vrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Categorical Variants (Cat-VRS)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scv-statements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SCV Statements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SCV Statements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#germline-pathogenicity-g01" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Germline Pathogenicity
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#germline-other-types-g02-g09" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other Germline Claims
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#oncogenicity-o10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Oncogenicity
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#somatic-clinical-impact-s11-s14" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Somatic Clinical Impact
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vcv-statements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        VCV Statements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VCV Statements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#germline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Germline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#somatic" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Somatic
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pg-and-ep-single-submission-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice Guideline and Expert Panel Submissions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rcv-statements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RCV Statements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RCV Statements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#germline_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Germline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#somatic_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Somatic
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See Also
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+          
+          
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../profiles/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Mapping & Vocabularies
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_9" id="__nav_4_9_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Mapping & Vocabularies
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profiles/statement-types/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statement Types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profiles/classifications/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Classifications
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profiles/community-profiles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Community Profiles
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profiles/propositions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Proposition Types
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../profiles/review-status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Review Status
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pipeline/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How It's Built
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  How It's Built
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/value-provenance/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Where a Value Comes From
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pipeline/variation-identity/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variation Identity
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Variation Identity
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/variation-identity/variation-loc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sequence Locations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/variation-identity/variation-hgvs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  HGVS Expressions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/variation-identity/variation-xref/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cross-References
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/variation-identity/variation-identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variation Identity Table
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/vrs-processing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  VRS Processing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pipeline/cat-vrs/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Cat-VRS
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Cat-VRS
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/cat-vrs/catvar-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Categorical Variant Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pipeline/conditions-and-traits/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Conditions & Traits
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Conditions & Traits
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/conditions-and-traits/condition-mapping/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Condition Mapping
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/conditions-and-traits/traits/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Traits
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/conditions-and-traits/condition-sets/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Condition Sets
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/conditions-and-traits/condition-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Condition Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pipeline/scv-statements/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SCV Statements
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  SCV Statements
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/scv-statements/scv-records/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SCV Records
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/scv-statements/propositions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Propositions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/scv-statements/final-statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Final Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/scv-statements/scv-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  SCV Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pipeline/vcv-statements/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  VCV Statements
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_8" id="__nav_5_8_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  VCV Statements
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/vcv-statements/vcv-aggregation-rules/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Aggregation Rules
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/vcv-statements/vcv-proc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  VCV Procedures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/vcv-statements/vcv-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  VCV Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../pipeline/rcv-statements/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RCV Statements
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5_9" id="__nav_5_9_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  RCV Statements
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/rcv-statements/rcv-proc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RCV Procedures
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/rcv-statements/rcv-extensions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  RCV Extensions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/export/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Export & Distribute
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../pipeline/sub-bundle/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sub-Bundle Extraction
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Reference
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../output-reference/classes/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Data Model
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Data Model
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/classes/variations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Variations
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/classes/concepts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Concepts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/classes/propositions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Propositions
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/classes/statements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Statements
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../output-reference/classes/evidence/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Evidence
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Roadmap
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/versioning/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Versioning & Releases
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/release-validation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Release Validation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/gks-standards/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  GA4GH Standards
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/known-issues/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Known Issues
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  FAQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Glossary
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../reference/presentations/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Presentations
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+  Presentations
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/presentations/clinvar-gkm-primer/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  ClinVar-GKM Primer
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/presentations/clinvar-gkm-unlocks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What It Unlocks
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/presentations/clinvar-gkm-strict-profiles/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Strict Profiles, Fast Tables
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#file-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        File Format
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#annotated-walk-through" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Annotated Walk-Through
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Annotated Walk-Through">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#read-it-yourself" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Read it yourself
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#categorical-variants-cat-vrs" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Categorical Variants (Cat-VRS)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scv-statements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        SCV Statements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="SCV Statements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#germline-pathogenicity-g01" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Germline Pathogenicity
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#germline-other-types-g02-g09" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Other Germline Claims
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#oncogenicity-o10" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Oncogenicity
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#somatic-clinical-impact-s11-s14" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Somatic Clinical Impact
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#vcv-statements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        VCV Statements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="VCV Statements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#germline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Germline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#somatic" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Somatic
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#pg-and-ep-single-submission-levels" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Practice Guideline and Expert Panel Submissions
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rcv-statements" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        RCV Statements
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="RCV Statements">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#germline_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Germline
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#somatic_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Somatic
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#see-also" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        See Also
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+  
+  
+
+
+<h1 id="examples">Examples<a class="headerlink" href="#examples" title="Permanent link">&para;</a></h1>
+<div class="admonition abstract">
+<p class="admonition-title">What this page answers</p>
+<p>What real ClinVar-GKM records look like, from one variant to a whole VCV hierarchy. Start with the
+<a href="#annotated-walk-through">annotated walk-through</a> of one submission, then open the example file closest to
+what you need from the tables below.</p>
+</div>
+<p>Example files are maintained in the <a href="https://github.com/clingen-data-model/clinvar-gkm/tree/1.3.0/examples">examples/</a> directory of the repository. These serve as reference targets for the data structures produced by the pipeline and are useful for early adopters and for validating output against expected formats.</p>
+<hr />
+<h2 id="file-format">File Format<a class="headerlink" href="#file-format" title="Permanent link">&para;</a></h2>
+<p>Each file is a <strong>bundle fragment</strong>: a small JSON object with the same shape as a published bundle, <code>{"schema_version": "1.2.0", "&lt;section&gt;": {"&lt;key&gt;": record}, ...}</code>. It holds the record the file is named for (the <em>top record</em>) exactly as the bundle has it, so its references are <code>#/&lt;section&gt;/&lt;key&gt;</code> <a href="../../output-reference/id-references/">pointers</a>, plus the records those pointers lead to. From 1.3.0 a fragment also keeps the <a href="../../output-reference/overview/#bundle-root">root fields</a> (<code>release</code>, <code>line</code>, <code>kind</code>) of the full bundle it was cut from.</p>
+<p>Every pointer is followed, except pointers into the <code>scv</code> and <code>variation</code> sections, which stay pointers:</p>
+<table>
+<thead>
+<tr>
+<th>Pointer kept</th>
+<th>What it names</th>
+<th>Where to see one</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#/scv/…</code></td>
+<td>A submission aggregated by a VCV or RCV statement</td>
+<td>The SCV examples below</td>
+</tr>
+<tr>
+<td><code>#/variation/…</code></td>
+<td>A proposition's <code>subject</code></td>
+<td>The Cat-VRS examples below</td>
+</tr>
+</tbody>
+</table>
+<p>Pointers into <code>vcv</code> and <code>rcv</code> are followed, so a VCV or RCV file holds its whole aggregation hierarchy: the top statement and every nested layer statement below it (such as <code>…-G-PATH-CP</code>, or <code>…-S-SCI-CP</code> and <code>…-S-SCI-CP-T1</code>), each with its proposition, evidence lines and condition or condition set. The hierarchy ends at the <code>#/scv/</code> pointers of the lowest layer. An SCV file holds the statement, its proposition, submitter, condition or condition set (with its member conditions), and any evidence line and therapy. A Cat-VRS file holds the variation with its alleles, locations, sequence references and genes, so every pointer in it resolves.</p>
+<div class="admonition note">
+<p class="admonition-title">Fragments, not closed bundles</p>
+<p>Every file validates against the <a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/schema/clinvar-gkm/clinvar-gkm-bundle.schema.json">bundle schema</a>, but not every <code>#/…</code> pointer resolves inside the file. A kept pointer names a record in the full bundle of the same release. A published bundle resolves every pointer; for a closed extract of a few statements, see <a href="../../pipeline/sub-bundle/">Sub-Bundle Extraction</a>.</p>
+</div>
+<p>The files are regenerated from a published full bundle by <code>src/scripts/extract-example.py</code>; the <a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/readme.md">examples readme</a> has the command.</p>
+<hr />
+<h2 id="annotated-walk-through">Annotated Walk-Through<a class="headerlink" href="#annotated-walk-through" title="Permanent link">&para;</a></h2>
+<p>One submission, read field by field: <code>clinvar.submission:SCV008145211.1</code>, a likely pathogenic classification of
+an RP1 deletion for RP1-related dominant retinopathy, from the 2026-11-15 weekly delta of the 1.2 line. The
+record below is the delta's <code>scv</code> record with its keys reordered for reading; two <code>contributions</code> entries, the
+classification's <code>description</code> extension and most of the <code>description</code> text are left out (marked <code>/* … */</code>). The
+numbered comments are callouts, not part of the data.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clinvar.submission:SCV008145211.1"</span><span class="p">,</span><span class="w">               </span><span class="c1">// (1)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Statement"</span><span class="p">,</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"proposition"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/propositionPathogenicity/SCV008145211-PATH"</span><span class="p">,</span><span class="w">   </span><span class="c1">// (2)</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"classification"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">                                       </span><span class="c1">// (3)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MappableConcept"</span><span class="p">,</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">    </span><span class="nt">"conceptType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Classification"</span><span class="p">,</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Likely pathogenic"</span><span class="p">,</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">    </span><span class="nt">"primaryCoding"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"likely pathogenic"</span><span class="p">,</span><span class="w"> </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACMG Guidelines, 2015"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">    </span><span class="nt">"extensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="cm">/* … */</span><span class="w"> </span><span class="p">]</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="w">  </span><span class="nt">"strength"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MappableConcept"</span><span class="p">,</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">    </span><span class="nt">"conceptType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Strength"</span><span class="p">,</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Likely"</span><span class="p">,</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">    </span><span class="nt">"primaryCoding"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"likely"</span><span class="p">,</span><span class="w"> </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACMG Guidelines, 2015"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">  </span><span class="nt">"direction"</span><span class="p">:</span><span class="w"> </span><span class="s2">"supports"</span><span class="p">,</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="nt">"quality"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MappableConcept"</span><span class="p">,</span><span class="w"> </span><span class="nt">"conceptType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Quality"</span><span class="p">,</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"criteria provided"</span><span class="w"> </span><span class="p">},</span><span class="w">   </span><span class="c1">// (4)</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Deletion in exon 4, within the dominant cluster, creating a premature stop codon. …"</span><span class="p">,</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">  </span><span class="nt">"contributions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">                                        </span><span class="c1">// (5)</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="w">      </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Contribution"</span><span class="p">,</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="w">      </span><span class="nt">"activityType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evaluated"</span><span class="p">,</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="w">      </span><span class="nt">"contributor"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/submitter/clinvar.submitter:510572"</span><span class="p">,</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="w">      </span><span class="nt">"date"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-10-19"</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="w">    </span><span class="cm">/* … */</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="w">  </span><span class="nt">"specifiedBy"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w">                                          </span><span class="c1">// (6)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Method"</span><span class="p">,</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a><span class="w">    </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ACMG Guidelines, 2015"</span><span class="p">,</span>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a><span class="w">    </span><span class="nt">"methodType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clinical testing"</span><span class="p">,</span>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="w">    </span><span class="nt">"reportedIn"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Document"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pmid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"25741868"</span><span class="p">,</span><span class="w"> </span><span class="nt">"urls"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="s2">"https://pubmed.ncbi.nlm.nih.gov/25741868"</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="w">  </span><span class="nt">"reportedIn"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Document"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pmid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"34721897"</span><span class="p">,</span><span class="w"> </span><span class="nt">"urls"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="s2">"https://pubmed.ncbi.nlm.nih.gov/34721897"</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Document"</span><span class="p">,</span><span class="w"> </span><span class="nt">"pmid"</span><span class="p">:</span><span class="w"> </span><span class="s2">"42847597"</span><span class="p">,</span><span class="w"> </span><span class="nt">"urls"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="s2">"https://pubmed.ncbi.nlm.nih.gov/42847597"</span><span class="w"> </span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a><span class="w">  </span><span class="nt">"extensions"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w">                                           </span><span class="c1">// (7)</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clinvarScvId"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SCV008145211"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clinvarScvVersion"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"submittedCondition"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="w">        </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SCV008145211.0"</span><span class="p">,</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">        </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Disease"</span><span class="p">,</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a><span class="w">        </span><span class="nt">"medgen_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CN322606"</span><span class="p">,</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a><span class="w">        </span><span class="nt">"xrefs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"code"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MONDO:0800400"</span><span class="p">,</span><span class="w"> </span><span class="nt">"system"</span><span class="p">:</span><span class="w"> </span><span class="s2">"MONDO"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">],</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a><span class="w">        </span><span class="nt">"mapping"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"XRef"</span><span class="p">,</span><span class="w"> </span><span class="nt">"ref"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mondo"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0800400"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a><span class="w">        </span><span class="nt">"normalized_resolution"</span><span class="p">:</span><span class="w"> </span><span class="s2">"tm reftype xref mondo"</span><span class="p">,</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a><span class="w">        </span><span class="nt">"normalized_match"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clinvar.trait:66395"</span><span class="p">,</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a><span class="w">        </span><span class="nt">"condition"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clinvar.trait:66395"</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"clinvarScvReviewStatus"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"criteria provided, single submitter"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"submittedScvLocalKey"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RP1-012|MONDO:MONDO:0800400"</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a><span class="w">    </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"submissionLevel"</span><span class="p">,</span><span class="w"> </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"CP"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a><span class="p">}</span>
+</code></pre></div>
+<p>The proposition the statement points to, from the <code>propositionPathogenicity</code> section (the gene and inheritance
+qualifiers trimmed to their names):</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"SCV008145211-PATH"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"VariantPathogenicityProposition"</span><span class="p">,</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span><span class="nt">"subject"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/variation/clinvar:5042631"</span><span class="p">,</span><span class="w">                 </span><span class="c1">// (8)</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span><span class="nt">"predicate"</span><span class="p">:</span><span class="w"> </span><span class="s2">"isCausalFor"</span><span class="p">,</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="nt">"object"</span><span class="p">:</span><span class="w"> </span><span class="s2">"#/condition/clinvar.trait:66395"</span><span class="p">,</span><span class="w">              </span><span class="c1">// (9)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="nt">"geneContextQualifier"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"RP1"</span><span class="p">,</span><span class="w"> </span><span class="nt">"conceptType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"gene"</span><span class="p">,</span><span class="w"> </span><span class="cm">/* … */</span><span class="w"> </span><span class="p">},</span><span class="w">                       </span><span class="c1">// (10)</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="w">  </span><span class="nt">"modeOfInheritanceQualifier"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Autosomal dominant inheritance"</span><span class="p">,</span><span class="w"> </span><span class="nt">"conceptType"</span><span class="p">:</span><span class="w"> </span><span class="s2">"modeOfInheritance"</span><span class="p">,</span><span class="w"> </span><span class="cm">/* … */</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Field</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>id</code></td>
+<td>The <a href="../../reference/glossary/#scv">SCV</a> accession and its version (<code>.1</code>).</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>proposition</code></td>
+<td>A <a href="../../output-reference/id-references/#json-pointer-references">pointer</a> to what is claimed. The section name, <code>propositionPathogenicity</code>, already says it is a germline pathogenicity claim.</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>classification</code></td>
+<td>The submitter's classification, coded in the guideline's terms. <code>strength</code> and <code>direction</code> restate it on the <a href="../../reference/glossary/#va-spec">VA-Spec</a> scale: <code>Likely</code>, <code>supports</code>. See <a href="../../profiles/classifications/">Classifications</a>.</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>quality</code></td>
+<td>The submission level: this submitter gave assertion criteria. The ClinVar <a href="../../reference/glossary/#review-status">review status</a> is in the extensions (7).</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>contributions</code></td>
+<td>Who did what, when: the submitter evaluated the variant on 2026-10-19, and submitted and created the record on 2026-11-14. Each <code>contributor</code> points into <code>submitter</code>.</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>specifiedBy</code>, <code>reportedIn</code></td>
+<td>The method (ACMG 2015, with its own citation) and the papers the submitter cited.</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>extensions</code></td>
+<td>ClinVar facts with no GA4GH field. <code>submittedCondition</code> records the condition as submitted (a MONDO code) and how it was matched to ClinVar trait <code>clinvar.trait:66395</code>: see <a href="../../reference/glossary/#submitted-condition">submitted condition</a>.</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>subject</code></td>
+<td>The variant: ClinVar variation 5042631, <code>NM_006269.2(RP1):c.2238_2239del (p.Lys746_Ser747insTer)</code>. Follow its <code>members</code> to the <a href="../../reference/glossary/#vrs">VRS</a> allele; <a href="../../output-reference/id-references/#resolution-example">ID References</a> does this in code.</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>object</code></td>
+<td>The condition, RP1-related dominant retinopathy, a record in <code>condition</code> with a MedGen coding (<code>CN322606</code>).</td>
+</tr>
+<tr>
+<td>10</td>
+<td>qualifiers</td>
+<td>The gene (RP1, NCBI Gene 6101) and the mode of inheritance (HPO <code>HP:0000006</code>). The gene qualifier's <code>geneContextSource</code> extension says the submitter's symbol matched.</td>
+</tr>
+</tbody>
+</table>
+<p>Every field is described on <a href="../../output-reference/scv-statements/">SCV Statements</a>, and
+<a href="../../pipeline/value-provenance/">Where a Value Comes From</a> traces each back to ClinVar's XML.</p>
+<h3 id="read-it-yourself">Read it yourself<a class="headerlink" href="#read-it-yourself" title="Permanent link">&para;</a></h3>
+<div class="admonition note">
+<p class="admonition-title">Prerequisites</p>
+<p>Python 3.9 or later (standard library only; tested with 3.14.5) and the 5 MB 2026-11-15
+<a href="../weekly-deltas/">weekly delta</a>, a 1.2.0 bundle. Its path changes when its month ends, so look it up in the
+line's <code>index.json</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="nv">DELTA</span><span class="o">=</span><span class="k">$(</span>curl<span class="w"> </span>-fsS<span class="w"> </span>https://data.clinvar-gkm.org/v1/1.2/index.json<span class="w"> </span><span class="p">|</span><span class="w"> </span>python3<span class="w"> </span>-c<span class="w"> </span><span class="s1">'</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="s1">import json, sys</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="s1">print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))'</span><span class="k">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>curl<span class="w"> </span>-fsO<span class="w"> </span><span class="s2">"https://data.clinvar-gkm.org/</span><span class="si">${</span><span class="nv">DELTA</span><span class="si">}</span><span class="s2">"</span>
+</code></pre></div>
+</div>
+<p>Run from the folder you downloaded the delta to. It loads the delta, follows the statement's pointers and prints
+what each one leads to:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">gzip</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="k">with</span> <span class="n">gzip</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"clinvar-gkm-delta_2026-1115.json.gz"</span><span class="p">,</span> <span class="s2">"rt"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">bundle</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="n">ref</span><span class="p">):</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="sd">"""Resolve a #/section/key pointer to the record it names."""</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">section</span><span class="p">,</span> <span class="n">key</span> <span class="o">=</span> <span class="n">ref</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"#/"</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a>    <span class="k">return</span> <span class="n">bundle</span><span class="p">[</span><span class="n">section</span><span class="p">][</span><span class="n">key</span><span class="p">]</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a>
+<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="n">scv</span> <span class="o">=</span> <span class="n">bundle</span><span class="p">[</span><span class="s2">"scv"</span><span class="p">][</span><span class="s2">"clinvar.submission:SCV008145211.1"</span><span class="p">]</span>
+<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="n">proposition</span> <span class="o">=</span> <span class="n">resolve</span><span class="p">(</span><span class="n">scv</span><span class="p">[</span><span class="s2">"proposition"</span><span class="p">])</span>
+<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>
+<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="nb">print</span><span class="p">(</span><span class="n">scv</span><span class="p">[</span><span class="s2">"classification"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span> <span class="s2">"|"</span><span class="p">,</span> <span class="n">scv</span><span class="p">[</span><span class="s2">"quality"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">])</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">proposition</span><span class="p">[</span><span class="s2">"type"</span><span class="p">],</span> <span class="n">proposition</span><span class="p">[</span><span class="s2">"predicate"</span><span class="p">])</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">resolve</span><span class="p">(</span><span class="n">proposition</span><span class="p">[</span><span class="s2">"subject"</span><span class="p">])[</span><span class="s2">"name"</span><span class="p">])</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">resolve</span><span class="p">(</span><span class="n">proposition</span><span class="p">[</span><span class="s2">"object"</span><span class="p">])[</span><span class="s2">"name"</span><span class="p">])</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">resolve</span><span class="p">(</span><span class="n">scv</span><span class="p">[</span><span class="s2">"contributions"</span><span class="p">][</span><span class="mi">0</span><span class="p">][</span><span class="s2">"contributor"</span><span class="p">])[</span><span class="s2">"name"</span><span class="p">])</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>Likely pathogenic | criteria provided
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>VariantPathogenicityProposition isCausalFor
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>NM_006269.2(RP1):c.2238_2239del (p.Lys746_Ser747insTer)
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>RP1-related dominant retinopathy
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>Department of Ophthalmology, Seoul National University Bundang Hospital
+</code></pre></div>
+<p>Print <code>json.dumps(scv, indent=2)</code> to see the whole record.</p>
+<hr />
+<h2 id="categorical-variants-cat-vrs">Categorical Variants (Cat-VRS)<a class="headerlink" href="#categorical-variants-cat-vrs" title="Permanent link">&para;</a></h2>
+<p>Examples of <code>CategoricalVariant</code> records — the resolved VRS representations of ClinVar variations with expressions, cross-references, and metadata.</p>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>Variant</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/cat-vrs/clinvar%3A12582.jsonc">A single-nucleotide variant with its VRS allele, HGVS expressions, genes and cross-references</a><br><code>clinvar:12582.jsonc</code></td>
+<td>KRAS (variation 12582)</td>
+<td>CanonicalAllele</td>
+<td>Canonical allele with DefiningAlleleConstraint, multiple expression formats, gene associations, cross-references</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/cat-vrs/clinvar%3A208366.jsonc">A microsatellite (repeat) variant as a canonical allele</a><br><code>clinvar:208366.jsonc</code></td>
+<td>Variation 208366</td>
+<td>CanonicalAllele</td>
+<td>Additional canonical allele example</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="../../output-reference/cat-vrs/">Categorical Variants output reference</a> for field documentation.</p>
+<hr />
+<h2 id="scv-statements">SCV Statements<a class="headerlink" href="#scv-statements" title="Permanent link">&para;</a></h2>
+<p>Examples of VA-Spec <code>Statement</code> records for individual ClinVar submissions. Each file name ends with the statement's lane (<code>G</code> germline, <code>S</code> somatic) and classification code; <a href="../../profiles/statement-types/">Statement Types</a> lists the codes.</p>
+<h3 id="germline-pathogenicity-g01">Germline Pathogenicity<a class="headerlink" href="#germline-pathogenicity-g01" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>SCV</th>
+<th>Classification</th>
+<th>Gene / Condition</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV001571657.2-G-PATH.jsonc">A germline pathogenicity classification with its gene and condition</a><br><code>SCV001571657.2-G-PATH.jsonc</code></td>
+<td>SCV001571657.2</td>
+<td>Pathogenic (definitive)</td>
+<td>KRAS / Acute myeloid leukemia</td>
+<td>VariantPathogenicityProposition, NOCP review status, gene context with HGNC mapping, MedGen/Orphanet/MeSH/MONDO condition xrefs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="germline-other-types-g02-g09">Other Germline Claims<a class="headerlink" href="#germline-other-types-g02-g09" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>SCV</th>
+<th>Classification</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV004035006.2-G-ASSOC.jsonc">An association claim whose condition is a set of several conditions</a><br><code>SCV004035006.2-G-ASSOC.jsonc</code></td>
+<td>SCV004035006.2</td>
+<td>association (supports)</td>
+<td>Association</td>
+<td>ClinvarAssociationProposition, KRAS variant with multiple endometrial conditions in a ConditionSet</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV002099547.2-G-NP.jsonc">A submission with no classification ("not provided")</a><br><code>SCV002099547.2-G-NP.jsonc</code></td>
+<td>SCV002099547.2</td>
+<td>not provided (supports)</td>
+<td>Not Provided</td>
+<td>ClinvarNotProvidedProposition, KRAS / Encephalocraniocutaneous lipomatosis</td>
+</tr>
+</tbody>
+</table>
+<h3 id="oncogenicity-o10">Oncogenicity<a class="headerlink" href="#oncogenicity-o10" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>SCV</th>
+<th>Classification</th>
+<th>Gene / Condition</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV005093950.2-S-ONCO.json">A somatic oncogenicity classification and the guideline it used</a><br><code>SCV005093950.2-S-ONCO.json</code></td>
+<td>SCV005093950.2</td>
+<td>Oncogenic (definitive)</td>
+<td>ERBB2 / Neoplasm</td>
+<td>VariantOncogenicityProposition, CP review status, ClinGen/CGC/VICC Guidelines 2022 method</td>
+</tr>
+</tbody>
+</table>
+<h3 id="somatic-clinical-impact-s11-s14">Somatic Clinical Impact<a class="headerlink" href="#somatic-clinical-impact-s11-s14" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>SCV</th>
+<th>Classification</th>
+<th>Tier</th>
+<th>Sub-type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV004565358.1-S-SCI-T1-TR.json">A Tier I somatic claim with a drug-response evidence line</a><br><code>SCV004565358.1-S-SCI-T1-TR.json</code></td>
+<td>SCV004565358.1</td>
+<td>Tier I - Strong</td>
+<td>Tier I</td>
+<td>Therapeutic Response</td>
+<td>EGFR L858R / NSCLC, drug sensitivity evidence line with erlotinib therapy, AMP/ASCO/CAP Guidelines 2017</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV004565361.1-S-SCI-T2-DIAG.json">A Tier II somatic claim with a diagnostic evidence line</a><br><code>SCV004565361.1-S-SCI-T2-DIAG.json</code></td>
+<td>SCV004565361.1</td>
+<td>Tier II - Potential</td>
+<td>Tier II</td>
+<td>Diagnostic</td>
+<td>ACVR1 / diffuse intrinsic pontine glioma, diagnostic inclusion criterion evidence line</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV005387955.1-S-SCI-T3-VUS.json">A Tier III (unknown significance) somatic claim, with a neutral direction</a><br><code>SCV005387955.1-S-SCI-T3-VUS.json</code></td>
+<td>SCV005387955.1</td>
+<td>Tier III - Unknown</td>
+<td>Tier III</td>
+<td>Clinical Significance</td>
+<td>TG variant, neutral direction, no paired sub-statement</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/scv/SCV005061369.1-S-SCI-T4-BLB.json">A Tier IV (benign) somatic claim, with a disputes direction</a><br><code>SCV005061369.1-S-SCI-T4-BLB.json</code></td>
+<td>SCV005061369.1</td>
+<td>Tier IV - Benign/LB</td>
+<td>Tier IV</td>
+<td>Clinical Significance</td>
+<td>TP53 / CML, disputes direction, no paired sub-statement</td>
+</tr>
+</tbody>
+</table>
+<p>See <a href="../../output-reference/scv-statements/">SCV Statements output reference</a> for field documentation.</p>
+<hr />
+<h2 id="vcv-statements">VCV Statements<a class="headerlink" href="#vcv-statements" title="Permanent link">&para;</a></h2>
+<p>Examples of aggregate classification <code>Statement</code> records produced by rolling up SCV submissions through the aggregation hierarchy. Each file holds the whole hierarchy: the top statement and, as statements of their own, every layer listed below (for example <code>VCV000012582.69-G-PATH-CP</code>), each with its proposition, evidence lines and condition records. The SCVs stay <code>#/scv/</code> pointers; an SCV count is the number of pointers in that layer's evidence lines.</p>
+<h3 id="germline">Germline<a class="headerlink" href="#germline" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>VCV</th>
+<th>Prop Type</th>
+<th>Submission Levels</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-G-PATH.jsonc">Criteria-provided submissions outrank those without criteria; the condition is a set made for the aggregate</a><br><code>VCV000012582.69-G-PATH.jsonc</code></td>
+<td>VCV000012582</td>
+<td>Pathogenicity</td>
+<td>CP, NOCP</td>
+<td>Pathogenic/Likely pathogenic. CP contributing with 15 concordant SCVs; NOCP non-contributing with 20 SCVs. The proposition <code>object</code> is an <code>OR</code> condition set of 8 members minted for the aggregate; one member is itself a ClinVar trait set (<code>AND</code>) of 12 conditions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-G-ASSOC.jsonc">A one-submission aggregate whose condition is a ClinVar trait set</a><br><code>VCV000012582.69-G-ASSOC.jsonc</code></td>
+<td>VCV000012582</td>
+<td>Association</td>
+<td>NOCP</td>
+<td>Single NOCP submission; the <code>object</code> is a ClinVar trait set (<code>AND</code>) of two conditions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-G-NP.jsonc">An aggregate of one submission with no classification</a><br><code>VCV000012582.69-G-NP.jsonc</code></td>
+<td>VCV000012582</td>
+<td>Not Provided</td>
+<td>NOCL</td>
+<td>Single NOCL submission for Encephalocraniocutaneous lipomatosis</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-PATH.jsonc">A practice guideline outranks the expert panel and every other submission</a><br><code>VCV000007105.214-G-PATH.jsonc</code></td>
+<td>VCV000007105</td>
+<td>Pathogenicity</td>
+<td>PG, EP, CP, NOCP</td>
+<td>Pathogenic, practice guideline. PG contributing (1 SCV); EP (1 SCV), CP (83 SCVs) and NOCP (10 SCVs) non-contributing. Cystic fibrosis</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-DR.jsonc">An expert-panel-only drug response aggregate</a><br><code>VCV000007105.214-G-DR.jsonc</code></td>
+<td>VCV000007105</td>
+<td>Drug Response</td>
+<td>EP</td>
+<td>Two expert-panel SCVs; the <code>object</code> is an <code>OR</code> condition set of two drug-response conditions</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-RF.jsonc">A single risk factor submission without assertion criteria</a><br><code>VCV000007105.214-G-RF.jsonc</code></td>
+<td>VCV000007105</td>
+<td>Risk Factor</td>
+<td>NOCP</td>
+<td>Single NOCP submission for a bronchiectasis modifier condition</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000007105.214-G-NP.jsonc">Several submissions with no classification, across three conditions</a><br><code>VCV000007105.214-G-NP.jsonc</code></td>
+<td>VCV000007105</td>
+<td>Not Provided</td>
+<td>NOCL</td>
+<td>Four NOCL SCVs; the <code>object</code> is an <code>OR</code> condition set of three conditions</td>
+</tr>
+</tbody>
+</table>
+<h3 id="somatic">Somatic<a class="headerlink" href="#somatic" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>VCV</th>
+<th>Prop Type</th>
+<th>Tiers</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-S-SCI.jsonc">Somatic clinical impact in three layers: Tier I counts, Tier II does not</a><br><code>VCV000012582.69-S-SCI.jsonc</code></td>
+<td>VCV000012582</td>
+<td>Somatic Clinical Impact</td>
+<td>Tier I, Tier II</td>
+<td>Aggregate Contribution → Priority Grouping → Classification Grouping hierarchy, three levels of statements. <code>-CP</code> contributes; under it <code>-CP-T1</code> (Tier I, 7 SCVs) contributes and <code>-CP-T2</code> (Tier II, 3 SCVs) does not. <code>-NOCP</code> is non-contributing, with <code>-NOCP-T1</code> (Tier I, 1 SCV) under it</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/vcv/VCV000012582.69-S-ONCO.jsonc">Somatic oncogenicity in two layers, with no tier layer</a><br><code>VCV000012582.69-S-ONCO.jsonc</code></td>
+<td>VCV000012582</td>
+<td>Oncogenicity</td>
+<td>N/A</td>
+<td>Somatic oncogenicity aggregate (Aggregate Contribution → Classification Grouping). Single CP submission, no priority grouping</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pg-and-ep-single-submission-levels">Practice Guideline and Expert Panel Submissions<a class="headerlink" href="#pg-and-ep-single-submission-levels" title="Permanent link">&para;</a></h3>
+<p>PG (practice guideline) and EP (reviewed by expert panel) submissions are aggregated as separate top-tier submission levels. PG outranks EP in the Aggregate Contribution Layer winner-takes-all selection, followed by CP, NOCP, NOCL, and FLAG. <code>VCV000007105.214-G-PATH</code> shows a PG winner with EP, CP and NOCP non-contributing; <code>VCV000007105.214-G-DR</code> shows an EP-only aggregate.</p>
+<p>See <a href="../../output-reference/vcv-statements/">VCV Statements output reference</a> for field documentation.</p>
+<hr />
+<h2 id="rcv-statements">RCV Statements<a class="headerlink" href="#rcv-statements" title="Permanent link">&para;</a></h2>
+<p>Examples of RCV <code>Statement</code> records: the aggregate for one variant and one condition (or condition set), built with the same layers as VCV statements. As with the VCV files, each file holds the top statement and every layer listed below as a statement, and the SCVs stay <code>#/scv/</code> pointers.</p>
+<h3 id="germline_1">Germline<a class="headerlink" href="#germline_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>RCV</th>
+<th>Variant</th>
+<th>Prop Type</th>
+<th>Condition</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000007523.120-G-PATH.jsonc">A practice guideline aggregate for one condition</a><br><code>RCV000007523.120-G-PATH.jsonc</code></td>
+<td>RCV000007523</td>
+<td>Variation 7105</td>
+<td>Pathogenicity</td>
+<td>Cystic fibrosis</td>
+<td>PG contributing (1 SCV); EP (1), CP (45) and NOCP (4) non-contributing</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000007523.120-G-NP.jsonc">No-classification submissions for one condition</a><br><code>RCV000007523.120-G-NP.jsonc</code></td>
+<td>RCV000007523</td>
+<td>Variation 7105</td>
+<td>Not Provided</td>
+<td>Cystic fibrosis</td>
+<td>NOCL, 2 SCVs</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001787370.11-G-DR.jsonc">An expert panel drug response for one drug combination</a><br><code>RCV001787370.11-G-DR.jsonc</code></td>
+<td>RCV001787370</td>
+<td>Variation 7105</td>
+<td>Drug Response</td>
+<td>ivacaftor / lumacaftor response - Efficacy</td>
+<td>EP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001787371.11-G-DR.jsonc">The same variant's drug response for another drug combination</a><br><code>RCV001787371.11-G-DR.jsonc</code></td>
+<td>RCV001787371</td>
+<td>Variation 7105</td>
+<td>Drug Response</td>
+<td>ivacaftor / tezacaftor response - Efficacy</td>
+<td>EP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000029215.25-G-PATH.jsonc">Criteria-provided submissions outrank one without criteria, for one condition</a><br><code>RCV000029215.25-G-PATH.jsonc</code></td>
+<td>RCV000029215</td>
+<td>KRAS (variation 12582)</td>
+<td>Pathogenicity</td>
+<td>Linear nevus sebaceous syndrome</td>
+<td>CP contributing (4 SCVs); NOCP non-contributing (1)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000272938.40-G-PATH.jsonc">An aggregate whose condition is "not provided"</a><br><code>RCV000272938.40-G-PATH.jsonc</code></td>
+<td>RCV000272938</td>
+<td>KRAS (variation 12582)</td>
+<td>Pathogenicity</td>
+<td>not provided</td>
+<td>CP contributing (4 SCVs); NOCP non-contributing (1)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000548006.14-G-PATH.jsonc">Two criteria-provided submissions that agree</a><br><code>RCV000548006.14-G-PATH.jsonc</code></td>
+<td>RCV000548006</td>
+<td>KRAS (variation 12582)</td>
+<td>Pathogenicity</td>
+<td>RASopathy</td>
+<td>CP, 2 SCVs</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV000585796.12-G-PATH.jsonc">One criteria-provided submission outranks two without criteria</a><br><code>RCV000585796.12-G-PATH.jsonc</code></td>
+<td>RCV000585796</td>
+<td>KRAS (variation 12582)</td>
+<td>Pathogenicity</td>
+<td>Cerebral arteriovenous malformation</td>
+<td>CP contributing (1 SCV); NOCP non-contributing (2)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV004018620.1-G-PATH.jsonc">A single likely pathogenic submission</a><br><code>RCV004018620.1-G-PATH.jsonc</code></td>
+<td>RCV004018620</td>
+<td>KRAS (variation 12582)</td>
+<td>Pathogenicity</td>
+<td>Cardiovascular phenotype</td>
+<td>Likely pathogenic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV004554600.1-G-PATH.jsonc">A single criteria-provided submission for one condition</a><br><code>RCV004554600.1-G-PATH.jsonc</code></td>
+<td>RCV004554600</td>
+<td>KRAS (variation 12582)</td>
+<td>Pathogenicity</td>
+<td>Congenital Pulmonary Airway Malformations</td>
+<td>CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV005007840.1-G-PATH.jsonc">An aggregate whose condition is a ClinVar trait set of 12 conditions</a><br><code>RCV005007840.1-G-PATH.jsonc</code></td>
+<td>RCV005007840</td>
+<td>KRAS (variation 12582)</td>
+<td>Pathogenicity</td>
+<td>ClinVar trait set of 12 conditions (<code>AND</code>)</td>
+<td>CP, 1 SCV; the <code>object</code> is a <code>#/conditionSet/</code> reference</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV003327361.6-G-ASSOC.jsonc">An association aggregate whose condition is a two-condition trait set</a><br><code>RCV003327361.6-G-ASSOC.jsonc</code></td>
+<td>RCV003327361</td>
+<td>KRAS (variation 12582)</td>
+<td>Association</td>
+<td>ClinVar trait set of 2 conditions (<code>AND</code>)</td>
+<td>NOCP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001839445.10-G-NP.jsonc">One submission with no classification</a><br><code>RCV001839445.10-G-NP.jsonc</code></td>
+<td>RCV001839445</td>
+<td>KRAS (variation 12582)</td>
+<td>Not Provided</td>
+<td>Encephalocraniocutaneous lipomatosis</td>
+<td>NOCL, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV001781420.15-G-PATH.jsonc">Conflicting classifications, with a neutral direction</a><br><code>RCV001781420.15-G-PATH.jsonc</code></td>
+<td>RCV001781420</td>
+<td>Variation 97850</td>
+<td>Pathogenicity</td>
+<td>Inflammatory bowel disease 1</td>
+<td>Conflicting classifications of pathogenicity, CP, 2 SCVs; <code>neutral</code> direction</td>
+</tr>
+</tbody>
+</table>
+<h3 id="somatic_1">Somatic<a class="headerlink" href="#somatic_1" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Example</th>
+<th>RCV</th>
+<th>Variant</th>
+<th>Prop Type</th>
+<th>Condition</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV004668724.2-S-ONCO.jsonc">Somatic oncogenicity for one tumor type</a><br><code>RCV004668724.2-S-ONCO.jsonc</code></td>
+<td>RCV004668724</td>
+<td>KRAS (variation 12582)</td>
+<td>Oncogenicity</td>
+<td>Neoplasm</td>
+<td>Oncogenic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253518.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253518.1-S-SCI.jsonc</code></td>
+<td>RCV006253518</td>
+<td>KRAS (variation 12582)</td>
+<td>Somatic Clinical Impact</td>
+<td>Precursor B-cell acute lymphoblastic leukemia</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253519.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253519.1-S-SCI.jsonc</code></td>
+<td>RCV006253519</td>
+<td>KRAS (variation 12582)</td>
+<td>Somatic Clinical Impact</td>
+<td>Papillary thyroid carcinoma</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253521.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253521.1-S-SCI.jsonc</code></td>
+<td>RCV006253521</td>
+<td>KRAS (variation 12582)</td>
+<td>Somatic Clinical Impact</td>
+<td>Glioma</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253522.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253522.1-S-SCI.jsonc</code></td>
+<td>RCV006253522</td>
+<td>KRAS (variation 12582)</td>
+<td>Somatic Clinical Impact</td>
+<td>Embryonal rhabdomyosarcoma</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253523.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253523.1-S-SCI.jsonc</code></td>
+<td>RCV006253523</td>
+<td>KRAS (variation 12582)</td>
+<td>Somatic Clinical Impact</td>
+<td>Diffuse pediatric-type high-grade glioma, H3-wildtype and IDH-wildtype</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253525.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253525.1-S-SCI.jsonc</code></td>
+<td>RCV006253525</td>
+<td>KRAS (variation 12582)</td>
+<td>Somatic Clinical Impact</td>
+<td>Adenocarcinoma of the large intestine</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006253527.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006253527.1-S-SCI.jsonc</code></td>
+<td>RCV006253527</td>
+<td>KRAS (variation 12582)</td>
+<td>Somatic Clinical Impact</td>
+<td>Ovarian mucinous adenocarcinoma</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+<tr>
+<td><a href="https://github.com/clingen-data-model/clinvar-gkm/blob/1.3.0/examples/rcv/RCV006254391.1-S-SCI.jsonc">A Tier I diagnostic claim for one tumor type</a><br><code>RCV006254391.1-S-SCI.jsonc</code></td>
+<td>RCV006254391</td>
+<td>Variation 2758242</td>
+<td>Somatic Clinical Impact</td>
+<td>Medulloblastoma WNT activated</td>
+<td>Tier I diagnostic, CP, 1 SCV</td>
+</tr>
+</tbody>
+</table>
+<p>The somatic clinical impact RCVs follow the Aggregate Contribution → Priority Grouping → Classification Grouping hierarchy, so each file holds three statements: the top statement, <code>-CP</code> and <code>-CP-T1</code>.</p>
+<p>See <a href="../../output-reference/rcv-statements/">RCV Statements output reference</a> for field documentation.</p>
+<hr />
+<h2 id="see-also">See Also<a class="headerlink" href="#see-also" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="../../output-reference/overview/">Output Format</a> — the bundle's sections and how records point to each other</li>
+<li><a href="../../output-reference/id-references/">ID References</a> — every identifier and pointer pattern</li>
+<li><a href="../../pipeline/sub-bundle/">Sub-Bundle Extraction</a> — cut your own closed extract of a few statements</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["navigation.tabs","navigation.tabs.sticky","navigation.sections","navigation.indexes","navigation.top","search.suggest","search.highlight","content.code.copy","toc.follow"],"search":"../../assets/javascripts/workers/search.7d14d953.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
+    
+    
+  
+      <script src="../../assets/javascripts/bundle.6970bfe9.min.js"></script>
+      
+        <script src="../../assets/js/r2-browser.js"></script>
+      
+    
+  <script src="../../assets/js/versions.js"></script>
+
+  </body>
+</html>
