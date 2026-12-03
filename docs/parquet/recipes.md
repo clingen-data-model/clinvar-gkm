@@ -1,10 +1,10 @@
 # Recipes
 
 !!! info "Release"
-    Outputs on this page are from the published Parquet of the **2026-11-15 release** (built 2026-11-20 with
-    `gkm-bundle-parquet` 2.0.0), queried with DuckDB 1.5.4 on an Apple M2 Pro laptop (16 GB of memory). The
-    [gene-panel](#gene-panel) recipe's tool step reads the 2026-11-15 weekly delta. The published set is
-    overwritten every release: re-run a recipe to get today's numbers.
+    Outputs on this page are from the published Parquet of the **2026-11-15 release** (the 1.2 line, built
+    2026-11-20 with `gkm-bundle-parquet` 2.0.0), queried with DuckDB 1.5.4 on an Apple M2 Pro laptop (16 GB of
+    memory), except the [gene-panel](#gene-panel) recipe, which was run on the 1.3 line's **2026-11-29 release**
+    and its weekly delta. The published set is overwritten every release: re-run a recipe to get today's numbers.
 
 Each recipe answers one question: the question in plain language, a query you can run, and what to expect. They run against **downloaded** files; most touch one of the larger tables, which is too much for the [live console](index.md#run-a-query-now). See [Start Here](index.md#put-the-file-on-your-machine) to download.
 
@@ -12,7 +12,7 @@ Change the line marked `-- <-` to ask about your own variant, condition, gene or
 
 !!! note "Prerequisites"
     - **[DuckDB CLI](https://duckdb.org/docs/installation/)**, tested with **1.5.4**. No extension is needed.
-    - **All the tables in one folder**, about 4.6 GB: download them with the loop on
+    - **All the tables in one folder**, about 4.7 GB: download them with the loop on
       [Parquet Files → Download](../data-access/parquet.md#download), then start `duckdb` in that folder. The
       queries name each table by its file name (`'scv.parquet'`) and read the four proposition tables with the
       glob `proposition*.parquet`.
@@ -484,21 +484,21 @@ COPY (
 ) TO 'panel-variants.txt' (HEADER false);
 ```
 
-`panel-variants.txt` holds 16,059 variant ids for these eight genes in 2026-11-15 (19 seconds). That list is the
+`panel-variants.txt` holds 16,069 variant ids for these eight genes in 2026-11-29 (10 seconds). That list is the
 panel's key into every release.
 
-**The week's changes, as tables.** Download the 2026-11-15 weekly delta into the same folder, then build the
+**The week's changes, as tables.** Download the 2026-11-29 weekly delta into the same folder, then build the
 tables of a selection: every germline pathogenicity proposition about a panel variant, and the statements that
 point to it. The `--where` reads the ids file, so ids the delta doesn't carry are simply not matched:
 
 ```bash
-DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.2/index.json | python3 -c '
+DELTA=$(curl -fsS https://data.clinvar-gkm.org/v1/1.3/index.json | python3 -c '
 import json, sys
-print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-15"))')
+print(next(d["bundle"]["path"] for d in json.load(sys.stdin)["deltas"] if d["release"] == "2026-11-29"))')
 curl -fO "https://data.clinvar-gkm.org/${DELTA}"
 curl -fO "https://data.clinvar-gkm.org/${DELTA}.sha256"
-P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.2.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
-uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1115.json.gz "${P[@]}" \
+P=(--bundle-schema https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json --version-property schema_version)
+uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1129.json.gz "${P[@]}" \
     --driver propositionPathogenicity \
     --where "subject IN (SELECT column0 FROM read_csv('panel-variants.txt', header = false))" \
     --follow in --max-depth 1 \
@@ -506,13 +506,15 @@ uvx gkm-bundle-parquet@2.0.0 build --full clinvar-gkm-delta_2026-1115.json.gz "$
 ```
 
 ```text
-built 20 table(s) of spec sections 2.0, 34 rows, a selection driven by propositionPathogenicity
+built 22 table(s) of spec sections 2.0, 48 rows, a selection driven by propositionPathogenicity
   …
-  propositionPathogenicity                       17  4500826d4d63
+  propositionPathogenicity                       22  3a6d40e5f059
   …
-  scv                                             5  c95cc8a9571f
-  vcv                                             6  28b71479ea6d
-  rcv                                             6  9be4add670a3
+  scv                                             6  bf349a5a6dd4
+  vcv                                             8  3ddeba0d637c
+  rcv                                             8  4e38a15b3638
+  changeEvent                                     0  eab9cd2cb3e0
+  root_values                                     4  6de41f95b6a4
 manifest: panel/manifest.json
 ```
 
@@ -527,20 +529,23 @@ ORDER BY variant, statement;
 
 ```text
 variant          statement                          classification
-clinvar:1060806  RCV007130300.1-G-PATH              Likely pathogenic
-clinvar:1060806  RCV007130300.1-G-PATH-CP           Likely pathogenic
-clinvar:1060806  VCV001060806.11-G-PATH             Conflicting classifications of pathogenicity
-clinvar:1060806  VCV001060806.11-G-PATH-CP          Conflicting classifications of pathogenicity
-clinvar:1060806  clinvar.submission:SCV008145506.1  Likely pathogenic
-clinvar:235031   clinvar.submission:SCV008131696.1  Pathogenic
+clinvar:177621   RCV007131424.1-G-PATH              Uncertain significance
+clinvar:177621   RCV007131424.1-G-PATH-CP           Uncertain significance
+clinvar:177621   VCV000177621.30-G-PATH             Uncertain significance
+clinvar:177621   VCV000177621.30-G-PATH-CP          Uncertain significance
+clinvar:177621   clinvar.submission:SCV008147722.1  Uncertain significance
+clinvar:179549   clinvar.submission:SCV008147988.1  Uncertain significance
+clinvar:43459    clinvar.submission:SCV008147740.1  Likely pathogenic
 …
 ```
 
-17 rows: 5 new SCVs on five panel variants, and the 12 VCV and RCV statements that changed with them. That is the **week's
-changes only**: a delta holds only the records that changed that week. The same command on a full bundle
-(`clinvar-gkm_00-latest.json.gz`, about 4.9 GB, from [Monthly Full Bundles](../data-access/monthly-full.md))
-gives the panel's whole record. To keep the records rather than tables, run `select` with the same options and
-`--out panel.json.gz` ([Cut a mini-bundle](build-your-own.md#cut-a-mini-bundle)).
+22 rows: 6 new SCVs on six panel variants, and the 16 VCV and RCV statements that changed with them. That is
+the **week's changes only**: a delta holds only the records that changed that week. The selection doesn't take
+the delta's `changeEvent` records; `root_values` holds the delta's root values (`release`, `baseline_release`,
+`kind`, `line`). The same command on a full bundle (`clinvar-gkm_00-latest.json.gz`, about 5.3 GB, from
+[Monthly Full Bundles](../data-access/monthly-full.md)) gives the panel's whole record. To keep the records
+rather than tables, run `select` with the same options and `--out panel.json.gz`
+([Cut a mini-bundle](build-your-own.md#cut-a-mini-bundle)).
 
 **Why this is hard with ClinVar's XML.** The genes of a variant sit inside each variant's XML record, so a panel
 subset means parsing the whole release to find the variants, and then again to collect the submissions about

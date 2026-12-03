@@ -18,8 +18,8 @@ line, without building anything ([Use the change events](#use-the-change-events)
         ```
 
       The later blocks run `python3` in this virtual environment, from the same working directory.
-    - **Data.** A history from deltas only downloads every delta since 2026-07-06 and its manifest: 20 deltas,
-      0.5 GB, and 0.26 GB of manifests. A complete history adds one monthly full, 4.5 GB, read once after its
+    - **Data.** A history from deltas only downloads every delta since 2026-07-06 and its manifest: 22 deltas,
+      0.55 GB, and 0.26 GB of manifests. A complete history adds one monthly full, 4.5 GB, read once after its
       sha256 is checked. Comparing two monthlies reads two of them. See [Scope](#scope) for what each gives.
     - **Disk and time.** The deltas-only history is a DuckDB file of 0.12 GB, built in about 4 minutes after
       the download. A history from a monthly also holds a row for each of the monthly's statements (about 28
@@ -33,14 +33,16 @@ line, without building anything ([Use the change events](#use-the-change-events)
   the 2026-06-27 release, and the first delta is 2026-07-06. The same weeks are in the frozen 1.0 line, in
   schema 1.0.1; this page uses the newest line that holds each week.
 - **It spans two schemas.** Releases up to 2026-10-31 are in `v1/1.1/` (schema 1.1.0); from 2026-10-31 on, in
-  `v1/1.2/` (schema 1.2.0). The 1.2 line starts from a checkpoint monthly at 2026-10-31, and its first delta,
-  2026-11-08, is computed against that checkpoint, so it carries ClinVar's changes only. A record that didn't
-  change keeps, in the history, the form it had in the last 1.1 delta that carried it. The history keeps only
-  values whose path and meaning are the same in both schemas (below): every row of the deltas-only history still
-  current at 2026-11-15, 2,649,530 of them from 1.1 deltas, has the classification, review status and submitter
-  of the same key in the 1.2.0 weekly full. For any other value, compare the two `2026-11` monthlies,
-  `v1/1.1/clinvar-gkm_2026-11.json.gz` and `v1/1.2/clinvar-gkm_2026-11.json.gz`: both are the 2026-10-31
-  release, so every difference between them comes from the schema, not from ClinVar.
+  `v1/1.3/` (schema 1.3.0). The frozen `v1/1.2/` line (schema 1.2.0) holds 2026-10-31 to 2026-11-22 too, but
+  `update` takes each week from the newest line that holds it, so the history reads no 1.2 bundle. The 1.3 line
+  starts from a checkpoint monthly at 2026-10-31, and its first delta, 2026-11-08, is computed against that
+  checkpoint, so it carries ClinVar's changes only. A record that didn't change keeps, in the history, the form it
+  had in the last 1.1 delta that carried it. The history keeps only values whose path and meaning are the same in
+  both schemas (below): every row of the deltas-only history still current at 2026-11-29, 2,646,820 of them from
+  1.1 deltas, has the classification, review status and submitter of the same key in the 2026-11-29 release. For
+  any other value, compare the two `2026-11` monthlies, `v1/1.1/clinvar-gkm_2026-11.json.gz` and
+  `v1/1.3/clinvar-gkm_2026-11.json.gz`: both are the 2026-10-31 release, so every difference between them comes
+  from the schema (and the 1.3.0 recodes, below), not from ClinVar.
 - **The 1.3 line changes some codings, not ClinVar's labels.** From 1.3.0, the somatic clinical impact tiers,
   the VUS sub-tiers and `pathogenic/likely pathogenic` are coded as their guidelines code them
   ([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)). The history keeps ClinVar's
@@ -53,9 +55,9 @@ line, without building anything ([Use the change events](#use-the-change-events)
   sha256. A row's `valid_from` is the `release` of the delta that added it, or the monthly's `source_release` for
   rows loaded from the monthly (current then, and possibly earlier). The dates inside records, such as an SCV's
   `submitted` contribution date or, from 1.3.0, a VCV's `updated` date, are ClinVar's dates, not release dates.
-- **Crossing into the 1.3 line keeps the 1.2 codings of recoded records.** The 1.3 line starts at the same
+- **Crossing into the 1.3 line keeps the older codings of recoded records.** The 1.3 line starts at the same
   checkpoint as 1.2 (monthly `2026-11`, the 2026-10-31 release, rebuilt with the 1.3.0 recodes), so a record changed
-  only by the recode is in no 1.3 delta. A history that starts in 1.1 or 1.2 keeps such a record's 1.2 coding until
+  only by the recode is in no 1.3 delta. A history built from the 1.1 deltas keeps such a record's 1.1 coding until
   ClinVar changes it. The history's columns are ClinVar's labels, which the recode doesn't change; for the codings,
   start from the 1.3 checkpoint monthly, or recode the older bundles with `recode-1-3-0.py`
   ([Known Issues](../reference/known-issues.md#guideline-codings-before-1-3-0)).
@@ -120,9 +122,11 @@ history starts at 2026-06-27 (deltas only, from 2026-06-27)
 2026-07-15 (v1/1.1): 11593 statement rows added
 …
 2026-10-31 (v1/1.1): 171431 statement rows added
-2026-11-08 (v1/1.2): 924737 statement rows added
-2026-11-15 (v1/1.2): 23051 statement rows added
-history at 2026-11-15
+2026-11-08 (v1/1.3): 924737 statement rows added
+2026-11-15 (v1/1.3): 23061 statement rows added
+2026-11-22 (v1/1.3): 14603 statement rows added
+2026-11-29 (v1/1.3): 2701 statement rows added
+history at 2026-11-29
 ```
 
 Run `update` again after each weekly release to add the new deltas. `update --to 2026-10-31` stops at a release.
@@ -327,12 +331,19 @@ EOF
 A `FULL JOIN` adds the statements present in only one release (new variants, and withdrawn ones). Each monthly
 is a 4.5 GB download read once; the extraction is estimated at about 10 minutes per monthly (see
 [A complete history](#from-a-monthly)). Two monthlies of the same line compare only ClinVar's changes; a monthly
-of `v1/1.1` and one of `v1/1.2` compare schemas too ([Scope](#scope)).
+of `v1/1.1` and one of `v1/1.3` compare schemas too ([Scope](#scope)).
 
 !!! info "How these recipes were tested"
-    - The deltas-only history was built from the 20 published deltas from 2026-07-06 to 2026-11-15 (the 1.1
-      line then the 1.2 line), in 3.5 minutes on an Apple M2 Pro laptop with the delta bundles already
-      downloaded, and every query above was run on it; the output shown is that run's.
-    - Every row of it still current at 2026-11-15 (3,596,191 rows) was compared with the 2026-11-15 weekly full:
-      each key is in the full, with the same classification, review status and submitter.
-    - `extract` and the comparison query were run on two deltas in place of the two monthlies.
+    - On 2026-12-03, the deltas-only history was built from the 22 published deltas from 2026-07-06 to 2026-11-29
+      (18 from the 1.1 line, then 4 from the 1.3 line) with the 1.3 copy of `track-history.py`, in 14 minutes on an
+      Apple M2 Pro laptop, the downloads of the 1.1 deltas and of every manifest included. The output shown under
+      [A history from deltas only](#from-deltas-only) is that run's.
+    - The queries were run on a history built the same way with `update --to 2026-11-15`; the output shown is that
+      run's, and is the same as these queries gave on the 1.1 and 1.2 deltas before the 1.3 line. On the history at
+      2026-11-29, OMIM has 391 changes, and the conflicts query adds 2026-11-22 (21 appeared, 20 resolved) and
+      2026-11-29 (3, 8).
+    - Every row of the history still current at 2026-11-29 (3,607,823 rows) was compared with the `scv`, `vcv` and
+      `rcv` tables of the published 2026-11-29 Parquet, which are built from that release's full bundle: each key
+      is in them, with the same classification, review status and submitter.
+    - `extract` and the comparison query were run on two 1.3 deltas, 2026-11-08 and 2026-11-29, in place of the
+      two monthlies (8 rows).
