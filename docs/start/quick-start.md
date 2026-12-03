@@ -9,7 +9,7 @@ This page follows one ClinVar variant, **variation 10** (the HFE p.His63Asp vari
 
     [Set Up Your Tools](setup.md) has install commands for each.
 
-The counts and versions shown are from the **2026-11-15 release**. ClinVar updates this variant often, so the version number in its ids (`.143` below) and the counts may be higher when you run the queries.
+The counts and versions shown are from the **2026-11-29 release**. ClinVar updates this variant often, so the version number in its ids (`.143` below) and the counts may be higher when you run the queries.
 
 ---
 

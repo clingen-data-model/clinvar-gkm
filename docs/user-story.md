@@ -90,7 +90,7 @@ and read ClinVar's call from `vcv`.
 !!! note "Prerequisites"
     The [DuckDB CLI](https://duckdb.org/docs/installation/) (tested with 1.5.4) and `curl`, in bash or zsh. The
     query reads two published tables of the newest release, `variation.parquet` (1.7 GB) and `vcv.parquet`
-    (148 MB); it finishes in about 2 seconds on a laptop. Tested on the 2026-11-15 release.
+    (205 MB); it finishes in about 2 seconds on a laptop. Tested on the 2026-11-29 release.
 
 ```bash
 BASE="https://data.clinvar-gkm.org/v1/1.3/parquet"

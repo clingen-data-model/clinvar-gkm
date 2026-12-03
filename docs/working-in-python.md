@@ -18,8 +18,9 @@ It assumes the bundle layout described in [Output Format](output-reference/overv
       26.0.1, `ijson` 3.6.0, `requests` 2.34.2 and `gkm-bundle-parquet` 2.0.0 (through uv 0.6.14).
     - **Bundle examples:** run on **2026-12-03** on 1.3.0 data, the 1.3 line's 2026-11-15 weekly delta, with
       the ClinVar-GKM schema tree at tag `1.3.0`.
-    - **Parquet examples:** run on **2026-11-21** on the 1.2 line's 2.0 tables (`v1/1.2/parquet/`, 2026-11-15
-      release), and a mini-bundle cut from its 2026-11 full bundle.
+    - **Parquet examples:** run on **2026-12-03** on the published tables at `v1/1.3/parquet/` (2026-11-29
+      release). The mini-bundle example needs a full bundle, so it was last run on **2026-11-21**, cut from the
+      1.2 line's 2026-11 full bundle; the lookup that finds the full bundle was run on 2026-12-03.
 
     The Parquet files are written with DuckDB 1.5.4: the `duckdb_version` in their `manifest.json`.
 
@@ -572,9 +573,10 @@ uvx gkm-bundle-parquet@2.0.0 select \
 ```
 
 One id costs about as much as many: pass every id you need in one run (`--ids` takes a comma-separated list,
-`--ids-file` a file of ids). On a local copy of the 2026-11 full bundle, this selection took about 9 minutes,
-including the first `uvx` install and hashing the file. The mini-bundle loads like the delta; this block
-continues from the Parquet blocks above (`scv_row`) and the model blocks (`va`, `catvrs`):
+`--ids-file` a file of ids). On a local copy of the 1.2 line's 2026-11 full bundle, this selection took about 9
+minutes, including the first `uvx` install and hashing the file. The mini-bundle loads like the delta; this block
+continues from the Parquet blocks above (`scv_row`) and the model blocks (`va`, `catvrs`); its output is from the
+1.2 run:
 
 ```python
 with gzip.open("SCV001142520.json.gz", "rt") as f:

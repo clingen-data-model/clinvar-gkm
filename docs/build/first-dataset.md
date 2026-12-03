@@ -228,8 +228,8 @@ The dataset holds what the 2026-11-15 **delta** holds, and nothing else:
   release, overwritten weekly; the delta is fixed to 2026-11-15.
 
 For everything about a submitter, run the same command on a full bundle (about 5.3 GB, from
-[Monthly Full Bundles](../data-access/monthly-full.md)); `select` streams it in about 11 minutes with under 100 MB
-of memory. For the newest release, the published Parquet answers without the tool:
+[Monthly Full Bundles](../data-access/monthly-full.md)); `select` streams it in about 11 minutes (measured on a 1.2
+full) with under 100 MB of memory. For the newest release, the published Parquet answers without the tool:
 [One submitter's dataset](../parquet/recipes.md#submitter-dataset).
 
 ---

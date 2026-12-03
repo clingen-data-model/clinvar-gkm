@@ -170,11 +170,14 @@ To keep the rebuilt bundle, run `rebuild parquet/ -o rebuilt.json.gz` instead: i
 | --- | ---: | ---: | --- |
 | 2026-10-31 delta, 495,547 records | 22 s, 2.4 GB | 16 s, 0.9 GB | a 16 GB laptop |
 | 2026-09-23 delta, 4,530,457 records (the largest) | 82 s, 3.3 GB | 66 s, 1.7 GB | a 16 GB laptop |
-| a full bundle, about 92 million records | 3 h 19 min, 10.0 GiB | over 2 h | a 16 GB cloud machine |
-| a full bundle, about 92 million records | 38 min, 65 GiB | 30 min | a 128 GiB machine |
+| the 1.2 line's 2026-11-15 weekly full, about 92 million records | 3 h 19 min, 10.0 GiB | over 2 h | a 16 GB cloud machine |
+| the 2026-10-31 full relabelled as 1.2.0, about 92 million records | 38 min, 65 GiB | 30 min | a 128 GiB machine |
+| the 1.3 line's 2026-11-29 weekly full, 92,959,771 records | `build` and `verify --roundtrip` together: 81 min, 44.9 GiB | (included) | a 125 GiB, 16-CPU cloud machine |
 
-Every delta builds on a laptop. The full-bundle figures are for the 1.2 line's 2026-11-15 weekly full
-([A full bundle](build-your-own.md#a-full-bundle)); a 1.1.0 monthly with this column set is the same size of job.
+Every delta builds on a laptop. The first two full-bundle rows were measured on the 1.2 line
+([A full bundle](build-your-own.md#a-full-bundle)) and not rerun for 1.3. The last row is the build of the
+1.3 line's published tables, read from the URL of `clinvar-gkm_2026-1129.json.gz` (5,312,675,781 bytes
+compressed). A 1.1.0 monthly with this column set is the same size of job.
 On a 16 GB machine it needs about 30 GB free in `--work-dir` and a few hours; a monthly was not built on a laptop
 for this page. If you need only
 part of a release, [cut a mini-bundle](build-your-own.md#cut-a-mini-bundle) instead: `select` takes the same
