@@ -1,6 +1,6 @@
 # GKM for Rare Disease
 
-A 20-minute (19-slide) introduction to the GA4GH Genomic Knowledge Model (GKM), the VRS, Cat-VRS and VA-Spec
+A 20-minute (18-slide) introduction to the GA4GH Genomic Knowledge Model (GKM), the VRS, Cat-VRS and VA-Spec
 standards on a shared core, for rare disease resource developers. It shows what each standard adds, then shows GKM
 working at scale in ClinVar-GKM, with real examples: one small variant (HFE p.His63Asp, ClinVar variation 10) and
 a set of 16p11.2 copy number deletions. It closes with other resources that use GKM, the GA4GH GKM Starter Kit,
@@ -34,9 +34,22 @@ The deck uses the GA4GH slide style, which has a white background only, so it ha
 | `→` · `Space` | Next slide |
 | `←` | Previous slide |
 | `Home` / `End` | First / last slide |
-| `S` or `N` | Toggle speaker notes |
+| `S` or `N` | Toggle speaker notes (over the slides) |
+| `P` | Open the presenter view in a separate window |
 | `F` | Toggle fullscreen |
 | `?` | Show / hide the shortcut help |
+
+## Presenting with two screens
+
+The presenter view is a separate window with the current slide's speaker notes, the title of the next slide and a
+clock. It follows the deck, so the notes never cover the slides, even in fullscreen.
+
+1. Open the presentation and press `P` (or the `▤` button). Allow pop-ups for the site if the browser asks.
+2. Move the presenter view to your own screen, and the deck window to the shared screen.
+3. Click the deck and press `F` for fullscreen. Open the presenter view first: some browsers leave fullscreen
+   when a new window opens.
+4. Advance from either window: the arrow keys and the presenter view's ‹ Prev and Next › buttons move both.
+   **Reset clock** restarts the timer when you begin.
 
 ## What it covers
 
@@ -49,21 +62,19 @@ The deck uses the GA4GH slide style, which has a white background only, so it ha
 5. **Cat-VRS** — twelve ClinVar 16p11.2 deletions with twelve different VRS identifiers, and the category that
    groups them
 6. **VA-Spec** — propositions, statements, community profiles and evidence lines
-7. **Profiles for CNVs and SVCv4** — CNV classifications shared today without a dedicated profile, and the
-   evidence-based ACMG/AMP/CAP/ClinGen SVCv4 profile due in Q1 2027
-8. **One linked model** — how the three standards connect
-9. **ClinVar-GKM** — what is published, how often and in what formats
-10. **One variant end to end** — ClinVar variation 10, from ClinVar's overall call to its 46 submissions
-11. **Query and join** — finding your variants in ClinVar by VRS identifier
-12. **Explore clinvar-gkm.org** — links into this site for a short live tour: Quick Start, downloads, SQL in the
+7. **One linked model** — how the three standards connect
+8. **ClinVar-GKM** — what is published, how often and in what formats
+9. **One variant end to end** — ClinVar variation 10, from ClinVar's overall call to its 46 submissions
+10. **Query and join** — finding your variants in ClinVar by VRS identifier
+11. **Explore clinvar-gkm.org** — links into this site for a short live tour: Quick Start, downloads, SQL in the
     browser, the VRS user story, variations and community profiles
-13. **Beyond ClinVar** — other resources that use GKM, including the CIViC bundle
-14. **The GKM Starter Kit** — the GA4GH entry point for GKM: data, tools and user stories
-15. **Adoption** — four steps a resource can take one at a time
-16. **A possible workshop** — comparing literature and CNV evidence with ClinVar
-17. **For discussion: CNV aggregation** — ClinVar gives identically specified imprecise CNVs separate variation
+12. **Beyond ClinVar** — other resources that use GKM, including the CIViC bundle
+13. **The GKM Starter Kit** — the GA4GH entry point for GKM: data, tools and user stories
+14. **Adoption** — four steps a resource can take one at a time
+15. **A possible workshop** — comparing literature and CNV evidence with ClinVar
+16. **For discussion: CNV aggregation** — ClinVar gives identically specified imprecise CNVs separate variation
     IDs; real examples where one VRS identifier spans several ClinVar variations, and a proposal to aggregate them
-18. **Discussion** — three questions to start it
+17. **Discussion** — three questions to start it
 
 Counts are from the 2026-11-29 release.
 
