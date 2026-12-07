@@ -6,7 +6,7 @@
 <title>GKM for Rare Disease</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
 /* ---- GA4GH slide tokens (GA4GH Connect Slides design system; light only) ---- */
 :root {
@@ -181,6 +181,8 @@ body { counter-reset: page; }
 #notes h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
 #notes .ncontent { font-size: 15px; line-height: 1.5; color: var(--ink); max-width: 1000px; }
 #notes .ncontent p { margin: 0 0 8px; }
+#notes .ncontent i { color: var(--ink-soft); }
+#notes .legend { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-soft); margin-left: 10px; }
 #help { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(0,0,0,.35); }
 #help.open { display: grid; }
 #help .panel2 { background: var(--box); border: 1px solid var(--line); border-radius: 14px;
@@ -207,10 +209,10 @@ body { counter-reset: page; }
   <p class="cs">The GA4GH Genomic Knowledge Model (GKM): VRS, Cat-VRS and VA-Spec in practice, with ClinVar-GKM as a worked example</p>
   <p class="who"><b>Larry Babb</b><br>Co-Lead, GA4GH Genomic Knowledge Standards Work Stream<br>Broad Institute of MIT and Harvard<br>
     <span style="color:var(--muted)">ELIXIR Rare Disease Community · December 7, 2026</span></p>
-  <aside class="snotes" hidden><p>Thank you for the invitation. I co-lead the GA4GH Genomic Knowledge Standards work stream, and I build ClinVar-GKM at the Broad Institute with ClinGen.</p>
-  <p>The subject is GKM, the GA4GH Genomic Knowledge Model: the standards VRS, Cat-VRS and VA-Spec on a shared core. GKS, the Genomic Knowledge Standards work stream, is the group that develops it; from here on, GKM means the model.</p>
-  <p>Over the next 20 minutes I want to do three things: show what GKM adds for anyone who publishes or consumes variant knowledge; show them working at scale on all of ClinVar; and end with a concrete idea for how this community could use them, which leads into the discussion.</p>
-  <p>ClinVar is the example, but nothing here is specific to ClinVar. The same model fits a literature-derived evidence set, a CNV cohort, or a rare disease registry.</p></aside>
+  <aside class="snotes" hidden><p><b>Thank you for having me.</b> I co-lead the GA4GH Genomic Knowledge Standards work stream with Alex Wagner and Melissa Cline, and I work on the team at the Broad Institute that builds ClinVar-GKM with ClinGen.</p>
+  <p><b>Today I'm talking about GKM, the GA4GH Genomic Knowledge Model. It's built from three standards, VRS, Cat-VRS and VA-Spec, on a shared core.</b> You'll also hear me say GKS. That's the work stream that develops the model; when I say GKM, I mean the model itself.</p>
+  <p>I'd like to do three things in the next 20 minutes. <b>First, show what GKM adds if you publish or use variant knowledge. Then show it working on all of ClinVar. And finally, float an idea for how this community could use it</b>, which leads into our discussion.</p>
+  <p><b>I'll use ClinVar as the example, but nothing here is specific to ClinVar.</b> <i>The same model fits a literature-derived evidence set, a CNV cohort or a rare disease registry.</i></p></aside>
 </section>
 
 <!-- ============================== 2 · Problem ============================== -->
@@ -252,10 +254,10 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     <div class="band" style="margin-top:auto">GKM gives each of these a shared, computable structure</div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>Here is one variant, HFE His63Asp, written six different ways. All six are correct, and all six appear in real resources: a transcript HGVS in a lab report, a protein change in a paper, GRCh37 coordinates in an older VCF, an rsID in a GWAS, a ClinVar ID in a curation tool.</p>
-  <p>Two of them are ClinVar's own. The transcript expression, on the MANE Select transcript NM_000410.4, is ClinVar's displayed representation: the <a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/10/" target="_blank" rel="noopener">variation name</a> NM_000410.4(HFE):c.187C&gt;G (p.His63Asp). ClinVar also records an HGVS expression of type "genomic, top-level" on each assembly; the GRCh38 one, NC_000006.12:g.26090951C&gt;G, is the one VRS represents on the next slides.</p>
-  <p>Matching them takes assembly liftover, transcript mapping and normalisation, and every resource writes that code again. CNVs are harder: breakpoints are often known only to within tens of kilobases.</p>
-  <p>The second problem is the knowledge itself. A classification travels as a word in a column. Who made it, against which condition, by which method and on what evidence is lost when it is flattened. So finding where two sources agree or disagree is still largely manual. That is the gap GKM closes.</p></aside>
+  <aside class="snotes" hidden><p><b>Here's one variant, HFE His63Asp, written six different ways.</b> All six are correct, and you'll find every one of them in real resources. <i>A transcript HGVS in a lab report, a protein change in a paper, GRCh37 coordinates in an older VCF, an rsID in a GWAS, a ClinVar ID in a curation tool.</i></p>
+  <p>Two of these come from ClinVar itself. <b>The transcript name is the one ClinVar displays. The GRCh38 one, which ClinVar calls "genomic, top-level", is the one we'll turn into VRS on the next slides.</b> <i>The displayed <a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/10/" target="_blank" rel="noopener">variation name</a> is NM_000410.4(HFE):c.187C&gt;G (p.His63Asp), on the MANE Select transcript. ClinVar records a genomic, top-level expression on each assembly; the GRCh38 one is NC_000006.12:g.26090951C&gt;G.</i></p>
+  <p><b>The first problem is matching. To tell that these all describe the same variant, you need liftover, transcript mapping and normalisation, and every resource ends up writing that code again.</b> CNVs are harder still, because their breakpoints are often only known to within tens of kilobases.</p>
+  <p><b>The second problem is comparing the knowledge itself.</b> A classification usually travels as a single word in a column. Who made it, for which condition, with which method and on what evidence all gets lost along the way. <i>So working out where two sources agree or disagree is still mostly done by hand.</i> <b>That's the gap GKM is designed to close.</b></p></aside>
 </section>
 
 <!-- ============================== 3 · GKM overview ============================== -->
@@ -294,11 +296,11 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>GKM splits the problem into three questions, each with its own standard.</p>
-  <p>VRS answers "exactly which change?" (an allele, a copy number change) with a computed identifier. Cat-VRS answers "which set of variants does this claim apply to?" Clinical knowledge is often stated about a category, such as a protein change regardless of the nucleotide, or any deletion of a region, rather than one exact allele. VA-Spec answers "what is being claimed, how strongly, by whom, and on what evidence?"</p>
-  <p>GKM-Core holds the shared pieces: coded concepts, mappings, extensions, contributions. Together the four are the Genomic Knowledge Model, GKM. GKS, the Genomic Knowledge Standards work stream, is the GA4GH group that curates it.</p>
-  <p>Status: VRS 2.0 was <a href="https://www.ga4gh.org/news_item/variation-representation-specification-vrs-v2-0-is-an-approved-ga4gh-product/" target="_blank" rel="noopener">approved as a GA4GH product</a> in March 2025, Cat-VRS 1.0 and VA-Spec 1.0 <a href="https://www.ga4gh.org/news_item/ga4gh-approves-two-new-products-categorical-variation-representation-specification-cat-vrs-and-variant-annotation-specification-va-spec/" target="_blank" rel="noopener">in June 2025</a>. The current releases are <a href="https://github.com/ga4gh/vrs/releases" target="_blank" rel="noopener">VRS 2.1.1</a>, <a href="https://github.com/ga4gh/cat-vrs/releases" target="_blank" rel="noopener">Cat-VRS 1.1.1</a> and <a href="https://github.com/ga4gh/va-spec/releases" target="_blank" rel="noopener">VA-Spec 1.1.0</a> (autumn 2026), and ClinVar-GKM is built on those.</p>
-  <p>The design point for this audience: the layers are separable. You can start by adding VRS identifiers to what you already publish, and add the others later.</p></aside>
+  <aside class="snotes" hidden><p><b>GKM breaks the problem into three questions, and gives each one its own standard.</b></p>
+  <p><b>VRS answers "exactly which change is this?"</b> and gives it a computed identifier. <i>That covers alleles and copy number changes.</i> <b>Cat-VRS answers "which set of variants does this claim apply to?"</b> <i>Clinical knowledge is often stated about a category, such as a protein change regardless of the nucleotide, or any deletion of a region, rather than one exact allele.</i> <b>And VA-Spec answers "what's being claimed, how strongly, by whom, and based on what evidence?"</b></p>
+  <p>Underneath them, GKM-Core holds the shared building blocks, like coded concepts, mappings and extensions. The four together make up GKM, and the GKS work stream looks after them.</p>
+  <p><i>Status: VRS 2.0 was <a href="https://www.ga4gh.org/news_item/variation-representation-specification-vrs-v2-0-is-an-approved-ga4gh-product/" target="_blank" rel="noopener">approved as a GA4GH product</a> in March 2025, Cat-VRS 1.0 and VA-Spec 1.0 <a href="https://www.ga4gh.org/news_item/ga4gh-approves-two-new-products-categorical-variation-representation-specification-cat-vrs-and-variant-annotation-specification-va-spec/" target="_blank" rel="noopener">in June 2025</a>. The current releases are <a href="https://github.com/ga4gh/vrs/releases" target="_blank" rel="noopener">VRS 2.1.1</a>, <a href="https://github.com/ga4gh/cat-vrs/releases" target="_blank" rel="noopener">Cat-VRS 1.1.1</a> and <a href="https://github.com/ga4gh/va-spec/releases" target="_blank" rel="noopener">VA-Spec 1.1.0</a> (autumn 2026), and ClinVar-GKM is built on those.</i></p>
+  <p><b>The point I'd stress for this audience is that you don't have to adopt them all at once.</b> You can start by adding VRS identifiers to what you already publish, and add the others later.</p></aside>
 </section>
 
 <!-- ============================== 4 · VRS ============================== -->
@@ -349,10 +351,10 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>This is that HFE variant as a VRS Allele. Specifically, it represents ClinVar's genomic, top-level expression on GRCh38, NC_000006.12:g.26090951C&gt;G, not the displayed transcript expression. The structure is deliberately minimal: a location on a sequence, and the state at that location.</p>
-  <p>The sequence SQ.0iKlIQk2oZLoeOG9P1riRU6hvL5Ux8TV is the refget digest of NC_000006.12, GRCh38 chromosome 6. VRS counts in interbase coordinates, between bases, so start 26090950 and end 26090951 span the one base that HGVS numbers 26090951.</p>
-  <p>Two details make it work across resources. First, the sequence is named by its refget digest, a hash of the sequence itself, so there is no ambiguity about which chromosome 6 is meant. Second, the identifier at the top is not assigned by anyone: it is a digest of the normalized object. Any group that represents this same change on the same sequence computes the same ga4gh:VA identifier, offline, without asking a registry.</p>
-  <p>That turns cross-resource matching into a string equality test. ClinVar-GKM computes these for every ClinVar variant and checks that the library reproduces them. One caveat: the ID is tied to the sequence, so a GRCh37 allele has a different ID from its GRCh38 liftover. Cat-VRS is how you say they are the same variant.</p></aside>
+  <aside class="snotes" hidden><p><b>This is that same HFE variant as a VRS allele. It's deliberately simple: a location on a sequence, and what's found at that location.</b> It's built from ClinVar's GRCh38 genomic expression, not from the transcript name ClinVar displays. <i>(NC_000006.12:g.26090951C&gt;G)</i></p>
+  <p>Two details make it work across resources. <b>First, the sequence is named by a digest of the sequence itself</b>, so there's no question about which chromosome 6 we mean. <b>Second, nobody assigns the identifier. It's computed from the variant.</b> So anyone who describes this same change on the same sequence gets exactly the same identifier, on their own machine, without asking a registry.</p>
+  <p><i>If asked: the sequence digest is the refget digest of NC_000006.12, GRCh38 chromosome 6. VRS counts between bases (interbase), so start 26090950 and end 26090951 span the one base that HGVS numbers 26090951.</i></p>
+  <p><b>That means matching across resources comes down to checking whether two identifiers are equal.</b> ClinVar-GKM computes these for every ClinVar variant and checks that the library reproduces each one. <i>Caveat: the ID is tied to the sequence, so a GRCh37 allele has a different ID from its GRCh38 liftover; Cat-VRS is how you say they are the same variant.</i></p></aside>
 </section>
 
 <!-- ============================== 5 · CNV ============================== -->
@@ -407,11 +409,11 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     <div class="band p" style="margin-top:auto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Copy change values are <a href="https://www.ebi.ac.uk/efo/EFO_0030063" target="_blank" rel="noopener">EFO terms</a> first proposed through <a href="https://github.com/hcnv/hCNV-X/blob/main/docs/cnv-ontology-proposal.md" target="_blank" rel="noopener">ELIXIR hCNV community work</a></span></div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>For the hCNV colleagues: VRS is not only for SNVs. This is a real ClinVar record, a 16p11.2 deletion submitted with imprecise breakpoints (ClinVar's notation is NC_000016.10:g.(29430690_29568654)_(30188576_30308346)del).</p>
-  <p>VRS has two copy number classes. CopyNumberCount states an absolute number of copies, for example "one copy" at a locus. CopyNumberChange states a relative change, here a loss. Each breakpoint can be a range, so the uncertainty in the source data is kept rather than rounded to a guess.</p>
-  <p>It gets a computed identifier exactly like the allele on the previous slide (ga4gh:CX for a copy number change, ga4gh:CN for a count). ClinVar-GKM has about 79,000 copy number records across the two classes, from the 2026-11-29 release.</p>
-  <p>Credit where it is due: the copy change values (gain, loss, low-level loss and so on) are EFO terms, listed on the slide with their codes; regional base ploidy is the no-change reference, and the indented terms are narrower than the ones above them. They come from the EFO "copy number assessment" subtree (EFO:0030063, with one term, high-level loss, at EFO:0020073). That "copy number assessment" subtree was added to EFO in January 2022 out of the hCNV community's CNV ontology work, led by Michael Baudis (<a href="https://github.com/hcnv/hCNV-X/blob/main/docs/cnv-ontology-proposal.md" target="_blank" rel="noopener">hCNV proposal</a>; <a href="https://github.com/ga4gh/vrs/issues/277#issuecomment-1026655802" target="_blank" rel="noopener">VRS issue comment, February 2022</a>), and VRS adopted it. Beacon v2 and Progenetix use the same terms, so a VRS copy number change and a Beacon CNV speak the same vocabulary.</p>
-  <p>Honest maturity note: CopyNumberCount is at trial use in VRS 2.1; CopyNumberChange is still draft (<a href="https://github.com/ga4gh/vrs/blob/2.1.1/schema/vrs/vrs-source.yaml" target="_blank" rel="noopener">VRS 2.1.1 schema source</a>), and so is the Cat-VRS CopyChangeConstraint. Real CNV data from this community is exactly what moves them forward.</p></aside>
+  <aside class="snotes" hidden><p><b>For the hCNV colleagues: VRS isn't only for SNVs.</b> This is a real ClinVar record, a 16p11.2 deletion that was submitted with imprecise breakpoints. <i>(ClinVar's notation: NC_000016.10:g.(29430690_29568654)_(30188576_30308346)del.)</i></p>
+  <p>VRS has two ways to describe copy number. <b>CopyNumberCount says how many copies there are, and CopyNumberChange says how the number changed, which here is a loss.</b> <b>Each breakpoint can be given as a range, so the uncertainty in the original data is kept, rather than rounded off to a guess.</b></p>
+  <p>And it gets a computed identifier, just like the allele on the previous slide. <i>The prefix is ga4gh:CX for a change and ga4gh:CN for a count. ClinVar-GKM has about 79,000 copy number records across the two classes in the 2026-11-29 release.</i></p>
+  <p><b>I want to give credit here. The copy change values on the slide are EFO terms, and they came out of the hCNV community's CNV ontology work, led by Michael Baudis.</b> Beacon v2 and Progenetix use the same terms, so a VRS copy number change and a Beacon CNV share one vocabulary. <i>Regional base ploidy is the no-change reference, and the indented terms are narrower than the ones above them. They sit in the EFO "copy number assessment" subtree (EFO:0030063; high-level loss is EFO:0020073), added to EFO in January 2022 (<a href="https://github.com/hcnv/hCNV-X/blob/main/docs/cnv-ontology-proposal.md" target="_blank" rel="noopener">hCNV proposal</a>; <a href="https://github.com/ga4gh/vrs/issues/277#issuecomment-1026655802" target="_blank" rel="noopener">VRS issue comment, February 2022</a>), and VRS adopted it.</i></p>
+  <p><b>To be upfront about maturity: CopyNumberCount is at trial use in VRS 2.1, but CopyNumberChange is still a draft.</b> Real CNV data from this community is exactly what will move them forward. <i>The Cat-VRS CopyChangeConstraint is also draft (<a href="https://github.com/ga4gh/vrs/blob/2.1.1/schema/vrs/vrs-source.yaml" target="_blank" rel="noopener">VRS 2.1.1 schema source</a>).</i></p></aside>
 </section>
 
 <!-- ============================== 6 · Cat-VRS ============================== -->
@@ -532,10 +534,10 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>This is real ClinVar data. Each bar is a separate ClinVar deletion record in the 16p11.2 BP4-BP5 region: twelve records, twelve different VRS identifiers, because the breakpoints differ. Light blue shows breakpoint ranges; dashed light blue means one side is open. The purple bar is clinvar:41405, ClinVar's "16p11.2 recurrent region (BP4-BP5)" record.</p>
-  <p>(Selection: GRCh38 copy losses in the copyNumberChange table, starting at 29.4 to 29.7 Mb and ending at 30.1 to 30.4 Mb; there are also 10 gains in that window.)</p>
-  <p>Exact identifiers alone would say these are twelve unrelated things. But clinical knowledge is usually stated about a category: "a deletion of this region", or for small variants "p.His63Asp, however it is written". Cat-VRS expresses that as constraints. This one says: any copy loss within a defining location. Whether a new CNV from your cohort is a member is then a test a program can run, not a judgement made by string matching.</p>
-  <p>ClinVar-GKM represents every ClinVar variation as a Cat-VRS CategoricalVariant: canonical alleles for small variants, and categorical CNVs, each with a location constraint plus a copy change or copy count constraint. The dashed box is illustrative; it is not a ClinVar record.</p></aside>
+  <aside class="snotes" hidden><p><b>This is real ClinVar data. Each bar is a separate deletion record in the 16p11.2 BP4-BP5 region: twelve records with twelve different VRS identifiers, because their breakpoints all differ.</b> The light blue shows the breakpoint ranges, and a dashed end means that side is open. The purple bar is ClinVar's own record for the recurrent region. <i>(clinvar:41405, "16p11.2 recurrent region (BP4-BP5)".)</i></p>
+  <p><i>Selection: GRCh38 copy losses in the copyNumberChange table, starting at 29.4 to 29.7 Mb and ending at 30.1 to 30.4 Mb; there are also 10 gains in that window.</i></p>
+  <p><b>Going by exact identifiers alone, these look like twelve unrelated variants. But clinical knowledge is usually about a group of variants</b>: any deletion of this region, for example, or any DNA change that gives the same protein change. <b>Cat-VRS lets you describe that group as a set of constraints.</b> This one says: any copy loss within this defining region. <b>So a program can check whether a new CNV from your cohort belongs to the category, by testing it against the constraints rather than by comparing text descriptions.</b></p>
+  <p><i>ClinVar-GKM represents every ClinVar variation as a Cat-VRS categorical variant: canonical alleles for small variants, and categorical CNVs with a location constraint plus a copy change or copy count constraint. The dashed box is illustrative; it is not a ClinVar record.</i></p></aside>
 </section>
 
 <!-- ============================== 7 · VA-Spec ============================== -->
@@ -583,10 +585,10 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>VA-Spec separates two things that usually travel together as one word. The proposition is the claim being assessed: this variant is causal for this condition. The statement is an assessment of that claim: likely pathogenic, at "likely" strength, supporting it, by this submitter on this date, following the ACMG 2015 method.</p>
-  <p>The code is simplified from a real ClinVar submission, SCV008145211.1. In the data, classification, strength and method are coded concepts with systems, not bare strings.</p>
-  <p>Two things matter for comparison work. First, direction (supports, disputes or neutral) is explicit, so agreement and conflict between sources can be computed. Second, evidence lines connect a statement to the evidence for it, including other statements. That is how an aggregate classification can stay traceable to every submission behind it.</p>
-  <p>VA-Spec ships community profiles for the common frameworks: ACMG 2015 germline pathogenicity, the 2022 ClinGen/CGC/VICC oncogenicity standard, and AMP/ASCO/CAP 2017 somatic clinical impact.</p></aside>
+  <aside class="snotes" hidden><p><b>VA-Spec pulls apart two things that usually travel together in a single word.</b> <b>The proposition is the claim being assessed</b>, for example that this variant causes this condition. <b>The statement is someone's assessment of that claim.</b> Here, a submitter says it's likely pathogenic following the ACMG 2015 guidelines, as assessed on a given date.</p>
+  <p><i>The code is simplified from a real ClinVar submission (SCV008145211.1). In the data, classification, strength and method are coded concepts with systems, not bare strings.</i></p>
+  <p>Two things here really matter if you want to compare sources. <b>The direction is explicit, so you can compute where sources agree and where they conflict.</b> <i>(A statement supports, disputes or is neutral on the claim.)</i> <b>And evidence lines link a statement to the evidence behind it</b>, including other statements. That's how an aggregate classification stays traceable to every submission behind it.</p>
+  <p>VA-Spec also comes with community profiles for the common classification frameworks. <i>ACMG 2015 germline pathogenicity, the 2022 ClinGen/CGC/VICC oncogenicity standard, and AMP/ASCO/CAP 2017 somatic clinical impact.</i></p></aside>
 </section>
 
 <!-- ============================== 8 · Graph ============================== -->
@@ -632,9 +634,9 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>Put together, the three standards form one graph. A statement assesses a proposition. The proposition's subject is a categorical variant, whose members are exact VRS variants on refget-named sequences. Its object is a condition. Evidence lines hang off the statement and can point to further statements.</p>
-  <p>Every edge is an identifier, so a tool can walk from a classification down to the exact sequence change without parsing text. For rare disease the condition end matters: ClinVar-GKM conditions are coded with MedGen and carry mappings to MONDO, Orphanet, OMIM, HPO and MeSH, which is what lets you line a ClinVar claim up against a registry or a phenotype resource.</p>
-  <p>For a provider, this means one model to publish into, with named extensions for anything local and profiles to say exactly which subset you use. For a user it means one reader for many sources.</p></aside>
+  <aside class="snotes" hidden><p><b>Put these together and you get one connected graph.</b> A statement assesses a proposition. The proposition is about a categorical variant, whose members are exact VRS variants, and it names a condition. Evidence lines hang off the statement and can point to further statements.</p>
+  <p><b>Every link is an identifier, so a tool can follow a classification all the way down to the exact sequence change without parsing any text.</b> For rare disease, the condition side matters too. <b>Conditions carry mappings to MONDO, Orphanet, OMIM, HPO and MeSH</b>, so you can line a ClinVar claim up against a registry or a phenotype resource. <i>(ClinVar-GKM conditions are coded with MedGen.)</i></p>
+  <p><b>If you provide data, this gives you one model to publish into. If you use data, you can read many sources with the same code.</b> <i>Named extensions carry anything local, and profiles say exactly which subset you use.</i></p></aside>
 </section>
 
 <!-- ============================== 9 · ClinVar-GKM ============================== -->
@@ -671,9 +673,9 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
 <pre class="code one">curl -fO https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz</pre>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>ClinVar-GKM is the proof that this works at scale. Every ClinVar release, the full XML, is transformed into the Genomic Knowledge Model: every variation as a Cat-VRS categorical variant with its VRS members, and every SCV, VCV and RCV classification as a VA-Spec statement with its proposition, condition, submitter and evidence lines.</p>
-  <p>Numbers are from the 2026-11-29 release: 4.7 million variations, 6.9 million submitted classifications, about 28 million propositions, and 93 million linked records in one full release.</p>
-  <p>A weekly delta, containing only what changed, follows each ClinVar release within a day or two, and a monthly full release lines up with ClinVar's monthly release. Every record of every bundle is validated against the published JSON Schemas before release. The data is a JSON bundle, about 5 GB compressed, plus 22 typed Parquet tables. ClinGen's contribution is CC0; NCBI's ClinVar terms still apply. It is a research resource, not for direct clinical use.</p></aside>
+  <aside class="snotes" hidden><p><b>ClinVar-GKM shows this working at scale. We take every ClinVar release and transform it into GKM.</b> Each variation becomes a Cat-VRS categorical variant with its VRS members, and each classification becomes a VA-Spec statement, with its proposition, condition, submitter and evidence. <i>(SCV, VCV and RCV levels, from the full ClinVar XML.)</i></p>
+  <p>To give you a sense of scale, <b>that's almost 5 million variations, about 7 million submitted classifications, and over 90 million linked records in a single release.</b> <i>Exact, from the 2026-11-29 release: 4.7 million variations, 6.9 million submitted classifications, about 28 million propositions, 93 million records.</i></p>
+  <p><b>We publish a weekly update after each ClinVar release, and a full monthly release that lines up with ClinVar's own. Every record is checked against the published schemas before it goes out.</b> <i>Deltas contain only what changed and arrive within a day or two. Formats: a JSON bundle, about 5 GB compressed, plus 22 typed Parquet tables. ClinGen's contribution is CC0; NCBI's ClinVar terms still apply. A research resource, not for direct clinical use.</i></p></aside>
 </section>
 
 <!-- ============================== 10 · clinvar:10 ============================== -->
@@ -707,10 +709,10 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
     <div class="band"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Every step is a lookup by identifier, in the JSON bundle or the Parquet tables: <a href="https://clinvar-gkm.org/1.3/start/quick-start/" target="_blank" rel="noopener">follow it in the Quick Start</a></span></div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>Here is the HFE variant from the start, end to end, with real values from the 1.3 release.</p>
-  <p>Top row: ClinVar's overall germline call for variation 10 is "Conflicting classifications of pathogenicity". In GKM that is a VCV statement whose proposition says clinvar:10 is causal for a condition set. The subject, clinvar:10, is a Cat-VRS canonical allele whose member is the VRS allele from slide 4.</p>
-  <p>Bottom row: the statement's direction is neutral, and its evidence lines point down to the 46 submissions behind it: 41 pathogenic, 2 likely pathogenic, 1 pathogenic with low penetrance and 2 of uncertain significance. Each of those is its own VA-Spec statement with its own submitter, method and condition.</p>
-  <p>So "conflicting" stops being a dead end: a program can see exactly which submissions disagree and why. The docs Quick Start walks through this same variant with queries that run in the browser.</p></aside>
+  <aside class="snotes" hidden><p><b>Here's the HFE variant from the start, followed end to end</b>, using real values from the current release.</p>
+  <p>Along the top, <b>ClinVar's overall call for variation 10 is "conflicting classifications of pathogenicity".</b> In GKM, that's a statement whose proposition says variation 10 causes a set of conditions. The variant it's about is a Cat-VRS canonical allele, and its member is the VRS allele from slide 4.</p>
+  <p>Along the bottom, <b>that statement's evidence lines point down to the 46 submissions behind it.</b> Each of those is its own VA-Spec statement, with its own submitter, method and condition. <i>41 pathogenic, 2 likely pathogenic, 1 pathogenic with low penetrance and 2 of uncertain significance; the overall statement's direction is neutral.</i></p>
+  <p><b>So "conflicting" stops being a dead end. A program can see exactly which submissions disagree.</b> <i>The docs Quick Start walks through this same variant with queries that run in the browser.</i></p></aside>
 </section>
 
 <!-- ============================== 11 · Query & join ============================== -->
@@ -759,10 +761,10 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>What does a consistent model buy you in practice? This query is all it takes to look up your own variants in ClinVar: compute VRS IDs for your variants, then join on them. The answer here is a BRCA1 frameshift, pathogenic, reviewed by an expert panel. The full version, which also pulls the classification from the VCV table, is in the ClinVar-GKM docs.</p>
-  <p>No XML parsing, no HGVS normalisation, no coordinate arithmetic. The Parquet tables open in DuckDB, Python, R or Spark, and the docs site has an in-browser console.</p>
-  <p>The honest caveat: ClinVar-GKM publishes one defining allele per variant, on GRCh38 where ClinVar has one. An ID computed on GRCh37 will not match, so normalize to GRCh38 first.</p>
-  <p>And because every week ships as a delta of only the records that changed, you can see what changed in ClinVar since you last looked, which matters for reanalysis.</p></aside>
+  <aside class="snotes" hidden><p><b>So what does a consistent model actually buy you? This query is all it takes to look up your own variants in ClinVar. You compute VRS IDs for your variants, and then join on them.</b> In this case the answer is a BRCA1 frameshift, classified pathogenic and reviewed by an expert panel. <i>The full version, which also pulls the classification from the VCV table, is in the ClinVar-GKM docs.</i></p>
+  <p><b>There's no XML to parse, no HGVS to normalise and no coordinate arithmetic.</b> <i>The Parquet tables open in DuckDB, Python, R or Spark, and the docs site has an in-browser console.</i></p>
+  <p><b>One caveat: ClinVar-GKM publishes one defining allele per variant, on GRCh38 wherever ClinVar has one, so normalise your variants to GRCh38 first.</b> <i>An ID computed on GRCh37 will not match.</i></p>
+  <p>And because each week ships as an update of just the records that changed, <b>you can see exactly what changed in ClinVar since you last looked</b>, which really matters for reanalysis.</p></aside>
 </section>
 
 <!-- ============================== 12b · Explore the docs site ============================== -->
@@ -783,10 +785,10 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     <div class="band" style="margin-top:auto"><a href="https://clinvar-gkm.org/" target="_blank" rel="noopener">clinvar-gkm.org</a><span style="font-weight:400">documentation versioned with each release line</span></div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>Live hand-off to the documentation site. Each tile opens the 1.3 docs in a new browser tab; come back to the deck tab to carry on. Keep this to two or three minutes.</p>
-  <p>Suggested path. Quick Start follows clinvar:10, the variant from two slides back, from its name to its classifications and conditions, with queries that run in the browser. Query with SQL has the same console on its first page: run one query live against the current Parquet release. Downloads lists every published release, monthly and weekly fulls and the weekly deltas, straight from the data host.</p>
-  <p>If there is time or a question about modelling: Harmonizing by VRS Identity is the user story for matching your own variants to ClinVar by VRS identifier; Variations shows how a ClinVar variation is represented in Cat-VRS and VRS; Community Profiles is the comparison of ClinVar-GKM statements with the VA-Spec ACMG, CCV and AMP profiles from the profiles slide.</p>
-  <p>If the network fails, the previous three slides carry the same examples as static content.</p></aside>
+  <aside class="snotes" hidden><p><b>Now I'll switch over to the documentation site for two or three minutes.</b> <i>Each tile opens the 1.3 docs in a new tab; come back to the deck tab to carry on.</i></p>
+  <p>Here's the path I'd suggest. <b>The Quick Start follows variation 10, the variant from two slides back</b>, from its name through to its classifications and conditions, with queries you can run in the browser. <b>On the Query with SQL page, run one query live</b> against the current release. <b>And the Downloads page lists every published release</b>, monthly and weekly, straight from where the data is hosted.</p>
+  <p><i>If there is time or a modelling question: Harmonizing by VRS Identity is the user story for matching your own variants to ClinVar by VRS identifier; Variations shows how a ClinVar variation is represented in Cat-VRS and VRS; Community Profiles compares ClinVar-GKM statements with the VA-Spec ACMG, CCV and AMP profiles mentioned on the VA-Spec slide.</i></p>
+  <p><i>If the network fails, the previous three slides carry the same examples as static content.</i></p></aside>
 </section>
 
 <!-- ============================== 12 · Beyond ClinVar ============================== -->
@@ -828,11 +830,11 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
 
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>ClinVar is one example. These standards are in use across the ecosystem, and several of the uses are European or rare-disease focused. Each resource name on the slide links to the source behind the claim.</p>
-  <p>Exchange and discovery. Beacon v2.3.0 (released 30 November 2026) adds VRS 2 as an option in the genomicVariations variant schema, alongside the existing VRS 1.3 options. Phenopackets v2 recommends VRS variation objects; note that Phenopackets v2 (2021) embeds a VRS 1.2-era snapshot through VRSATILE, not VRS 2. Ensembl: VRS 2 output from the Variant Effect Predictor is under development, with a pilot planned for 2027 (internally confirmed; the <a href="https://www.ga4gh.org/news_item/ga4gh-product-in-action-ga4gh-standards-implementation-at-ensembl/" target="_blank" rel="noopener">GA4GH Ensembl article, April 2026</a>, describes VEP output in VRS). VEP's existing <a href="https://www.ensembl.org/info/docs/tools/vep/script/vep_options.html" target="_blank" rel="noopener">--ga4gh_vrs option</a> (since 2021-22) adds a VRS 1.0-style allele without a computed identifier. AnyVLM, from Nationwide Children's, registers variants as VRS through AnyVar and serves aggregate counts to Variant-Level Matching networks for rare disease, such as GREGoR.</p>
-  <p>Variant reference data. gnomAD v4 was annotated with VRS 1.3 objects and identifiers (vrs-python 0.8.4), with a Cohort Allele Frequency model built for the earlier Variation Annotation framework (gnomAD news, November 2023). gnomAD is being upgraded to VRS 2, and its CohortAlleleFrequency representation is being brought up to the VA-Spec 1.1 profile (internally confirmed). The <a href="https://gnomad.broadinstitute.org/news/2026-03-gnomad-v4-1-1/" target="_blank" rel="noopener">v4.1.1 release notes, March 2026</a>, already report VRS 2.0 identifiers in the download files. MaveDB has mapped about 9.0 million multiplexed assay variants to the genome as VRS 2.0 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12188674/" target="_blank" rel="noopener">Arbesfeld et al., Genome Biology 2025</a>). The ClinGen Allele Registry serves VRS 1.0 alleles today through its vrAllele endpoint, and is upgrading to VRS 2 in 2027 (internally confirmed).</p>
-  <p>Knowledge. ClinVar-GKM. The VICC MetaKB v2, now in alpha and serving <a href="https://pediatric.metakb.org/" target="_blank" rel="noopener">pediatric cancer evidence</a>, returns VA-Spec statements built on VRS and Cat-VRS. CIViC, the community cancer variant knowledgebase, represents its oncogenicity classifications and their supporting evidence in GKM through CIViCpy (Cat-VRS molecular profiles, VRS alleles, VA-Spec propositions, assertions and evidence); the full CIViC bundle is the first dataset in the <a href="https://ga4gh.github.io/gkm-starter-kit/latest/data/bundle/repository/" target="_blank" rel="noopener">GKM Starter Kit bundle repository</a> (pilot; <a href="https://ga4gh.github.io/gkm-starter-kit/latest/user-stories/civic/civic-oncogenicity-gkm/vignette/" target="_blank" rel="noopener">user story</a>). GENEX's Individual-Centric Genomics Platform in Japan structures its knowledge on VRS, Cat-VRS and VA-Spec and is piloting rare disease diagnostic support, for example for mitochondrial disease (<a href="https://www.ga4gh.org/news_item/ga4gh-product-in-action-individual-centric-genomics-platform-jpn/" target="_blank" rel="noopener">GA4GH, July 2026</a>). ClinGen's Linked Data Hub integration of ClinVar-GKM is under development for a 2027 release (internally confirmed; no public source yet).</p>
-  <p>The caveat in the band is real. The Allele Registry's VRS 1.0 identifier for HFE p.His63Asp is ga4gh:VA.K2P6vRisck-o48n4Meuuv0IK8Z4yoli7; the VRS 2 identifier on the earlier slide is ga4gh:VA.ELQCnIBGqaTl0AEE0Az18XZ2cgIHAQIY. Same variant, different VRS versions, different digests. Identifiers only match directly when computed with the same VRS version; the libraries make recomputing a batch job, not a research project.</p></aside>
+  <aside class="snotes" hidden><p><b>ClinVar is just one example. GKM is in use across the ecosystem, including several resources focused on rare disease.</b> <i>Each resource name on the slide links to the source behind the claim.</i></p>
+  <p><b>For exchange and discovery, Beacon and Phenopackets already carry VRS, Ensembl plans to pilot VRS 2 output from VEP in 2027, and AnyVLM brings VRS to variant-level matching for rare disease.</b> <i>Beacon v2.3.0 (30 November 2026) adds VRS 2 as an option in the genomicVariations schema, alongside the existing VRS 1.3 options. Phenopackets v2 (2021) recommends VRS variation objects, as a VRS 1.2-era snapshot through VRSATILE, not VRS 2. Ensembl's VRS 2 plan is internally confirmed; the <a href="https://www.ga4gh.org/news_item/ga4gh-product-in-action-ga4gh-standards-implementation-at-ensembl/" target="_blank" rel="noopener">GA4GH Ensembl article, April 2026</a>, describes VEP output in VRS, and VEP's existing <a href="https://www.ensembl.org/info/docs/tools/vep/script/vep_options.html" target="_blank" rel="noopener">--ga4gh_vrs option</a> (since 2021-22) adds a VRS 1.0-style allele without a computed identifier. AnyVLM, from Nationwide Children's, registers variants as VRS through AnyVar and serves aggregate counts to Variant-Level Matching networks such as GREGoR.</i></p>
+  <p><b>For variant reference data, gnomAD already uses VRS and is moving to VRS 2 and VA-Spec 1.1. MaveDB maps about 9 million assay variants to VRS. And the ClinGen Allele Registry moves from VRS 1.0 to VRS 2 in 2027.</b> <i>gnomAD v4 was annotated with VRS 1.3 objects and identifiers (vrs-python 0.8.4), with a Cohort Allele Frequency model built for the earlier Variation Annotation framework (gnomAD news, November 2023); the VRS 2 and VA-Spec 1.1 upgrade is internally confirmed, and the <a href="https://gnomad.broadinstitute.org/news/2026-03-gnomad-v4-1-1/" target="_blank" rel="noopener">v4.1.1 release notes, March 2026</a>, already report VRS 2.0 identifiers in the download files. MaveDB: about 9.0 million multiplexed assay variants mapped to the genome as VRS 2.0 (<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12188674/" target="_blank" rel="noopener">Arbesfeld et al., Genome Biology 2025</a>). The Allele Registry serves VRS 1.0 alleles through its vrAllele endpoint; its VRS 2 upgrade is internally confirmed.</i></p>
+  <p><b>On the knowledge side, alongside ClinVar-GKM there's the VICC MetaKB for cancer evidence, CIViC's oncogenicity bundle, a rare disease platform in Japan, and ClinGen's Linked Data Hub coming in 2027.</b> <i>MetaKB v2, in alpha and serving <a href="https://pediatric.metakb.org/" target="_blank" rel="noopener">pediatric cancer evidence</a>, returns VA-Spec statements built on VRS and Cat-VRS. CIViC represents its oncogenicity classifications and evidence in GKM through CIViCpy (Cat-VRS molecular profiles, VRS alleles, VA-Spec propositions, assertions and evidence); the full CIViC bundle is the first dataset in the <a href="https://ga4gh.github.io/gkm-starter-kit/latest/data/bundle/repository/" target="_blank" rel="noopener">GKM Starter Kit bundle repository</a> (pilot; <a href="https://ga4gh.github.io/gkm-starter-kit/latest/user-stories/civic/civic-oncogenicity-gkm/vignette/" target="_blank" rel="noopener">user story</a>). GENEX's Individual-Centric Genomics Platform in Japan structures its knowledge on VRS, Cat-VRS and VA-Spec and is piloting rare disease diagnostic support, for example for mitochondrial disease (<a href="https://www.ga4gh.org/news_item/ga4gh-product-in-action-individual-centric-genomics-platform-jpn/" target="_blank" rel="noopener">GA4GH, July 2026</a>). The Linked Data Hub integration of ClinVar-GKM is internally confirmed for a 2027 release; no public source yet.</i></p>
+  <p><b>The caveat in the band at the bottom is real: identifiers only match directly when they're computed with the same VRS version.</b> For example, the Allele Registry's VRS 1.0 identifier for HFE His63Asp is different from the VRS 2 identifier we saw earlier. It's the same variant, with a different digest. <b>The good news is that the libraries make recomputing a batch job, not a research project.</b> <i>VRS 1.0: ga4gh:VA.K2P6vRisck-o48n4Meuuv0IK8Z4yoli7; VRS 2: ga4gh:VA.ELQCnIBGqaTl0AEE0Az18XZ2cgIHAQIY.</i></p></aside>
 </section>
 
 <!-- ============================== 12c · GKM Starter Kit ============================== -->
@@ -875,10 +877,10 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     <div class="band"><span><a href="https://ga4gh.github.io/gkm-starter-kit/latest/" target="_blank" rel="noopener">ga4gh.github.io/gkm-starter-kit</a>: data, tools and real implementations in one place</span></div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>If you take one link away from this talk, make it this one. The GA4GH GKM Starter Kit is the community entry point for understanding and adopting the GKM standards, organised around three pillars.</p>
-  <p>Data: how GKM data is packaged and shared, from self-contained native records to bundles, which state shared objects once and link to them by reference (the format ClinVar-GKM uses), and bulk formats such as Parquet, which are in development. Its public bundle repository starts with the full CIViC bundle and schema, and it lists ClinVar-GKM as an implementer-hosted dataset.</p>
-  <p>Tools: the Python reference implementations for each standard (vrs-python, cat-vrs-python and va-spec-python), and the GKM Toolkit (PyPI package ga4gh.gkm, release 0.4.1), which loads, explores and validates producer bundles and their schemas. One pip install brings in all three reference implementations. Guided notebooks work through the CIViC bundle.</p>
-  <p>User stories: worked vignettes from implementers, each listing the standards and versions it uses. CIViC shares oncogenicity classifications and their evidence; ClinGen harmonises ClinVar by VRS identity (the ClinVar-GKM story); BRCA Exchange identifies unique variants across sources with VRS; and the Individual-Centric Genomics Platform in Japan makes personal genomic knowledge auditable. The kit invites new stories, so a rare disease resource here could contribute its own.</p></aside>
+  <aside class="snotes" hidden><p><b>If you take just one link away from this talk, make it this one. The GA4GH GKM Starter Kit is the community's starting point for adopting GKM</b>, and it's organised around three pillars.</p>
+  <p><b>The first is data</b>: how GKM data is packaged and shared, from single records up to bundles and bulk formats. <b>Its public bundle repository starts with the full CIViC bundle</b>, and it also points to ClinVar-GKM, which we host ourselves. <i>Bundles state shared objects once and link to them by reference, the format ClinVar-GKM uses; bulk formats such as Parquet are in development.</i></p>
+  <p><b>The second is tools</b>: the Python reference libraries for each standard, and <b>the GKM Toolkit, which loads, explores and validates bundles. A single pip install brings in all three libraries.</b> <i>vrs-python, cat-vrs-python and va-spec-python; the Toolkit is the PyPI package ga4gh.gkm, release 0.4.1. Guided notebooks work through the CIViC bundle.</i></p>
+  <p><b>The third is user stories</b>: worked examples from implementers, each listing the standards and versions it uses. <b>The kit welcomes new stories, so a rare disease resource here could contribute its own.</b> <i>CIViC shares oncogenicity classifications and their evidence; ClinGen harmonises ClinVar by VRS identity (the ClinVar-GKM story); BRCA Exchange identifies unique variants across sources with VRS; the Individual-Centric Genomics Platform in Japan makes personal genomic knowledge auditable.</i></p></aside>
 </section>
 
 <!-- ============================== 13 · Adoption path ============================== -->
@@ -915,61 +917,11 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     <div class="band p" style="margin-top:auto"><span>Each step has guides, tools and examples in the <a href="https://ga4gh.github.io/gkm-starter-kit/latest/" target="_blank" rel="noopener">GKM Starter Kit</a></span></div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>For resource developers, adoption does not have to be a migration.</p>
-  <p>Step 1 is cheap and gives the most immediate value: compute VRS identifiers and publish them next to the HGVS or VCF you already have. That alone makes your variants joinable with ClinVar-GKM and any other VRS-aware resource.</p>
-  <p>Step 2: where your knowledge is about a class of variants (a CNV region, a protein change), say so with a Cat-VRS category rather than picking one representative allele.</p>
-  <p>Step 3: express your classifications or evidence as VA-Spec statements, with explicit direction and evidence. Then step 4, comparison and sharing, becomes mechanical.</p>
-  <p>The Python libraries are the GA4GH reference implementations. The versions on the slide are the pre-releases that implement the current specs (VRS 2.1.1, Cat-VRS 1.1.1, VA-Spec 1.1.0), as documented in ClinVar-GKM's "Working in Python" page. Implementers who hit gaps are exactly who shapes the next revision.</p></aside>
-</section>
-
-<!-- ============================== 14 · Workshop seed ============================== -->
-<section class="slide">
-  <div class="topbar"></div><div class="logo" role="img" aria-label="GA4GH"></div>
-  <h2 class="title">A possible workshop: compare external evidence with ClinVar through GKM</h2>
-  <div class="rule"></div>
-  <div class="body" style="gap:30px">
-    <div style="position:relative; height:330px">
-      <svg width="1728" height="330" viewBox="0 0 1728 330" style="position:absolute;left:0;top:0" aria-hidden="true">
-        <g stroke="var(--rule-line)" stroke-width="7" fill="none">
-          <line x1="120" y1="165" x2="1160" y2="165"/>
-          <path d="M1160 165 L1240 165 L1240 55 L1330 55"/>
-          <line x1="1240" y1="165" x2="1330" y2="165"/>
-          <path d="M1240 165 L1240 275 L1330 275"/>
-        </g>
-      </svg>
-      <div class="pcol" style="position:absolute; left:0; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:300px; left:0">literature, CNV cohorts</p><div class="pill grey" style="min-width:290px"><span class="eb">EXTRACT</span><span class="nm">External evidence</span></div></div>
-      <div class="pcol" style="position:absolute; left:360px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:290px; left:0">exact and categorical</p><div class="pill" style="min-width:270px"><span class="eb">NORMALIZE</span><span class="nm">VRS · Cat-VRS</span></div></div>
-      <div class="pcol" style="position:absolute; left:700px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:330px; left:0">by ID, overlap or category</p><div class="pill purple" style="min-width:300px"><span class="eb">MATCH</span><span class="nm">ClinVar-GKM</span></div></div>
-      <div style="position:absolute; left:1137px; top:142px"><div class="diamond"></div></div>
-      <p class="ann" style="position:absolute; left:1060px; top:205px; width:200px; text-align:center">compare direction</p>
-      <div class="pill green small" style="left:1330px; top:19px; position:absolute; min-width:380px"><span class="eb">SUPPORTING</span><span class="nm">agrees with ClinVar</span></div>
-      <div class="pill red small" style="left:1330px; top:129px; position:absolute; min-width:380px"><span class="eb">CONFLICTING</span><span class="nm">disagrees with ClinVar</span></div>
-      <div class="pill small" style="left:1330px; top:239px; position:absolute; min-width:380px"><span class="eb">ADDITIONAL</span><span class="nm">not yet in ClinVar</span></div>
-    </div>
-    <div class="cols">
-      <div>
-        <h3 class="h sm">Questions to explore</h3>
-        <ul class="b sm">
-          <li>How cleanly do extracted variants normalize?</li>
-          <li>When is a CNV a match: same ID, overlap or category?</li>
-          <li>How to state agreement as VA-Spec evidence</li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="h sm"><a href="https://www.ga4gh.org/event/april-connect-2027/" target="_blank" rel="noopener">April Connect 2027, Hinxton?</a></h3>
-        <ul class="b sm">
-          <li>A shared, reusable comparison recipe</li>
-          <li>Agreement and conflict reports per dataset</li>
-          <li>Concrete feedback on gaps in the standards</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>This is an idea from our host, which I think is a very good fit, offered as a seed for the discussion and possibly a workshop at the next GA4GH Connect, 27 to 30 April 2027 in Hinxton, UK.</p>
-  <p>It builds on work already started: a 2025 GKS session on representing literature-derived variant evidence (normalizing LitVar and Variomes output to HGVS, VRS and Cat-VRS), and the CNV pathogenicity annotation gap that Cat-VRS and Progenetix are working on, plus an April 2026 Connect sprint on Cat-VRS in Beacon.</p>
-  <p>Take variant evidence that lives outside ClinVar: variants and disease associations extracted from the literature, or rare CNV datasets from neurodevelopmental cohorts or paediatric oncology. Normalize it with VRS and, where it is about a region or a class, Cat-VRS. Match it to ClinVar-GKM, exactly by identifier for small variants, by overlap or category membership for CNVs. Then compare: does the external evidence support ClinVar's classification, conflict with it, or add something ClinVar does not have yet?</p>
-  <p>The interesting questions are the hard ones: how well literature-extracted variants normalize, what counts as a CNV match, and how to express "this dataset supports that classification" as a VA-Spec evidence line. A workshop could produce a reusable recipe and real feedback into the standards.</p></aside>
+  <aside class="snotes" hidden><p><b>If you develop a resource, adopting GKM doesn't have to mean a migration.</b></p>
+  <p><b>Step 1 is cheap and pays off straight away: compute VRS identifiers and publish them alongside the HGVS or VCF you already have.</b> That alone makes your variants joinable with ClinVar-GKM and any other resource that uses VRS.</p>
+  <p><b>In step 2, where your knowledge is about a class of variants, you describe that class with Cat-VRS</b>, rather than picking one allele to stand in for it. <i>For example, a CNV region or a protein change.</i></p>
+  <p><b>In step 3, you express your classifications or evidence as VA-Spec statements</b>, with the direction and evidence spelled out. <b>Once you've done that, step 4, comparing and sharing, becomes routine.</b></p>
+  <p><b>You'll find guides and tools for each step in the GKM Starter Kit.</b> And if you hit gaps along the way, you're exactly the people who shape the next revision. <i>The Python libraries are the GA4GH reference implementations; the versions on the slide are the pre-releases that implement the current specs (VRS 2.1.1, Cat-VRS 1.1.1, VA-Spec 1.1.0), as documented in ClinVar-GKM's "Working in Python" page.</i></p></aside>
 </section>
 
 <!-- ============================== 14b · CNV aggregation (discussion) ============================== -->
@@ -1017,12 +969,62 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     <div class="band" style="margin-top:auto"><span>One VRS ID, many ClinVar variations: 599 such groups, 348 across submitters, 99 with different classifications</span></div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>A discussion point for the CNV colleagues, and it is my opinion rather than settled practice. In ClinVar today, copy number variants submitted with imprecise breakpoints are not aggregated, even when the imprecise breakpoints are specified identically. Each submission of the same call gets its own variation ID. A precise SNV, delins or structural variant submitted identically by two labs is aggregated under one variation; an identically specified imprecise CNV is not.</p>
-  <p>My view: aggregation should be computed from the normalized representation that was submitted. "Precise ambiguity", the same uncertain interval stated the same way, is still an identical representation and is worth aggregating under one variation ID. It is then up to consumers to recognise that calls made on different platforms may not be the same precise event, exactly as they already must for any aggregated record.</p>
-  <p>VRS already treats them as identical: the computed copy number ID is the same. Top example: a 15q13.2-q13.3 loss submitted by GenomeConnect (no classification), ISCA site 1 (uncertain significance) and Quest Diagnostics (pathogenic) sits on three ClinVar variations, so ClinVar shows no disagreement. Bottom: an LDLR deletion where three laboratories' submissions are "conflicting" on clinvar:226402, while the ClinGen Familial Hypercholesterolemia Expert Panel's pathogenic classification sits on clinvar:2574178. The labs used transcript notation (c.2390-?_2547+?del) and the panel used genomic notation, but ClinVar places both at the same imprecise GRCh37 interval. Aggregated, the expert panel review would resolve the conflict.</p>
-  <p>Scale, from the ClinVar-GKM 2026-11-29 release with each record checked against ClinVar on 2026-12-06: 599 VRS copy number IDs with imprecise breakpoints are shared by 1,423 ClinVar variations whose locations ClinVar reports identically on every assembly. 348 of those groups involve more than one submitter, 99 carry different classifications, and 13 separate an expert panel record from others. The largest single-submitter case is 48 identical Bionano 2q13 losses.</p>
-  <p>One caution I applied: some GRCh38 coordinates coincide only after remapping (several ISCA 22q11.2 records submitted on NCBI36 with different breakpoints share one GRCh38 location). Those are not identical submissions and are excluded from the counts above.</p>
-  <p>Questions for the room: does identical imprecision justify aggregation? Would CNV submitters want their calls merged this way? What should consumers be told about platform differences within one variation?</p></aside>
+  <aside class="snotes" hidden><p>This next one is a discussion point for the CNV colleagues, and I want to be clear it's my own opinion, not settled practice. <b>In ClinVar today, CNVs submitted with imprecise breakpoints aren't aggregated, even when those breakpoints are specified identically.</b> Each submission gets its own variation ID. <i>A precise SNV, delins or structural variant submitted identically by two labs is aggregated under one variation; an identically specified imprecise CNV is not.</i></p>
+  <p><b>My view is that "precise ambiguity", meaning the same uncertain interval stated the same way, is worth aggregating under one variation ID</b>, based on the normalised representation that was submitted. <i>It is then up to consumers to recognise that calls made on different platforms may not be the same precise event, exactly as they already must for any aggregated record.</i></p>
+  <p><b>VRS already treats them as the same: the computed copy number ID is identical.</b> In the top example, one 15q13 loss submitted by three groups sits on three separate ClinVar variations, so ClinVar shows no disagreement, even though one calls it pathogenic and another uncertain. In the bottom example, three labs are "conflicting" on one LDLR deletion, while the expert panel's pathogenic call sits on a separate variation. <b>If they were aggregated, the expert panel's review would resolve the conflict.</b> <i>15q13.2-q13.3: GenomeConnect (no classification), ISCA site 1 (uncertain significance) and Quest Diagnostics (pathogenic). LDLR: the labs on clinvar:226402, the ClinGen Familial Hypercholesterolemia Expert Panel on clinvar:2574178; the labs used transcript notation (c.2390-?_2547+?del) and the panel genomic notation, but ClinVar places both at the same imprecise GRCh37 interval.</i></p>
+  <p><b>To give a sense of scale, about 600 shared copy number identifiers cover more than 1,400 ClinVar variations, and about a hundred of those groups carry different classifications.</b> <i>From the 2026-11-29 release, each record checked against ClinVar on 2026-12-06: 599 VRS copy number IDs with imprecise breakpoints, shared by 1,423 variations whose locations ClinVar reports identically on every assembly. 348 groups involve more than one submitter, 99 carry different classifications, and 13 separate an expert panel record from others. The largest single-submitter case is 48 identical Bionano 2q13 losses.</i></p>
+  <p><i>One caution applied: some GRCh38 coordinates coincide only after remapping (several ISCA 22q11.2 records submitted on NCBI36 with different breakpoints share one GRCh38 location). Those are not identical submissions and are excluded from the counts.</i></p>
+  <p><b>So my questions for you are: does identical imprecision justify aggregation? Would this aggregation be more consistent with how ClinVar aggregates all variation? And would CNV submitters want their calls merged this way? Finally, how should downstream users of ClinVar deal with multiple variation IDs from ClinVar for the same exact representation of the variant?</b></p></aside>
+</section>
+
+<!-- ============================== 14 · Workshop seed ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="GA4GH"></div>
+  <h2 class="title">A possible workshop: compare external evidence with ClinVar through GKM</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:30px">
+    <div style="position:relative; height:330px">
+      <svg width="1728" height="330" viewBox="0 0 1728 330" style="position:absolute;left:0;top:0" aria-hidden="true">
+        <g stroke="var(--rule-line)" stroke-width="7" fill="none">
+          <line x1="120" y1="165" x2="1160" y2="165"/>
+          <path d="M1160 165 L1240 165 L1240 55 L1330 55"/>
+          <line x1="1240" y1="165" x2="1330" y2="165"/>
+          <path d="M1240 165 L1240 275 L1330 275"/>
+        </g>
+      </svg>
+      <div class="pcol" style="position:absolute; left:0; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:300px; left:0">literature, CNV cohorts</p><div class="pill grey" style="min-width:290px"><span class="eb">EXTRACT</span><span class="nm">External evidence</span></div></div>
+      <div class="pcol" style="position:absolute; left:360px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:290px; left:0">exact and categorical</p><div class="pill" style="min-width:270px"><span class="eb">NORMALIZE</span><span class="nm">VRS · Cat-VRS</span></div></div>
+      <div class="pcol" style="position:absolute; left:700px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:330px; left:0">by ID, overlap or category</p><div class="pill purple" style="min-width:300px"><span class="eb">MATCH</span><span class="nm">ClinVar-GKM</span></div></div>
+      <div style="position:absolute; left:1137px; top:142px"><div class="diamond"></div></div>
+      <p class="ann" style="position:absolute; left:1060px; top:205px; width:200px; text-align:center">compare direction</p>
+      <div class="pill green small" style="left:1330px; top:19px; position:absolute; min-width:380px"><span class="eb">SUPPORTING</span><span class="nm">agrees with ClinVar</span></div>
+      <div class="pill red small" style="left:1330px; top:129px; position:absolute; min-width:380px"><span class="eb">CONFLICTING</span><span class="nm">disagrees with ClinVar</span></div>
+      <div class="pill small" style="left:1330px; top:239px; position:absolute; min-width:380px"><span class="eb">ADDITIONAL</span><span class="nm">not yet in ClinVar</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3 class="h sm">Questions to explore</h3>
+        <ul class="b sm">
+          <li>How cleanly do extracted variants normalize?</li>
+          <li>When is a CNV a match: same ID, overlap or category?</li>
+          <li>How to state agreement as VA-Spec evidence</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="h sm"><a href="https://www.ga4gh.org/event/april-connect-2027/" target="_blank" rel="noopener">April Connect 2027, Hinxton?</a></h3>
+        <ul class="b sm">
+          <li>A shared, reusable comparison recipe</li>
+          <li>Agreement and conflict reports per dataset</li>
+          <li>Concrete feedback on gaps in the standards</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
+  <aside class="snotes" hidden><p><b>This idea came from our host, and I'd like to offer it as a seed for the discussion, and possibly for a workshop at the next GA4GH Connect</b>, in Hinxton next April. I think it's a very good fit. <i>27 to 30 April 2027, Hinxton, UK.</i></p>
+  <p><i>It builds on work already started: a 2025 GKS session on representing literature-derived variant evidence (normalizing LitVar and Variomes output to HGVS, VRS and Cat-VRS), the CNV pathogenicity annotation gap that Cat-VRS and Progenetix are working on, and an April 2026 Connect sprint on Cat-VRS in Beacon.</i></p>
+  <p><b>The idea is to take variant evidence that lives outside ClinVar</b>, from the literature or from rare CNV cohorts. <b>We'd normalise it with VRS and Cat-VRS, match it to ClinVar-GKM, and then ask: does it support ClinVar's classification, conflict with it, or add something ClinVar doesn't have yet?</b> <i>Sources such as variants and disease associations extracted from the literature, or CNV datasets from neurodevelopmental cohorts or paediatric oncology. Matching is exact by identifier for small variants, and by overlap or category membership for CNVs.</i></p>
+  <p>The interesting questions are the hard ones. <b>How well do variants pulled from the literature normalise? What counts as a match for a CNV? And how do we say "this dataset supports that classification" as VA-Spec evidence?</b> A workshop could produce a reusable recipe and real feedback for the standards.</p></aside>
 </section>
 
 <!-- ============================== 15 · Discussion ============================== -->
@@ -1052,10 +1054,10 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>I will stop there and hand over to the discussion. Three questions to start.</p>
-  <p>First, which resources in this community already publish variants or classifications that could carry VRS identifiers today? That is the cheapest first step and the one with the most immediate benefit.</p>
-  <p>Second, where does your data not fit? CNVs with uncertain breakpoints, mosaicism, literature claims with little structure: those gaps are exactly what the GKS work stream needs to hear about.</p>
-  <p>Third, would a workshop on comparing external evidence with ClinVar-GKM be useful, and who would bring data?</p></aside>
+  <aside class="snotes" hidden><p><b>I'll stop there and hand over to the discussion. Here are three questions to get us started.</b></p>
+  <p><b>First, which of your resources already publish variants or classifications that could carry VRS identifiers today?</b> <i>That's the cheapest first step, and it gives the most immediate benefit.</i></p>
+  <p><b>Second, where does your data not fit?</b> <i>For example, CNVs with uncertain breakpoints, mosaicism, or claims from the literature with little structure.</i> Those gaps are exactly what the GKS work stream needs to hear about.</p>
+  <p><b>And third, would a workshop on comparing outside evidence with ClinVar-GKM be useful to you, and who would bring data?</b></p></aside>
 </section>
 
   </div>
@@ -1073,7 +1075,7 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
   <button class="cbtn" id="btn-help" title="Shortcuts (?)" aria-label="Show keyboard shortcuts">?</button>
 </div>
 
-<aside id="notes" aria-live="polite"><h4>Speaker notes</h4><div class="ncontent"></div></aside>
+<aside id="notes" aria-live="polite"><h4>Speaker notes <span class="legend"><b>bold</b>: key point · <i>italic</i>: optional detail</span></h4><div class="ncontent"></div></aside>
 
 <div id="help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
   <div class="panel2">
@@ -1122,7 +1124,7 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
   // Move it to the laptop screen, then make the deck fullscreen on the shared screen.
   var pres = null, t0 = 0, tick = null;
   var PRES_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Presenter view</title>' +
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&display=swap">' +
     '<style>' +
     'html,body{margin:0;height:100%;background:#fff;color:#1e2a36;font-family:Montserrat,system-ui,sans-serif}' +
     'body{display:flex;flex-direction:column}' +
@@ -1130,11 +1132,12 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     'header b{font-size:15px;letter-spacing:.04em}#p-time{margin-left:auto;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}' +
     'button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:999px;padding:7px 16px;cursor:pointer;background:#fff;color:#1b75bc}' +
     '#p-cur{margin:0;padding:16px 24px 6px;font-size:24px;line-height:1.25;color:#1b75bc}' +
-    '#p-notes{flex:1;overflow:auto;padding:4px 24px 12px;font-size:20px;line-height:1.5}#p-notes p{margin:0 0 12px}#p-notes a{color:#1b75bc}' +
+    '#p-notes{flex:1;overflow:auto;padding:4px 24px 12px;font-size:20px;line-height:1.5}#p-notes p{margin:0 0 12px}#p-notes a{color:#1b75bc}#p-notes i{color:#5a6b7b}' +
+    '.legend{font-size:13px;opacity:.9}' +
     'footer{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid #d9e1e8;background:#f3f6f9;font-size:16px}' +
     'footer button{background:#1b75bc;color:#fff}#p-next{flex:1;color:#5a6b7b}' +
     '</style></head><body>' +
-    '<header><b id="p-pos"></b><button id="p-reset" title="Restart the clock">Reset clock</button><span id="p-time">0:00</span></header>' +
+    '<header><b id="p-pos"></b><button id="p-reset" title="Restart the clock">Reset clock</button><span class="legend"><b>bold</b>: key point · <i>italic</i>: optional detail</span><span id="p-time">0:00</span></header>' +
     '<h1 id="p-cur"></h1><div id="p-notes"></div>' +
     '<footer><button id="p-prev" title="Previous (←)">‹ Prev</button><span id="p-next"></span><button id="p-nextbtn" title="Next (→)">Next ›</button></footer>' +
     '</body></html>';
