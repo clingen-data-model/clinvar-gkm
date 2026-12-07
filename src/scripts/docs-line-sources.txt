@@ -26,10 +26,10 @@
 #
 # 1.3: the 1.3.0 tag (the release commit, #313) predates the 1.3 docs on live 1.3 data: the pages rerun on the
 # published November deltas and the 1.3 Parquet set, the regenerated examples, the 1.3.0 delta-gate results in
-# Release Validation and the refreshed deck (#314), then the GKM for Rare Disease deck (#317, #319). 7045bf1 is
-# that merge on 1.0.
+# Release Validation and the refreshed deck (#314), then the GKM for Rare Disease deck (#317, #319, #321).
+# 563d573 is that merge on 1.0.
 #
 # line  source                                    label
 1.1     bec912dec492403b6d21c993457fb42aa70f23a9  1.1.0
 1.2     e58bf6158a9ea77be413c633580bd121b2021679  1.2.0
-1.3     7045bf16dd146fb37ba60eefd36cd2f354de7767  1.3.0
+1.3     563d573cf9732832a12ab7c317defc7e9ddb71a2  1.3.0
