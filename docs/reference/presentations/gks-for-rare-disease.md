@@ -6,7 +6,7 @@ ClinVar-GKM, with real examples: one small variant (HFE p.His63Asp, ClinVar vari
 copy number deletions. It closes with other resources that use the standards, the GA4GH GKM Starter Kit, first steps for adoption, and a
 proposed workshop on comparing external evidence (from the literature and CNV datasets) with ClinVar.
 
-!!! info "Presented to the ELIXIR Rare Disease Community — December 2026"
+!!! info "Presented to the ELIXIR Rare Disease Community — December 7, 2026"
     Prepared for the ELIXIR Rare Disease Community call, with members of the ELIXIR hCNV Community invited. The
     speaker notes (`S`) carry the narration and the sources for each slide.
 
