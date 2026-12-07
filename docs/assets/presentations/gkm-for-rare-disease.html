@@ -222,13 +222,13 @@ body { counter-reset: page; }
     <div class="split">
       <div>
         <span class="lbl">ONE VARIANT, SIX DESCRIPTIONS</span>
-<pre class="code">NM_000410.4(HFE):c.187C&gt;G   <span class="c">transcript</span>
+<pre class="code">NM_000410.4(HFE):c.187C&gt;G   <span class="o">transcript (displayed)</span>
 p.His63Asp                  <span class="c">protein</span>
-NC_000006.12:g.26090951C&gt;G  <span class="c">GRCh38</span>
+NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span>
 6-26091179-C-G              <span class="c">GRCh37, VCF style</span>
 <a href="https://www.ncbi.nlm.nih.gov/snp/rs1799945" target="_blank" rel="noopener">rs1799945</a>                   <span class="c">dbSNP</span>
 <a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/10/" target="_blank" rel="noopener">ClinVar variation 10</a>        <span class="c">archive record</span></pre>
-        <p class="ann" style="margin-top:18px">The HFE variant behind many hereditary hemochromatosis classifications</p>
+        <p class="ann" style="margin-top:18px">The HFE variant behind many hereditary hemochromatosis classifications. ClinVar displays the transcript expression; the VRS allele on slide 4 represents its genomic, top-level expression on GRCh38.</p>
       </div>
       <div class="stack">
         <div>
@@ -253,6 +253,7 @@ NC_000006.12:g.26090951C&gt;G  <span class="c">GRCh38</span>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
   <aside class="snotes" hidden><p>Here is one variant, HFE His63Asp, written six different ways. All six are correct, and all six appear in real resources: a transcript HGVS in a lab report, a protein change in a paper, GRCh37 coordinates in an older VCF, an rsID in a GWAS, a ClinVar ID in a curation tool.</p>
+  <p>Two of them are ClinVar's own. The transcript expression, on the MANE Select transcript NM_000410.4, is ClinVar's displayed representation: the <a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/10/" target="_blank" rel="noopener">variation name</a> NM_000410.4(HFE):c.187C&gt;G (p.His63Asp). ClinVar also records an HGVS expression of type "genomic, top-level" on each assembly; the GRCh38 one, NC_000006.12:g.26090951C&gt;G, is the one VRS represents on the next slides.</p>
   <p>Matching them takes assembly liftover, transcript mapping and normalisation, and every resource writes that code again. CNVs are harder: breakpoints are often known only to within tens of kilobases.</p>
   <p>The second problem is the knowledge itself. A classification travels as a word in a column. Who made it, against which condition, by which method and on what evidence is lost when it is flattened. So finding where two sources agree or disagree is still largely manual. That is the gap GKM closes.</p></aside>
 </section>
@@ -308,7 +309,7 @@ NC_000006.12:g.26090951C&gt;G  <span class="c">GRCh38</span>
   <div class="body">
     <div class="split">
       <div>
-        <a class="lbl blue" href="https://www.ncbi.nlm.nih.gov/clinvar/variation/10/" target="_blank" rel="noopener">VRS ALLELE · HFE p.His63Asp</a>
+        <a class="lbl blue" href="https://www.ncbi.nlm.nih.gov/clinvar/variation/10/" target="_blank" rel="noopener">VRS ALLELE · GRCh38 genomic, top-level</a>
 <pre class="code" style="font-size:22px">{
   "id": <span class="k">"ga4gh:VA.ELQCnIBGqaTl0AEE0Az18XZ2cgIHAQIY"</span>,
   "type": "Allele",
@@ -325,6 +326,7 @@ NC_000006.12:g.26090951C&gt;G  <span class="c">GRCh38</span>
     "sequence": "G"
   }
 }</pre>
+        <p class="ann" style="margin-top:16px">Represents ClinVar's genomic, top-level expression on GRCh38: <span style="font-family:var(--mono);font-weight:600;color:var(--ink)">NC_000006.12:g.26090951C&gt;G</span></p>
       </div>
       <div class="stack">
         <div>
@@ -347,7 +349,8 @@ NC_000006.12:g.26090951C&gt;G  <span class="c">GRCh38</span>
     </div>
   </div>
   <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>This is that HFE variant as a VRS Allele. The structure is deliberately minimal: a location on a sequence, and the state at that location.</p>
+  <aside class="snotes" hidden><p>This is that HFE variant as a VRS Allele. Specifically, it represents ClinVar's genomic, top-level expression on GRCh38, NC_000006.12:g.26090951C&gt;G, not the displayed transcript expression. The structure is deliberately minimal: a location on a sequence, and the state at that location.</p>
+  <p>The sequence SQ.0iKlIQk2oZLoeOG9P1riRU6hvL5Ux8TV is the refget digest of NC_000006.12, GRCh38 chromosome 6. VRS counts in interbase coordinates, between bases, so start 26090950 and end 26090951 span the one base that HGVS numbers 26090951.</p>
   <p>Two details make it work across resources. First, the sequence is named by its refget digest, a hash of the sequence itself, so there is no ambiguity about which chromosome 6 is meant. Second, the identifier at the top is not assigned by anyone: it is a digest of the normalized object. Any group that represents this same change on the same sequence computes the same ga4gh:VA identifier, offline, without asking a registry.</p>
   <p>That turns cross-resource matching into a string equality test. ClinVar-GKM computes these for every ClinVar variant and checks that the library reproduces them. One caveat: the ID is tied to the sequence, so a GRCh37 allele has a different ID from its GRCh38 liftover. Cat-VRS is how you say they are the same variant.</p></aside>
 </section>
