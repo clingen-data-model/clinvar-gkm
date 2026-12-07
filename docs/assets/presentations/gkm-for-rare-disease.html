@@ -924,56 +924,6 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
   <p><b>You'll find guides and tools for each step in the GKM Starter Kit.</b> And if you hit gaps along the way, you're exactly the people who shape the next revision. <i>The Python libraries are the GA4GH reference implementations; the versions on the slide are the pre-releases that implement the current specs (VRS 2.1.1, Cat-VRS 1.1.1, VA-Spec 1.1.0), as documented in ClinVar-GKM's "Working in Python" page.</i></p></aside>
 </section>
 
-<!-- ============================== 14 · Workshop seed ============================== -->
-<section class="slide">
-  <div class="topbar"></div><div class="logo" role="img" aria-label="GA4GH"></div>
-  <h2 class="title">A possible workshop: compare external evidence with ClinVar through GKM</h2>
-  <div class="rule"></div>
-  <div class="body" style="gap:30px">
-    <div style="position:relative; height:330px">
-      <svg width="1728" height="330" viewBox="0 0 1728 330" style="position:absolute;left:0;top:0" aria-hidden="true">
-        <g stroke="var(--rule-line)" stroke-width="7" fill="none">
-          <line x1="120" y1="165" x2="1160" y2="165"/>
-          <path d="M1160 165 L1240 165 L1240 55 L1330 55"/>
-          <line x1="1240" y1="165" x2="1330" y2="165"/>
-          <path d="M1240 165 L1240 275 L1330 275"/>
-        </g>
-      </svg>
-      <div class="pcol" style="position:absolute; left:0; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:300px; left:0">literature, CNV cohorts</p><div class="pill grey" style="min-width:290px"><span class="eb">EXTRACT</span><span class="nm">External evidence</span></div></div>
-      <div class="pcol" style="position:absolute; left:360px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:290px; left:0">exact and categorical</p><div class="pill" style="min-width:270px"><span class="eb">NORMALIZE</span><span class="nm">VRS · Cat-VRS</span></div></div>
-      <div class="pcol" style="position:absolute; left:700px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:330px; left:0">by ID, overlap or category</p><div class="pill purple" style="min-width:300px"><span class="eb">MATCH</span><span class="nm">ClinVar-GKM</span></div></div>
-      <div style="position:absolute; left:1137px; top:142px"><div class="diamond"></div></div>
-      <p class="ann" style="position:absolute; left:1060px; top:205px; width:200px; text-align:center">compare direction</p>
-      <div class="pill green small" style="left:1330px; top:19px; position:absolute; min-width:380px"><span class="eb">SUPPORTING</span><span class="nm">agrees with ClinVar</span></div>
-      <div class="pill red small" style="left:1330px; top:129px; position:absolute; min-width:380px"><span class="eb">CONFLICTING</span><span class="nm">disagrees with ClinVar</span></div>
-      <div class="pill small" style="left:1330px; top:239px; position:absolute; min-width:380px"><span class="eb">ADDITIONAL</span><span class="nm">not yet in ClinVar</span></div>
-    </div>
-    <div class="cols">
-      <div>
-        <h3 class="h sm">Questions to explore</h3>
-        <ul class="b sm">
-          <li>How cleanly do extracted variants normalize?</li>
-          <li>When is a CNV a match: same ID, overlap or category?</li>
-          <li>How to state agreement as VA-Spec evidence</li>
-        </ul>
-      </div>
-      <div>
-        <h3 class="h sm"><a href="https://www.ga4gh.org/event/april-connect-2027/" target="_blank" rel="noopener">April Connect 2027, Hinxton?</a></h3>
-        <ul class="b sm">
-          <li>A shared, reusable comparison recipe</li>
-          <li>Agreement and conflict reports per dataset</li>
-          <li>Concrete feedback on gaps in the standards</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p><b>This idea came from our host, and I'd like to offer it as a seed for the discussion, and possibly for a workshop at the next GA4GH Connect</b>, in Hinxton next April. I think it's a very good fit. <i>27 to 30 April 2027, Hinxton, UK.</i></p>
-  <p><i>It builds on work already started: a 2025 GKS session on representing literature-derived variant evidence (normalizing LitVar and Variomes output to HGVS, VRS and Cat-VRS), the CNV pathogenicity annotation gap that Cat-VRS and Progenetix are working on, and an April 2026 Connect sprint on Cat-VRS in Beacon.</i></p>
-  <p><b>The idea is to take variant evidence that lives outside ClinVar</b>, from the literature or from rare CNV cohorts. <b>We'd normalise it with VRS and Cat-VRS, match it to ClinVar-GKM, and then ask: does it support ClinVar's classification, conflict with it, or add something ClinVar doesn't have yet?</b> <i>Sources such as variants and disease associations extracted from the literature, or CNV datasets from neurodevelopmental cohorts or paediatric oncology. Matching is exact by identifier for small variants, and by overlap or category membership for CNVs.</i></p>
-  <p>The interesting questions are the hard ones. <b>How well do variants pulled from the literature normalise? What counts as a match for a CNV? And how do we say "this dataset supports that classification" as VA-Spec evidence?</b> A workshop could produce a reusable recipe and real feedback for the standards.</p></aside>
-</section>
-
 <!-- ============================== 14b · CNV aggregation (discussion) ============================== -->
 <section class="slide">
   <div class="topbar"></div><div class="logo" role="img" aria-label="GA4GH"></div>
@@ -1025,6 +975,56 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
   <p><b>To give a sense of scale, about 600 shared copy number identifiers cover more than 1,400 ClinVar variations, and about a hundred of those groups carry different classifications.</b> <i>From the 2026-11-29 release, each record checked against ClinVar on 2026-12-06: 599 VRS copy number IDs with imprecise breakpoints, shared by 1,423 variations whose locations ClinVar reports identically on every assembly. 348 groups involve more than one submitter, 99 carry different classifications, and 13 separate an expert panel record from others. The largest single-submitter case is 48 identical Bionano 2q13 losses.</i></p>
   <p><i>One caution applied: some GRCh38 coordinates coincide only after remapping (several ISCA 22q11.2 records submitted on NCBI36 with different breakpoints share one GRCh38 location). Those are not identical submissions and are excluded from the counts.</i></p>
   <p><b>So my questions for you are: does identical imprecision justify aggregation? And would CNV submitters want their calls merged this way?</b> <i>And what should consumers be told about platform differences within one variation?</i></p></aside>
+</section>
+
+<!-- ============================== 14 · Workshop seed ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="GA4GH"></div>
+  <h2 class="title">A possible workshop: compare external evidence with ClinVar through GKM</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:30px">
+    <div style="position:relative; height:330px">
+      <svg width="1728" height="330" viewBox="0 0 1728 330" style="position:absolute;left:0;top:0" aria-hidden="true">
+        <g stroke="var(--rule-line)" stroke-width="7" fill="none">
+          <line x1="120" y1="165" x2="1160" y2="165"/>
+          <path d="M1160 165 L1240 165 L1240 55 L1330 55"/>
+          <line x1="1240" y1="165" x2="1330" y2="165"/>
+          <path d="M1240 165 L1240 275 L1330 275"/>
+        </g>
+      </svg>
+      <div class="pcol" style="position:absolute; left:0; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:300px; left:0">literature, CNV cohorts</p><div class="pill grey" style="min-width:290px"><span class="eb">EXTRACT</span><span class="nm">External evidence</span></div></div>
+      <div class="pcol" style="position:absolute; left:360px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:290px; left:0">exact and categorical</p><div class="pill" style="min-width:270px"><span class="eb">NORMALIZE</span><span class="nm">VRS · Cat-VRS</span></div></div>
+      <div class="pcol" style="position:absolute; left:700px; top:61px"><p class="ann" style="position:absolute; bottom:110px; width:330px; left:0">by ID, overlap or category</p><div class="pill purple" style="min-width:300px"><span class="eb">MATCH</span><span class="nm">ClinVar-GKM</span></div></div>
+      <div style="position:absolute; left:1137px; top:142px"><div class="diamond"></div></div>
+      <p class="ann" style="position:absolute; left:1060px; top:205px; width:200px; text-align:center">compare direction</p>
+      <div class="pill green small" style="left:1330px; top:19px; position:absolute; min-width:380px"><span class="eb">SUPPORTING</span><span class="nm">agrees with ClinVar</span></div>
+      <div class="pill red small" style="left:1330px; top:129px; position:absolute; min-width:380px"><span class="eb">CONFLICTING</span><span class="nm">disagrees with ClinVar</span></div>
+      <div class="pill small" style="left:1330px; top:239px; position:absolute; min-width:380px"><span class="eb">ADDITIONAL</span><span class="nm">not yet in ClinVar</span></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3 class="h sm">Questions to explore</h3>
+        <ul class="b sm">
+          <li>How cleanly do extracted variants normalize?</li>
+          <li>When is a CNV a match: same ID, overlap or category?</li>
+          <li>How to state agreement as VA-Spec evidence</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="h sm"><a href="https://www.ga4gh.org/event/april-connect-2027/" target="_blank" rel="noopener">April Connect 2027, Hinxton?</a></h3>
+        <ul class="b sm">
+          <li>A shared, reusable comparison recipe</li>
+          <li>Agreement and conflict reports per dataset</li>
+          <li>Concrete feedback on gaps in the standards</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
+  <aside class="snotes" hidden><p><b>This idea came from our host, and I'd like to offer it as a seed for the discussion, and possibly for a workshop at the next GA4GH Connect</b>, in Hinxton next April. I think it's a very good fit. <i>27 to 30 April 2027, Hinxton, UK.</i></p>
+  <p><i>It builds on work already started: a 2025 GKS session on representing literature-derived variant evidence (normalizing LitVar and Variomes output to HGVS, VRS and Cat-VRS), the CNV pathogenicity annotation gap that Cat-VRS and Progenetix are working on, and an April 2026 Connect sprint on Cat-VRS in Beacon.</i></p>
+  <p><b>The idea is to take variant evidence that lives outside ClinVar</b>, from the literature or from rare CNV cohorts. <b>We'd normalise it with VRS and Cat-VRS, match it to ClinVar-GKM, and then ask: does it support ClinVar's classification, conflict with it, or add something ClinVar doesn't have yet?</b> <i>Sources such as variants and disease associations extracted from the literature, or CNV datasets from neurodevelopmental cohorts or paediatric oncology. Matching is exact by identifier for small variants, and by overlap or category membership for CNVs.</i></p>
+  <p>The interesting questions are the hard ones. <b>How well do variants pulled from the literature normalise? What counts as a match for a CNV? And how do we say "this dataset supports that classification" as VA-Spec evidence?</b> A workshop could produce a reusable recipe and real feedback for the standards.</p></aside>
 </section>
 
 <!-- ============================== 15 · Discussion ============================== -->

@@ -71,9 +71,9 @@ clock. It follows the deck, so the notes never cover the slides, even in fullscr
 12. **Beyond ClinVar** — other resources that use GKM, including the CIViC bundle
 13. **The GKM Starter Kit** — the GA4GH entry point for GKM: data, tools and user stories
 14. **Adoption** — four steps a resource can take one at a time
-15. **A possible workshop** — comparing literature and CNV evidence with ClinVar
-16. **For discussion: CNV aggregation** — ClinVar gives identically specified imprecise CNVs separate variation
+15. **For discussion: CNV aggregation** — ClinVar gives identically specified imprecise CNVs separate variation
     IDs; real examples where one VRS identifier spans several ClinVar variations, and a proposal to aggregate them
+16. **A possible workshop** — comparing literature and CNV evidence with ClinVar
 17. **Discussion** — three questions to start it
 
 Counts are from the 2026-11-29 release.
