@@ -589,46 +589,6 @@ NC_000006.12:g.26090951C&gt;G  <span class="o">genomic, top-level (GRCh38)</span
   <p>VA-Spec ships community profiles for the common frameworks: ACMG 2015 germline pathogenicity, the 2022 ClinGen/CGC/VICC oncogenicity standard, and AMP/ASCO/CAP 2017 somatic clinical impact.</p></aside>
 </section>
 
-<!-- ============================== 7b · Profiles for CNVs and SVCv4 ============================== -->
-<section class="slide">
-  <div class="topbar"></div><div class="logo" role="img" aria-label="GA4GH"></div>
-  <h2 class="title">Profiles share CNV classifications today and SVCv4 evidence next</h2>
-  <div class="rule"></div>
-  <div class="body" style="gap:40px">
-    <div class="cols" style="gap:72px">
-      <div>
-        <span class="lbl blue">TODAY</span>
-        <h3 class="h">CNV classification</h3>
-        <ul class="b sm">
-          <li>The <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7313390/" target="_blank" rel="noopener">ACMG/ClinGen 2020 CNV standards</a> score evidence in points</li>
-          <li>Same five classifications as ACMG 2015</li>
-          <li>No GA4GH profile for the CNV standards yet</li>
-          <li>ClinVar keeps the classification without its evidence lines, so CNV classifications can be submitted and shared</li>
-        </ul>
-      </div>
-      <div>
-        <span class="lbl purple">NEXT</span><span class="ic">internally confirmed</span>
-        <h3 class="h">ACMG/AMP/CAP/ClinGen SVCv4</h3>
-        <ul class="b sm">
-          <li>Modelled by the ClinGen Data Modeling Working Group for over a year</li>
-          <li>Release in Q1 2027 as a fully qualified, <span style="white-space:nowrap">evidence-based</span> GKM community profile</li>
-          <li>For groups that can share their evidence with each classification</li>
-          <li>ClinVar-GKM already codes the <a href="https://clinvar-gkm.org/1.3/profiles/classifications/" target="_blank" rel="noopener">SVCv4 VUS sub-tiers</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="bands">
-      <div class="band">Classification only: results can be shared, counted and compared by outcome</div>
-      <div class="band p">Evidence based: results can also be compared criterion by criterion and reused</div>
-    </div>
-  </div>
-  <div class="footbar"><span class="pg"></span><span class="url">ga4gh.org</span></div>
-  <aside class="snotes" hidden><p>Two points of interest on profiles, one for today and one coming soon.</p>
-  <p>Copy number first, which matters for the hCNV community. The ACMG/ClinGen technical standards for constitutional CNVs (Riggs et al., Genetics in Medicine 2020; PMC7313390) use a points-based scoring rubric, but they report results with the same five classification terms as the 2015 ACMG sequence variant guidelines. A specific GA4GH community profile for the CNV rubric has not been built yet. Because ClinVar stores the classification and not the evidence lines behind it, CNV pathogenicity classifications can still be submitted to ClinVar and shared, and ClinVar-GKM publishes them as pathogenicity statements alongside sequence variants.</p>
-  <p>Next, the forthcoming ACMG/AMP/CAP/ClinGen SVC version 4 framework. The ClinGen Data Modeling Working Group has been modelling it for more than a year, and will release a fully qualified, evidence-based GA4GH GKM community profile in the first quarter of 2027 to guide how these new classifications are built and shared. It is aimed at groups that can share their evidence along with their classification, not only the final call. ClinVar already accepts the SVCv4 VUS sub-tiers (VUS-high, VUS-mid and VUS-low), and ClinVar-GKM 1.3 codes them under the SVCv4 system.</p>
-  <p>The difference matters for comparison work: with classifications alone you can count agreement and conflict; with evidence lines you can see why two sources disagree.</p></aside>
-</section>
-
 <!-- ============================== 8 · Graph ============================== -->
 <section class="slide">
   <div class="topbar"></div><div class="logo" role="img" aria-label="GA4GH"></div>
@@ -1108,6 +1068,7 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
 </div>
 <div id="toolbar">
   <button class="cbtn" id="btn-notes" title="Speaker notes (S)" aria-label="Toggle speaker notes">✎</button>
+  <button class="cbtn" id="btn-pres" title="Presenter view in a separate window (P)" aria-label="Open presenter view">▤</button>
   <button class="cbtn" id="btn-full" title="Fullscreen (F)" aria-label="Toggle fullscreen">⤢</button>
   <button class="cbtn" id="btn-help" title="Shortcuts (?)" aria-label="Show keyboard shortcuts">?</button>
 </div>
@@ -1122,6 +1083,7 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
       <tr><td><kbd>←</kbd></td><td>Previous slide</td></tr>
       <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last slide</td></tr>
       <tr><td><kbd>S</kbd> or <kbd>N</kbd></td><td>Toggle speaker notes</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Presenter view: notes, next slide and a clock in a separate window. Open it before going fullscreen.</td></tr>
       <tr><td><kbd>F</kbd></td><td>Toggle fullscreen</td></tr>
       <tr><td><kbd>?</kbd></td><td>Show / hide this help</td></tr>
     </table>
@@ -1148,12 +1110,70 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
     counter.textContent = (i + 1) + " / " + total;
     progbar.style.width = (i / (total - 1) * 100) + "%";
     if (notes.classList.contains("open")) updateNotes();
+    updatePresenter();
     if (location.hash !== "#" + (i + 1)) { try { history.replaceState(null, "", "#" + (i + 1)); } catch (e) { location.hash = i + 1; } }
   }
   function go(n) { i = Math.max(0, Math.min(total - 1, n)); render(); }
   function next() { go(i + 1); } function prev() { go(i - 1); }
   function updateNotes() { var src = slides[i].querySelector(".snotes"); ncontent.innerHTML = src ? src.innerHTML : "<p>(no notes)</p>"; }
   function toggleNotes() { notes.classList.toggle("open"); if (notes.classList.contains("open")) updateNotes(); }
+
+  // Presenter view: a separate window with the notes, the next slide and a clock, kept in step with the deck.
+  // Move it to the laptop screen, then make the deck fullscreen on the shared screen.
+  var pres = null, t0 = 0, tick = null;
+  var PRES_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Presenter view</title>' +
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap">' +
+    '<style>' +
+    'html,body{margin:0;height:100%;background:#fff;color:#1e2a36;font-family:Montserrat,system-ui,sans-serif}' +
+    'body{display:flex;flex-direction:column}' +
+    'header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#1b75bc;color:#fff}' +
+    'header b{font-size:15px;letter-spacing:.04em}#p-time{margin-left:auto;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}' +
+    'button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:999px;padding:7px 16px;cursor:pointer;background:#fff;color:#1b75bc}' +
+    '#p-cur{margin:0;padding:16px 24px 6px;font-size:24px;line-height:1.25;color:#1b75bc}' +
+    '#p-notes{flex:1;overflow:auto;padding:4px 24px 12px;font-size:20px;line-height:1.5}#p-notes p{margin:0 0 12px}#p-notes a{color:#1b75bc}' +
+    'footer{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid #d9e1e8;background:#f3f6f9;font-size:16px}' +
+    'footer button{background:#1b75bc;color:#fff}#p-next{flex:1;color:#5a6b7b}' +
+    '</style></head><body>' +
+    '<header><b id="p-pos"></b><button id="p-reset" title="Restart the clock">Reset clock</button><span id="p-time">0:00</span></header>' +
+    '<h1 id="p-cur"></h1><div id="p-notes"></div>' +
+    '<footer><button id="p-prev" title="Previous (←)">‹ Prev</button><span id="p-next"></span><button id="p-nextbtn" title="Next (→)">Next ›</button></footer>' +
+    '</body></html>';
+  function presOpen() { return pres && !pres.closed; }
+  function slideTitle(n) { var h = slides[n] && slides[n].querySelector("h1, h2"); return h ? h.textContent.replace(/\s+/g, " ").trim() : ""; }
+  function clock() { var s = Math.floor((Date.now() - t0) / 1000); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function updatePresenter() {
+    if (!presOpen()) return;
+    var d = pres.document, src = slides[i].querySelector(".snotes"), pn = d.getElementById("p-notes");
+    if (!pn) return;
+    d.getElementById("p-pos").textContent = "Slide " + (i + 1) + " / " + total;
+    d.getElementById("p-cur").textContent = slideTitle(i);
+    pn.innerHTML = src ? src.innerHTML : "<p>(no notes)</p>"; pn.scrollTop = 0;
+    d.getElementById("p-next").textContent = i < total - 1 ? "Next: " + slideTitle(i + 1) : "Last slide";
+  }
+  function openPresenter() {
+    if (presOpen() && pres.document.getElementById("p-notes")) { pres.focus(); return; }
+    pres = window.open("", "gkm-presenter", "width=960,height=720");
+    if (!pres) { alert("Allow pop-ups for this page to open the presenter view."); return; }
+    var d = pres.document;
+    d.open(); d.write(PRES_HTML); d.close();
+    d.getElementById("p-prev").addEventListener("click", prev);
+    d.getElementById("p-nextbtn").addEventListener("click", next);
+    d.getElementById("p-reset").addEventListener("click", function () { t0 = Date.now(); d.getElementById("p-time").textContent = clock(); });
+    d.addEventListener("keydown", function (e) {
+      switch (e.key) {
+        case "ArrowRight": case " ": case "PageDown": case "j": next(); e.preventDefault(); break;
+        case "ArrowLeft": case "PageUp": case "k": prev(); e.preventDefault(); break;
+        case "Home": go(0); e.preventDefault(); break;
+        case "End": go(total - 1); e.preventDefault(); break;
+      }
+    });
+    t0 = Date.now(); clearInterval(tick);
+    tick = setInterval(function () {
+      if (!presOpen()) { clearInterval(tick); return; }
+      var el = pres.document.getElementById("p-time"); if (el) el.textContent = clock();
+    }, 500);
+    updatePresenter();
+  }
 
   function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
 
@@ -1179,6 +1199,7 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
       case "End": go(total - 1); e.preventDefault(); break;
       case "s": case "S": case "n": case "N": toggleNotes(); break;
       case "f": case "F": toggleFull(); break;
+      case "p": case "P": openPresenter(); break;
     }
   });
 
@@ -1186,6 +1207,7 @@ FROM mine m JOIN v ON v.member_id = m.vrs_id;</pre>
   document.getElementById("next").addEventListener("click", next);
   document.getElementById("btn-notes").addEventListener("click", toggleNotes);
   document.getElementById("btn-full").addEventListener("click", toggleFull);
+  document.getElementById("btn-pres").addEventListener("click", openPresenter);
   document.getElementById("btn-help").addEventListener("click", function () { help.classList.toggle("open"); });
   help.addEventListener("click", function (e) { if (e.target === help) help.classList.remove("open"); });
   window.addEventListener("hashchange", function () { var n = fromHash(); if (n !== i) go(n); });
