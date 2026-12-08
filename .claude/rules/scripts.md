@@ -48,7 +48,7 @@ XML index (see `superpowers/specs/2026-08-24-clinvar-index-monthly-trigger-desig
 explicit user confirmation.
 
 **Everything before the VRS translation runs in clinvar-ingest (pipeline v2.7.0+).** It runs `dataset_diff_on`,
-`variation_identity_incremental` and `variation_vrs_changed`, exports `<date>/dev/vi.jsonl.gz`, and its Cloud Run job
+the full `variation_identity` (ADR 0016) and `variation_vrs_changed`, exports `<date>/dev/vi.jsonl.gz`, and its Cloud Run job
 `clinvar-ingest-vrsify` (clingen-dev, us-east1, every 15 min) writes `vi-vrs-python.jsonl.gz` + `.provenance.json`.
 `run-release.sh` never runs those; it has four steps: 1 `check-cloud-vrsify.sh` (read-only, fails fast, stops unless
 the provenance names the current `vi.jsonl.gz` with the same md5 + size; a same-content re-export only changes the

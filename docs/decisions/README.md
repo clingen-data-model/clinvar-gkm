@@ -29,3 +29,5 @@ importing them so they don't bloat every session's context.
 - [0013 — Serve the documentation at clinvar-gkm.org](0013-docs-on-clinvar-gkm-org.md)
 - [0014 — Retention of BigQuery release tables](0014-bigquery-release-dataset-retention.md)
 - [0015 — ClinVar-GKM SCV statement profiles modelled on the VA-Spec community profiles](0015-clinvar-gkm-scv-statement-profiles.md)
+- [0016 — clinvar-ingest rebuilds variation identity in full](0016-variation-identity-full-rebuild.md)
+- [0017 — A failed table diff is reported and never leaves a stale table](0017-diff-failures-visible-never-stale.md)

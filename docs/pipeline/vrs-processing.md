@@ -19,7 +19,7 @@ The location transformation step uses a lightweight Cloud Run job defined in thi
 
 ### Step 1: Export `variation_identity` (clinvar-ingest)
 
-clinvar-ingest's stored procedures job runs, for every release, `dataset_diff_on`, `variation_identity_incremental` and `variation_vrs_changed`, then exports only the changed variations' `variation_identity` rows to `gs://clinvar-gkm/YYYY-MM-DD/dev/vi.jsonl.gz`. When no usable baseline exists, every variation counts as changed and the export holds the whole table. The procedures it calls live in this repository's `src/procedures/`, but this project's release never runs them.
+clinvar-ingest's stored procedures job runs, for every release, `dataset_diff_on`, the full `variation_identity` build and `variation_vrs_changed`, then exports only the changed variations' `variation_identity` rows to `gs://clinvar-gkm/YYYY-MM-DD/dev/vi.jsonl.gz`. When no usable baseline exists, every variation counts as changed and the export holds the whole table. The procedures it calls live in this repository's `src/procedures/`, but this project's release never runs them.
 
 Each record contains the single best expression source for a ClinVar variation — including the `source` expression string, `fmt` (spdi, hgvs, or gnomad), `vrs_class`, and copy number fields when applicable.
 
@@ -91,7 +91,7 @@ The `gkm_vrs` load is **incremental**: it clones the prior release's `gkm_vrs` f
 Because each release clones the immediately prior one, the clone lineage grows one level per release and reaches BigQuery's cap of **3 chained clones/snapshots** roughly every 3 releases. When the seed clone fails with that error, the load automatically falls back to a **deep copy** (`CREATE OR REPLACE TABLE … AS SELECT *`) of the baseline, which materializes a fresh depth-0 table and resets the chain — self-healing, with no manual intervention. You'll see `clone chain full; reseeding via deep copy` in the log on those releases; it is expected and does not change the result.
 
 !!! warning "Version-invalidation"
-    The incremental carry-forward assumes the prior release's `gkm_vrs` was produced by the **same** VRS translation and the **same** `variation_identity` transform. A `variation_identity` transform change is caught by the diff, once clinvar-ingest runs the changed procedure: every variation whose row changes is exported and translated again.
+    The incremental carry-forward assumes the prior release's `gkm_vrs` was produced by the **same** VRS translation and the **same** `variation_identity` transform. A `variation_identity` transform change is caught by the comparison: clinvar-ingest rebuilds `variation_identity` in full for every release ([ADR 0016](../decisions/0016-variation-identity-full-rebuild.md)), so once the changed procedure or UDF is deployed, every variation whose row changes is exported and translated again.
 
     A change to the translation (vrs-python, the RefgetStore, or the cloud job's code) is not. Each release's provenance file records its `libraries` and `refget_store`, but the release does not compare them between releases. Re-translating every variation is an upstream run; this project's release has no full mode for it. When such a translation is in place, step 2's load self-corrects to a full `--replace`, and step 1's check still requires the translation's provenance to name `vi.jsonl.gz` as its only input.
 
@@ -129,7 +129,7 @@ One area of improvement remains planned:
 
 ## Dependencies
 
-- **Upstream**: [clinvar-ingest](https://github.com/clingen-data-model/clinvar-ingest) pipeline v2.7.0+ — `dataset_diff_on`, `variation_identity_incremental`, the `variation_identity` export and the `clinvar-ingest-vrsify` Cloud Run job ([vrs-python](https://github.com/ga4gh/vrs-python) against a RefgetStore)
+- **Upstream**: [clinvar-ingest](https://github.com/clingen-data-model/clinvar-ingest) pipeline v2.7.0+ — `dataset_diff_on`, the full `variation_identity` build, the `variation_identity` export and the `clinvar-ingest-vrsify` Cloud Run job ([vrs-python](https://github.com/ga4gh/vrs-python) against a RefgetStore)
 - **Cloud Run job**: `vrs-to-vi-location-transformer` (`src/vrs-location-transformer/`) — location field flattening
 - **BigQuery schema**: `schemas/vrs_output_2_0_1.schema.json`
 - **Source table**: [`variation_identity`](variation-identity/variation-identity.md)

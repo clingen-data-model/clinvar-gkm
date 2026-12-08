@@ -15,6 +15,10 @@
 --   its cross-variation dependency (xref rows keyed on the external id) stays correct.
 --   Version-invalidation: call the *_incremental wrapper only when this proc is
 --   unchanged since the baseline release; otherwise use the full rebuild.
+--
+-- The pipeline (clinvar-ingest's stored procedures job) calls the FULL wrapper,
+-- variation_identity(on_date, FALSE), for every release; nothing calls the
+-- incremental wrapper. See docs/decisions/0016-variation-identity-full-rebuild.md.
 -------------------------------------------------------------------------------
 CREATE OR REPLACE PROCEDURE `clinvar_ingest.variation_identity_build`(on_date DATE, debug BOOL, incremental BOOL)
 BEGIN

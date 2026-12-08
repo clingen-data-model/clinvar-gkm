@@ -66,7 +66,7 @@ for the `clinvar_2025_03_23_v2_3_1` dataset in the `ClinGen Dev` GCP project
 
 > **STEPS 1–3 now run in clinvar-ingest (pipeline v2.7.0+), not here.** For every release, the
 > clinvar-ingest stored procedures job calls `dataset_diff_on` (`dataset-diff-on-proc.sql`),
-> `variation_identity_incremental` (`variation-identity-proc.sql`) and `variation_vrs_changed`
+> the full `variation_identity` (`variation-identity-proc.sql`, see ADR 0016) and `variation_vrs_changed`
 > (`variation-vrs-changed-proc.sql`), exports the changed rows to `vi.jsonl.gz`, and its
 > `clinvar-ingest-vrsify` Cloud Run job translates them with vrs-python. `src/scripts/run-release.sh`
 > runs none of them; it starts by checking that translation (`check-cloud-vrsify.sh`). The SQL stays
@@ -76,21 +76,21 @@ for the `clinvar_2025_03_23_v2_3_1` dataset in the `ClinGen Dev` GCP project
 ## STEP 1
 From BQ Console (NOTE: this example assumes CURRENT_DATE() will resolve to the 2025-03-23 clinvar release)
 
-**Default (incremental)** — carry forward the unchanged variations from the prior
-release and re-parse only the changed set:
-
-```
-CALL `clinvar_ingest.variation_identity_incremental`(CURRENT_DATE(), FALSE);
-```
-
-**Full rebuild** — first release, missing baseline, or after a `variation_identity`
-transform change (see version-invalidation below):
+**Full rebuild** — what clinvar-ingest runs for every release
+([ADR 0016](../../docs/decisions/0016-variation-identity-full-rebuild.md)):
 
 ```
 CALL `clinvar_ingest.variation_identity`(CURRENT_DATE(), FALSE);
 ```
 
-> **Incremental `variation_identity` (see [dataset-diff.md](./dataset-diff.md) and
+**Incremental** — still deployed, but no pipeline step calls it. It carries the unchanged
+variations forward from the prior release and re-parses only the changed set:
+
+```
+CALL `clinvar_ingest.variation_identity_incremental`(CURRENT_DATE(), FALSE);
+```
+
+> **Incremental `variation_identity` (not used by the pipeline; see [dataset-diff.md](./dataset-diff.md) and
 > `superpowers/plans/2026-08-05-incremental-variation-identity-v2.md`):**
 > `variation_identity_incremental` re-runs the heavy per-variation content parsing
 > (`parseSequenceLocations` / `parseHGVS` / `parseXRefs` / SPDI) only for the variations
@@ -98,7 +98,7 @@ CALL `clinvar_ingest.variation_identity`(CURRENT_DATE(), FALSE);
 > cascade), carries the rest forward, and UNION-CTAS-merges the four outputs. `mappings` is
 > recomputed globally from the merged `variation_xref`. Measured **~7.5× slot-time / ~2.1×
 > bytes** per weekly release; the full-vs-incremental oracle is byte-identical (0 canonical
-> diffs across all four tables).
+> diffs across all four tables) only while the transform is unchanged.
 >
 > - **Fallback guard (automatic):** if the baseline release, its four output tables, or the
 >   current release's `diff_*` driver tables are missing, `variation_identity_incremental`
@@ -107,8 +107,9 @@ CALL `clinvar_ingest.variation_identity`(CURRENT_DATE(), FALSE);
 >   was built by the **same** `variation_identity` transform. **After any change to this
 >   proc, run the full `variation_identity` once** on the next release to reseed; resume
 >   `_incremental` afterward. (The guard cannot detect a transform change on its own.)
-> - Producing a correct `variation_identity` this way ALSO yields the clean changed-variation
->   set that STEP 2/3 vrsify consumes — see the "Incremental vrsify" note under STEP 3.
+> - This gap is why clinvar-ingest runs the full rebuild instead (ADR 0016): after the
+>   2026-10-18 ordering change, six incremental weeks left 6,033 `variation_hgvs` rows with
+>   their `expr` arrays in the old order, and nothing reported it.
 
 ## STEP 2
 From a terminal, extract `variation_identity` to `gs://clinvar-gkm/<date>/dev/vi.jsonl.gz`.
@@ -135,8 +136,9 @@ recovery its error message names when that export fails.)
 > Because VRS normalization is per-variation (no cross-variation dependency), diffing
 > `variation_identity` between releases is a clean, correct driver for this. This is
 > where the ~100x payload reduction lands. **Version-invalidation:** run the extract with
-> `--full` and the load with `INCREMENTAL=false` after any vrs-python or `variation_identity`
-> transform change (carried-forward results assume the same normalizer + input).
+> `--full` and the load with `INCREMENTAL=false` after any vrs-python change (carried-forward
+> results assume the same normalizer). A `variation_identity` transform change needs no flag:
+> `variation_identity` is rebuilt in full, so every row it changes is exported.
 
 ## STEP 3
 
