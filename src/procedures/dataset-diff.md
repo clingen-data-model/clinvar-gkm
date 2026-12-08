@@ -119,12 +119,15 @@ with an empty key (the whole non-ignored row is the identity) and `use_distinct
 | variation | id | |
 | variation_archive | id, version | |
 
-The driver isolates each table (`BEGIN … EXCEPTION WHEN ERROR`), so a missing
-table or per-table failure emits a `SKIPPED <table>: <message>` warning and the
-run continues with the rest. The run still reports success, and nothing reads the
-warning. Each consumer checks that its `diff_*` tables exist and builds in full
-when one is missing: `gkm_scv_changed` (eight tables), `gkm_rcvvcv_changed`
-(three) and `gkm_catvar` (four). A table left over from an earlier run of the same
-release passes that check. [ADR 0017](../../docs/decisions/0017-diff-failures-visible-never-stale.md)
-covers both gaps (accepted; the change below is not yet deployed). `variation_identity` no longer reads the `diff_*`
-tables: clinvar-ingest runs its full rebuild ([ADR 0016](../../docs/decisions/0016-variation-identity-full-rebuild.md)).
+The driver drops each table's existing `diff_<table>` and then diffs it, isolated
+in `BEGIN … EXCEPTION WHEN ERROR`. A missing source table or per-table failure emits
+a `SKIPPED <table>: <message>` row and the run continues with the rest; the failed
+table is left missing, never stale from an earlier run of the same release. The run
+still reports success. Each consumer checks that its `diff_*` tables exist and
+builds in full when one is missing: `gkm_scv_changed` (eight tables),
+`gkm_rcvvcv_changed` (three) and `gkm_catvar` (four). After the run,
+clinvar-ingest's stored procedures job checks that all 14 tables exist and were
+created during it, and posts a Slack alert naming any that were not
+([ADR 0017](../../docs/decisions/0017-diff-failures-visible-never-stale.md)).
+`variation_identity` no longer reads the `diff_*` tables: clinvar-ingest runs its
+full rebuild ([ADR 0016](../../docs/decisions/0016-variation-identity-full-rebuild.md)).
