@@ -17,6 +17,12 @@
 --
 -- 'release_date' is ignored for every table (it changes on every snapshot).
 --
+-- Each table's existing diff_<table> is dropped before it is diffed, so a failed
+-- diff leaves the table missing, never stale from an earlier run of the same
+-- release. Every consumer builds in full when one of its diff tables is missing,
+-- and clinvar-ingest's stored procedures job posts a Slack alert when any of
+-- these tables is missing or was not rebuilt (ADR 0017).
+--
 -- Special cases baked into the map:
 --   * trait_mapping — no stable per-row key AND may contain duplicates, so its
 --     key_columns is empty (whole non-ignored row is the key) and use_distinct
@@ -39,7 +45,8 @@ BEGIN
   DECLARE t STRUCT<name STRING, keys ARRAY<STRING>, distinct_rows BOOL>;
 
   -- Only tables whose diff_<table> is consumed by the incremental changed-set
-  -- logic (gkm_scv_changed, gkm_rcvvcv_changed, gkm_catvar, variation_identity).
+  -- logic (gkm_scv_changed, gkm_rcvvcv_changed, gkm_catvar). variation_identity_incremental
+  -- also reads some, but the pipeline runs the full variation_identity (ADR 0016).
   SET tables = [
     STRUCT('clinical_assertion'               AS name, ['id','version']            AS keys, FALSE AS distinct_rows),
     STRUCT('clinical_assertion_trait',             ['id'],                              FALSE),
@@ -60,8 +67,11 @@ BEGIN
   WHILE i < ARRAY_LENGTH(tables) DO
     SET t = tables[OFFSET(i)];
     -- Isolate each table so a missing table or per-table error doesn't abort
-    -- the whole run; the failure is surfaced but the loop continues.
+    -- the whole run; the failure is surfaced but the loop continues. The DROP
+    -- runs first and is not undone when the diff then fails (a script is not a
+    -- transaction), so a failed table is left missing.
     BEGIN
+      EXECUTE IMMEDIATE FORMAT('DROP TABLE IF EXISTS `%s.diff_%s`', compare_schema, t.name);
       CALL `clinvar_ingest.dataset_diff`(
         baseline_schema,
         compare_schema,
