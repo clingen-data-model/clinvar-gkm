@@ -324,12 +324,9 @@ replay_gate() {
 # --- Steps 3 and 4 need the dataset version (e.g. v2_5_0); derive it from the dataset name. ---
 if (( START_STEP <= 4 )); then
   DATE_US="${DATE//-/_}"
-  DATASET_ID="$(bq ls --project_id="${PROJECT_ID}" --max_results=10000 \
-    | awk '{$1=$1; print}' | grep "^clinvar_${DATE_US}_" | head -n 1)"
-  if [[ -z "${DATASET_ID}" ]]; then
-    echo "ERROR: no dataset found matching clinvar_${DATE_US}_* in ${PROJECT_ID}" >&2
-    exit 1
-  fi
+  # shellcheck source=bq-common.sh
+  . "${SCRIPT_DIR}/bq-common.sh"
+  DATASET_ID="$(release_dataset_id "${PROJECT_ID}" "${DATE}")" || exit 1
   DATASET_VERSION="${DATASET_ID#clinvar_"${DATE_US}"_}"
   echo "    dataset=${DATASET_ID} version=${DATASET_VERSION}"
   REL_ARGS=("${DATE}" "${DATASET_VERSION}"); $DRY_RUN && REL_ARGS+=("--dry-run")

@@ -31,13 +31,11 @@ BUCKET_NAME='clinvar-gkm'
 DATE="${1:?Usage: $0 YYYY-MM-DD [--full]}"
 MODE="${2:-}"
 
-# Resolve the dataset for this release date (e.g. clinvar_2026_07_20_v2_5_0).
-DATASET_ID=$(bq ls --project_id="$PROJECT_ID" --max_results=10000 \
-  | awk '{$1=$1; print}' | grep "^clinvar_${DATE//-/_}_" | head -n 1)
-if [[ -z "$DATASET_ID" ]]; then
-  echo "ERROR: no dataset found matching 'clinvar_${DATE//-/_}_*' in ${PROJECT_ID}" >&2
-  exit 1
-fi
+# Resolve the dataset for this release date (e.g. clinvar_2026_07_20_v2_5_0), as schema_on does.
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=bq-common.sh
+. "${SCRIPT_DIR}/bq-common.sh"
+DATASET_ID=$(release_dataset_id "$PROJECT_ID" "$DATE")
 
 OUT="gs://${BUCKET_NAME}/${DATE}/dev/vi.jsonl.gz"
 

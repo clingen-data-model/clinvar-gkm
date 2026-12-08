@@ -258,9 +258,9 @@ def test_full_procs_checks_then_loads_the_cloud_output_with_full_procs(gcs):
 @pytest.mark.parametrize("step", ["3", "4"])
 def test_later_start_skips_the_check_and_the_load(gcs, step):
     code, out, bq, gcloud = release_run(gcs, "--start-step", step)
-    assert code != 0  # the fake bq fails the dataset lookup that steps 3 and 4 start with
+    assert code != 0  # the fake bq fails the dataset lookup (schema_on) that steps 3 and 4 start with
     assert gcloud == []
-    assert bq and bq[0].startswith("bq ls") and "gkm_pipeline_version" not in " ".join(bq), bq
+    assert bq and "clinvar_ingest.schema_on" in bq[0] and "gkm_pipeline_version" not in " ".join(bq), bq
 
 
 @pytest.mark.parametrize("flag", ["--full", "--with-upstream-stages", "--allow-unchecked-vrs"])
