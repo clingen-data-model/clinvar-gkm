@@ -194,8 +194,9 @@ FAKE_PYTHON3 = """#!/bin/sh
 [ "$1 $2" = "-c import orjson" ] && exit 0
 exec /usr/bin/python3 "$@"
 """
+# Answers bq-common.sh's release_dataset_id lookup (clinvar_ingest.schema_on).
 FAKE_BQ = """#!/bin/sh
-case " $* " in *" ls "*) echo "  clinvar_2026_12_06_v2_7_1" ;; esac
+case " $* " in *schema_on*) printf 'schema_name\\nclinvar_2026_12_06_v2_7_1\\n' ;; esac
 """
 
 
@@ -204,6 +205,7 @@ def release(tmp_path):
     scripts = tmp_path / "repo/src/scripts"
     scripts.mkdir(parents=True)
     shutil.copy(SCRIPTS / "run-release.sh", scripts / "run-release.sh")
+    shutil.copy(SCRIPTS / "bq-common.sh", scripts / "bq-common.sh")
     (scripts / "r2-common.sh").write_text(R2_COMMON)
     calls = tmp_path / "calls"
     stub = '#!/bin/sh\necho "$(basename "$0") $*" >> "${CALLS}"\n'

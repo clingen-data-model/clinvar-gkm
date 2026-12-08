@@ -23,8 +23,8 @@ BASE = "clinvar_2026_11_22_v2_7_1"
 FAKE_BQ = """#!/bin/sh
 echo "bq $*" >> "$FAKE_LOG"
 case " $* " in
-  *" ls "*) echo "  clinvar_2026_11_29_v2_7_1" ;;
   *" load "*) ;;
+  *"WHERE release_date = DATE '2026-11-29'"*) printf 'schema_name\\nclinvar_2026_11_29_v2_7_1\\n' ;;
   *schema_on*) [ -n "$FAKE_BASE" ] && printf 'schema_name\\n%s\\n' "$FAKE_BASE" ;;
   *"table_name='gkm_vrs'"*) printf 'f0_\\n%s\\n' "$FAKE_BASE_HAS_VRS" ;;
   *"table_name='variation_vrs_changed'"*) printf 'f0_\\ntrue\\n' ;;

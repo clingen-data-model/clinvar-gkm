@@ -66,6 +66,8 @@ GCLOUD_JOB_REGION='us-east1'
 TABLE_ID='gkm_vrs'
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCHEMA_FILE_PATH="${SCRIPT_DIR}/../../schemas/vrs_output_2_0_1.schema.json"
+# shellcheck source=bq-common.sh
+. "${SCRIPT_DIR}/bq-common.sh"
 # The gkm_vrs load skips up to this many unparseable rows (bq load --max_bad_records);
 # check_gkm_vrs_coverage allows the same number of missing variations.
 MAX_BAD_RECORDS=2
@@ -85,23 +87,7 @@ MAX_BAD_RECORDS=2
 # --- FUNCTIONS ---
 
 generate_dataset_id() {
-  local date=$1
-  local date_underscored="${date//-/_}"
-  local prefix="clinvar_${date_underscored}_"
-
-  # Find the existing dataset matching this release date
-  local match
-  match=$(bq ls --project_id="$PROJECT_ID" --max_results=10000 \
-    | awk '{$1=$1; print}' \
-    | grep "^${prefix}" \
-    | head -n 1)
-
-  if [[ -n "$match" ]]; then
-    echo "$match"
-  else
-    echo "ERROR: No dataset found matching '${prefix}*' in project ${PROJECT_ID}" >&2
-    return 1
-  fi
+  release_dataset_id "$PROJECT_ID" "$1"
 }
 
 # check_gkm_vrs_coverage <dataset_id> <description> <rows_sql>

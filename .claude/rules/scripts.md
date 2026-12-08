@@ -39,6 +39,10 @@ arrays and "key val" pair lists.
   `Int!` variable passed via `-f` fails. When in doubt, inline the literal into the query.
 - Keep `bq` and gcloud pointed at the same project (`export CLOUDSDK_CORE_PROJECT`) so the bq wrapper doesn't
   prepend a mismatched `--project_id`.
+- Resolve a release's dataset with `release_dataset_id` from `bq-common.sh` (`clinvar_ingest.schema_on`, exact
+  date), never the first `bq ls` match: two datasets can share a date, and clinvar-ingest writes to the one
+  `schema_on` picks (the highest pipeline version).
+- `bq query --format=csv` prints nothing, not even a header, for zero rows, and quotes a value that holds commas.
 
 ## Release model (context)
 
