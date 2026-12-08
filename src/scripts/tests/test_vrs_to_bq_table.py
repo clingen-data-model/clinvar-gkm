@@ -87,7 +87,8 @@ def test_full_replace_that_covers_the_release_loads(run):
 
 
 def test_full_replace_from_a_changed_subset_stops_without_writing(run):
-    code, out, calls = run(staging_n="1000", changed_n="1002", coverage="4713190,0,0")
+    # More rows short of the changed set than the load may skip, so not taken as incremental
+    code, out, calls = run(staging_n="999", changed_n="1002", coverage="4713190,0,0")
     assert code != 0, out
     assert f"CREATE OR REPLACE TABLE `{DS}.gkm_vrs`" not in calls
     assert "DROP TABLE" not in calls
@@ -113,11 +114,27 @@ def test_incremental_merge_onto_a_short_baseline_stops_without_writing(run):
     assert "5000 variations missing" in out
 
 
+@pytest.mark.parametrize("staging_n", ["1002", "1001", "1000"])
+def test_a_changed_subset_short_by_the_rows_the_load_may_skip_is_incremental(run, staging_n):
+    code, out, calls = run(staging_n=staging_n, changed_n="1002", coverage=f"{1002 - int(staging_n)},0,0")
+    assert code == 0, out
+    assert "DELETE FROM" in calls
+    (query,) = coverage_queries(calls)
+    assert f"`{BASE}.gkm_vrs`" in query
+
+
 @pytest.mark.parametrize("coverage, ok", [("2,0,0", True), ("3,0,0", False), ("0,1,0", False), ("0,0,1", False)])
 def test_allows_only_the_rows_the_load_may_skip(run, coverage, ok):
-    code, out, calls = run(staging_n="1000", changed_n="1002", coverage=coverage)
+    # A full replace with no baseline, so the check reads the staged rows alone
+    code, out, calls = run(base="", base_has_vrs="false", staging_n="4714190", coverage=coverage)
     assert (code == 0) == ok, out
     assert (f"CREATE OR REPLACE TABLE `{DS}.gkm_vrs`" in calls) == ok
+
+
+def test_an_incremental_merge_missing_more_than_the_load_may_skip_stops(run):
+    code, out, calls = run(staging_n="1000", changed_n="1002", coverage="3,0,0")
+    assert code != 0, out
+    assert "CLONE" not in calls and "DELETE FROM" not in calls
 
 
 def test_a_failed_coverage_query_stops_without_writing(run):

@@ -158,9 +158,12 @@ load_vrs_data() {
   fi
 
   # Incremental only when: enabled, a baseline gkm_vrs exists, the changed-set
-  # table exists, AND staging == changed-set count (i.e. vi-final really is the
-  # changed subset). Otherwise a full replace from staging.
-  if [[ "$INCREMENTAL" == "true" && -n "$base_dataset" && "$base_has_vrs" == "true" && "$changed_n" != "-1" && "$staging_n" == "$changed_n" ]]; then
+  # table exists, AND staging is the changed-set count less at most the
+  # MAX_BAD_RECORDS rows the load may skip (i.e. vi-final really is the changed
+  # subset). Otherwise a full replace from staging. Either way
+  # check_gkm_vrs_coverage decides whether the result may be written.
+  if [[ "$INCREMENTAL" == "true" && -n "$base_dataset" && "$base_has_vrs" == "true" && "$changed_n" != "-1" ]] \
+      && (( staging_n <= changed_n && staging_n >= changed_n - MAX_BAD_RECORDS )); then
     echo "  - Incremental: carry forward ${base_dataset}.${TABLE_ID} + merge ${staging_n} changed rows"
     check_gkm_vrs_coverage "$dataset_id" "The baseline ${base_dataset}.${TABLE_ID} merged with this release's changes" \
       "SELECT \`in\`.variation_id FROM \`${base_dataset}.${TABLE_ID}\`
