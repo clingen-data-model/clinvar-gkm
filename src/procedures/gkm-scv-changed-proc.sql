@@ -5,7 +5,8 @@
 -- incremental downstream GKS SCV proc (gkm_scv_condition, gkm_scv_statement) and
 -- Plan 3's aggregate cascade consume. Writes three persistent {S} tables:
 --
---   {S}.scv_removed_ids(scv_id)                 -- diff_clinical_assertion removed
+--   {S}.scv_removed_ids(scv_id)                 -- diff_clinical_assertion removed (fallback:
+--                                                  baseline scv_summary ids gone from this release)
 --   {S}.scv_changed_ids(scv_id)                 -- new|modified ∪ submitted-side ∪
 --                                                  trait-content ∪ rcv-mapping,
 --                                                  minus removed  (per-SCV recompute set)
@@ -168,13 +169,26 @@ BEGIN
 
     IF base_schema IS NULL OR NOT base_has_summary OR NOT all_drivers_present THEN
       -- First run / no usable baseline / any required diff driver missing:
-      -- everything changed, nothing removed, no audit (safe conservative fallback).
+      -- everything changed, no audit (safe conservative fallback).
       EXECUTE IMMEDIATE FORMAT(
         "CREATE OR REPLACE TABLE `%s.scv_changed_ids` AS SELECT id AS scv_id FROM `%s.scv_summary`",
         rec.schema_name, rec.schema_name);
-      EXECUTE IMMEDIATE FORMAT(
-        "CREATE OR REPLACE TABLE `%s.scv_removed_ids` AS SELECT id AS scv_id FROM `%s.scv_summary` WHERE FALSE",
-        rec.schema_name, rec.schema_name);
+      IF base_schema IS NOT NULL AND base_has_summary THEN
+        -- A diff driver is missing but the baseline is usable. gkm_scv_condition and
+        -- gkm_scv_statement check only some of these drivers, so they can still run
+        -- incrementally, and they carry forward every baseline row not in changed or
+        -- removed. Removed must therefore hold the SCVs gone since the baseline, or they
+        -- would be carried forward (clinvar-gkm ADR 0017). This set difference equals the
+        -- diff-based set below (checked for 2026-11-15 and 2026-11-22: 20 and 17 SCVs).
+        EXECUTE IMMEDIATE FORMAT(
+          "CREATE OR REPLACE TABLE `%s.scv_removed_ids` AS SELECT id AS scv_id FROM `%s.scv_summary` EXCEPT DISTINCT SELECT id FROM `%s.scv_summary`",
+          rec.schema_name, base_schema, rec.schema_name);
+      ELSE
+        -- No usable baseline: nothing to remove.
+        EXECUTE IMMEDIATE FORMAT(
+          "CREATE OR REPLACE TABLE `%s.scv_removed_ids` AS SELECT id AS scv_id FROM `%s.scv_summary` WHERE FALSE",
+          rec.schema_name, rec.schema_name);
+      END IF;
       EXECUTE IMMEDIATE FORMAT("""
         CREATE OR REPLACE TABLE `%s.gkm_scv_change_audit` (
           scv_id               STRING,

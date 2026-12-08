@@ -16,12 +16,17 @@ The procedures that read these tables each check that their tables *exist*, and 
 
 | Procedure | `diff_*` tables it requires | When one is missing |
 | --- | --- | --- |
-| `gkm_scv_changed` | `clinical_assertion`, `trait`, `trait_set`, `trait_mapping`, `clinical_assertion_trait`, `clinical_assertion_trait_set`, `rcv_mapping`, `submitter` | every SCV counts as changed |
+| `gkm_scv_changed` | `clinical_assertion`, `trait`, `trait_set`, `trait_mapping`, `clinical_assertion_trait`, `clinical_assertion_trait_set`, `rcv_mapping`, `submitter` | every SCV counts as changed, and every SCV gone since the baseline as removed |
 | `gkm_rcvvcv_changed` | `rcv_mapping`, `rcv_accession`, `variation_archive` | every RCV and VCV counts as impacted |
 | `gkm_catvar_build` | `variation`, `clinical_assertion`, `clinical_assertion_variation`, `gene_association` | full build |
 
 `variation_identity` no longer reads them ([ADR 0016](0016-variation-identity-full-rebuild.md)). No procedure checks
 for `diff_gene`.
+
+`gkm_scv_condition` and `gkm_scv_statement` check only `diff_clinical_assertion`, `diff_trait` and `diff_trait_set`,
+plus the two sets `gkm_scv_changed` writes. So when another of its tables is missing they still run incrementally,
+recomputing every SCV and dropping the removed ones. Until this decision, `gkm_scv_changed` marked nothing as removed in
+that case, so SCVs deleted that week were carried forward from the baseline; it now marks them.
 
 So a missing diff table is safe. Two gaps remain:
 
