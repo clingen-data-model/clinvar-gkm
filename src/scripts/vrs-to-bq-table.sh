@@ -66,6 +66,9 @@ GCLOUD_JOB_REGION='us-east1'
 TABLE_ID='gkm_vrs'
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCHEMA_FILE_PATH="${SCRIPT_DIR}/../../schemas/vrs_output_2_0_1.schema.json"
+# The gkm_vrs load skips up to this many unparseable rows (bq load --max_bad_records);
+# check_gkm_vrs_coverage allows the same number of missing variations.
+MAX_BAD_RECORDS=2
 
 # NOTE: gkm_catvar, gkm_scv_condition, gkm_scv_statement, and the four rcv/vcv procs
 # (gkm_rcv, gkm_rcv_statement, gkm_vcv, gkm_vcv_statement) are all called via their
@@ -101,6 +104,30 @@ generate_dataset_id() {
   fi
 }
 
+# check_gkm_vrs_coverage <dataset_id> <description> <rows_sql>
+# Fails unless <rows_sql> (a query returning one variation_id per row) holds each of the
+# release's variation_identity variation_ids exactly once, allowing up to MAX_BAD_RECORDS
+# missing (rows the load skipped). Run before writing gkm_vrs, so a translation of only the
+# changed variations can never replace the whole table (clinvar-ingest #317 item 5).
+check_gkm_vrs_coverage() {
+  local dataset_id=$1 description=$2 rows_sql=$3 result missing extra dup
+  result=$(bq --project_id="$PROJECT_ID" query --use_legacy_sql=false --format=csv --quiet \
+    "WITH v AS (SELECT DISTINCT variation_id FROM \`${dataset_id}.variation_identity\`),
+          t AS (SELECT variation_id, COUNT(*) AS n FROM (${rows_sql}) GROUP BY variation_id)
+     SELECT FORMAT('%d,%d,%d', COUNTIF(t.variation_id IS NULL), COUNTIF(v.variation_id IS NULL), COUNTIF(t.n > 1))
+     FROM v FULL JOIN t ON t.variation_id = v.variation_id" | tail -n 1 | tr -d '[:space:]"') || return 1
+  # bq's CSV output quotes the value ("0,0,0") because it holds commas; the tr above drops the quotes.
+  IFS=, read -r missing extra dup <<<"$result"
+  if ! [[ "$missing" =~ ^[0-9]+$ && "$extra" =~ ^[0-9]+$ && "$dup" =~ ^[0-9]+$ ]] \
+      || (( missing > MAX_BAD_RECORDS || extra > 0 || dup > 0 )); then
+    echo "❌ ${description} does not cover ${dataset_id}.variation_identity:" \
+      "${missing:-?} variations missing (up to ${MAX_BAD_RECORDS} allowed), ${extra:-?} not in it, ${dup:-?} duplicated." >&2
+    echo "   gkm_vrs was not changed; the staging table is kept for inspection." >&2
+    return 1
+  fi
+  echo "  - Coverage: ${description} covers variation_identity (${missing} missing)"
+}
+
 load_vrs_data() {
   local release_date=$1
   local dataset_id; dataset_id=$(generate_dataset_id "$release_date")
@@ -121,7 +148,7 @@ load_vrs_data() {
   # data, not from a flag, so a full extract + incremental flag (or vice-versa)
   # cannot corrupt gkm_vrs.
   echo "  - Loading vi-final into staging ${staging}..."
-  if ! bq --project_id="$PROJECT_ID" load --source_format=NEWLINE_DELIMITED_JSON --schema="$SCHEMA_FILE_PATH" --max_bad_records=2 --ignore_unknown_values --replace "$staging" "$gcs_json_path"; then
+  if ! bq --project_id="$PROJECT_ID" load --source_format=NEWLINE_DELIMITED_JSON --schema="$SCHEMA_FILE_PATH" --max_bad_records="$MAX_BAD_RECORDS" --ignore_unknown_values --replace "$staging" "$gcs_json_path"; then
     echo "❌ staging load failed."; return 1;
   fi
 
@@ -149,6 +176,12 @@ load_vrs_data() {
   # changed subset). Otherwise a full replace from staging.
   if [[ "$INCREMENTAL" == "true" && -n "$base_dataset" && "$base_has_vrs" == "true" && "$changed_n" != "-1" && "$staging_n" == "$changed_n" ]]; then
     echo "  - Incremental: carry forward ${base_dataset}.${TABLE_ID} + merge ${staging_n} changed rows"
+    check_gkm_vrs_coverage "$dataset_id" "The baseline ${base_dataset}.${TABLE_ID} merged with this release's changes" \
+      "SELECT \`in\`.variation_id FROM \`${base_dataset}.${TABLE_ID}\`
+         WHERE \`in\`.variation_id NOT IN (
+           SELECT variation_id FROM \`${dataset_id}.variation_vrs_changed\`
+           UNION DISTINCT SELECT variation_id FROM \`${dataset_id}.variation_vrs_removed\`)
+       UNION ALL SELECT \`in\`.variation_id FROM \`${staging}\`" || return 1
     # Seed the new gkm_vrs from the baseline. Prefer a lightweight CLONE, but BigQuery caps
     # clone/snapshot chains at depth 3, and the incremental seed clones the prior release
     # every week, so the chain fills roughly every 3 releases. On that specific error, fall
@@ -186,6 +219,8 @@ load_vrs_data() {
   # Full replace: gkm_vrs = staging (staging is the whole table, or no usable
   # baseline / mismatch was detected).
   echo "  - Full replace (INCREMENTAL=${INCREMENTAL}, baseline gkm_vrs=${base_has_vrs}, staging=${staging_n}, changed=${changed_n})"
+  check_gkm_vrs_coverage "$dataset_id" "The staged translation ${staging}" \
+    "SELECT \`in\`.variation_id FROM \`${staging}\`" || return 1
   if bq --project_id="$PROJECT_ID" query --use_legacy_sql=false --quiet \
     "CREATE OR REPLACE TABLE \`${dataset_id}.${TABLE_ID}\` CLONE \`${staging}\`; DROP TABLE \`${staging}\`;"; then
     echo "✅ BigQuery full gkm_vrs load succeeded."; return 0;
