@@ -139,7 +139,7 @@ Converts the structured records from `gkm_catvar_pre` into JSON format using `TO
 
 - **UDFs**: `clinvar_ingest.normalizeAndKeyById`, `clinvar_ingest.schema_on`
 - **Source Tables**: `gkm_vrs`, `variation_loc`, `variation_hgvs`, `variation_identity`, `variation_xref`, `gene_association`, `gene`
-- **Upstream Procedures**: `variation_identity` (or `variation_identity_incremental`), VRS Python processing
+- **Upstream Procedures**: `variation_identity` (full rebuild, run by clinvar-ingest), VRS Python processing
 - **Downstream Consumers**: `gkm_scv_statement_proc`, export pipeline
 
 ---

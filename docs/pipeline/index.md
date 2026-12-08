@@ -28,7 +28,7 @@ case-level and functional evidence in `clinical_assertion_observation` (`Sample`
 
 <iframe src="../assets/diagrams/clinvar-ingest-erd.html" style="width:100%; height:1340px; border:1px solid rgba(128,128,128,.25); border-radius:6px;" title="ClinVar ingest model: the tables clinvar-ingest builds from the ClinVar XML" loading="lazy"></iframe>
 
-The two most expensive stages — [Variation Identity](variation-identity/index.md) and [VRS Processing](vrs-processing.md) — run **incrementally**: they recompute only the variations that changed since the prior release and carry the rest forward, driven by the release-to-release diff (`dataset_diff_on`). Both run in the [clinvar-ingest](https://github.com/clingen-data-model/clinvar-ingest) pipeline (v2.7.0 and later), which calls this repository's `dataset_diff_on`, `variation_identity` and `variation_vrs_changed` procedures; this project's release starts after them, at the check of the VRS translation (see [Single-command run](#single-command-run)).
+[Variation Identity](variation-identity/index.md) is rebuilt in full for every release ([ADR 0016](../decisions/0016-variation-identity-full-rebuild.md)). [VRS Processing](vrs-processing.md), the most expensive stage, runs **incrementally**: only the variations whose `variation_identity` row changed since the prior release are translated, and the rest of `gkm_vrs` is carried forward. Both run in the [clinvar-ingest](https://github.com/clingen-data-model/clinvar-ingest) pipeline (v2.7.0 and later), which calls this repository's `dataset_diff_on`, `variation_identity` and `variation_vrs_changed` procedures; this project's release starts after them, at the check of the VRS translation (see [Single-command run](#single-command-run)).
 
 ## Pipeline Steps
 
@@ -36,7 +36,7 @@ The pipeline executes in the following order. Each step is a BigQuery stored pro
 
 ```
 ┌──────────────────────────────┐
-│ 1. Variation Identity        │  variation_identity[_incremental]
+│ 1. Variation Identity        │  variation_identity (full)
 │    Extract & normalize       │  → variation_identity table
 │    variant data              │  (run by clinvar-ingest)
 └──────────────┬───────────────┘
@@ -131,7 +131,7 @@ This section is for maintainers who run releases; readers of the data can skip i
     `clingen-dev`, write access to its BigQuery datasets and to `gs://clinvar-gkm`, the right to execute its Cloud
     Run jobs, the `r2` AWS profile, the Cloudflare purge credentials, `venv/3.12` with `orjson`, and uv.
 
-The clinvar-ingest pipeline (v2.7.0 and later) runs everything up to the VRS translation for every release: it ingests the XML, runs `dataset_diff_on` and `variation_identity_incremental`, exports the changed variations to `vi.jsonl.gz`, and translates them with its `clinvar-ingest-vrsify` Cloud Run job. This project's release starts after that. The `run-release.sh` orchestrator chains four steps: a check that the upstream translation is complete and belongs to the current export (`check-cloud-vrsify.sh`), the transform/load/procedures step (`vrs-to-bq-table.sh`), the export/publish step (`release-gkm.sh`, `release-gkm-delta.sh`), and the Parquet step (`release-gkm-parquet.sh`), which builds the latest Parquet set from the published weekly full with [gkm-bundle-parquet](https://github.com/clingen-data-model/gkm-bundle-parquet) ([PyPI](https://pypi.org/project/gkm-bundle-parquet/2.0.0/), pinned to 2.0.0):
+The clinvar-ingest pipeline (v2.7.0 and later) runs everything up to the VRS translation for every release: it ingests the XML, runs `dataset_diff_on` and the full `variation_identity` build, exports the changed variations to `vi.jsonl.gz`, and translates them with its `clinvar-ingest-vrsify` Cloud Run job. This project's release starts after that. The `run-release.sh` orchestrator chains four steps: a check that the upstream translation is complete and belongs to the current export (`check-cloud-vrsify.sh`), the transform/load/procedures step (`vrs-to-bq-table.sh`), the export/publish step (`release-gkm.sh`, `release-gkm-delta.sh`), and the Parquet step (`release-gkm-parquet.sh`), which builds the latest Parquet set from the published weekly full with [gkm-bundle-parquet](https://github.com/clingen-data-model/gkm-bundle-parquet) ([PyPI](https://pypi.org/project/gkm-bundle-parquet/2.0.0/), pinned to 2.0.0):
 
 ```text
 ./src/scripts/run-release.sh <yyyy-mm-dd> --full-procs # all four steps, the gkm procs full (the weekly mode after 1.1.0)
@@ -160,13 +160,11 @@ The individual stages are documented below.
 
 ### Step 1: Variation Identity
 
-Run by clinvar-ingest, not by this project's release. clinvar-ingest calls the incremental build for every release; the procedures (`dataset_diff_on`, `variation_identity`, `variation_vrs_changed`) still live in `src/procedures/` here (see [Incremental Rebuild](variation-identity/index.md#incremental-rebuild)). By hand, from the BigQuery console, with `<release-date>` the release to build (`YYYY-MM-DD`):
+Run by clinvar-ingest, not by this project's release. clinvar-ingest runs `dataset_diff_on` and then the full `variation_identity` build for every release; the procedures (`dataset_diff_on`, `variation_identity`, `variation_vrs_changed`) still live in `src/procedures/` here (see [Why the pipeline runs the full rebuild](variation-identity/index.md#why-the-pipeline-runs-the-full-rebuild)). By hand, from the BigQuery console, with `<release-date>` the release to build (`YYYY-MM-DD`):
 
 ```text
--- what clinvar-ingest runs: recompute only changed variations, carry the rest forward
-CALL `clinvar_ingest.variation_identity_incremental`(DATE '<release-date>', FALSE);
-
--- full rebuild: first release, or after a variation_identity transform change
+-- what clinvar-ingest runs: the release's diff_* tables, then the full rebuild
+CALL `clinvar_ingest.dataset_diff_on`(DATE '<release-date>');
 CALL `clinvar_ingest.variation_identity`(DATE '<release-date>', FALSE);
 ```
 

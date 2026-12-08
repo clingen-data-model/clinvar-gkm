@@ -5,14 +5,14 @@
 The `clinvar_ingest.variation_identity` stored procedure extracts and normalizes variant identity information from ClinVar release data. Its goal is to determine, for each ClinVar variation, the single best expression (SPDI, HGVS, or gnomAD format) that can be used to resolve the variant into a GA4GH VRS (Variation Representation Specification) identifier.
 
 !!! note "Run by clinvar-ingest"
-    From clinvar-ingest pipeline v2.7.0, the [clinvar-ingest](https://github.com/clingen-data-model/clinvar-ingest) stored procedures job calls `dataset_diff_on`, `variation_identity_incremental` and `variation_vrs_changed` for every release and exports the changed rows for VRS translation. This project's release (`run-release.sh`) does not run them; it starts at the check of the translation (see [VRS Processing](../vrs-processing.md#checking-the-cloud-output)). The procedures still live in this repository's `src/procedures/`; moving them to clinvar-ingest is a planned follow-up.
+    From clinvar-ingest pipeline v2.7.0, the [clinvar-ingest](https://github.com/clingen-data-model/clinvar-ingest) stored procedures job calls `dataset_diff_on`, `variation_identity` and `variation_vrs_changed` for every release and exports the changed rows for VRS translation. This project's release (`run-release.sh`) does not run them; it starts at the check of the translation (see [VRS Processing](../vrs-processing.md#checking-the-cloud-output)). The procedures still live in this repository's `src/procedures/`; moving them to clinvar-ingest is a planned follow-up.
 
 The procedure accepts a single parameter — `on_date DATE` — which identifies the ClinVar release schema to process.
 
 Two entry points share the same logic (BigQuery has no default parameters or overloading, so the mode is exposed as separate wrappers over an internal `variation_identity_build(on_date, debug, incremental)`):
 
-- `variation_identity(on_date, debug)` — **full rebuild**. Re-parses every variation. Always correct; use for the first release, after a transform change, or when a baseline is unavailable.
-- `variation_identity_incremental(on_date, debug)` — **incremental rebuild**. Re-parses only the variations changed since the prior release and carries the rest forward. See [Incremental Rebuild](#incremental-rebuild).
+- `variation_identity(on_date, debug)` — **full rebuild**. Re-parses every variation. This is the build clinvar-ingest runs for every release ([ADR 0016](../../decisions/0016-variation-identity-full-rebuild.md)).
+- `variation_identity_incremental(on_date, debug)` — **incremental rebuild**. Re-parses only the variations changed since the prior release and carries the rest forward. The pipeline no longer calls it; see [Incremental Rebuild](#incremental-rebuild).
 
 ---
 
@@ -138,9 +138,21 @@ See [Variation Identity](variation-identity.md) for full field documentation.
 
 ---
 
+## Why the pipeline runs the full rebuild
+
+clinvar-ingest runs the full `variation_identity` for every release ([ADR 0016](../../decisions/0016-variation-identity-full-rebuild.md)). The incremental build copies the prior release's rows forward, and nothing checks that the same version of the transform produced them. The transform is this procedure plus the `parse*` and `deriveHGVS` UDFs, which are maintained in [clinvar-ingest-bq-tools](https://github.com/clingen-data-model/clinvar-ingest-bq-tools). After a change to any of them, the carried-forward rows keep the old output. They also match the prior release exactly, so `variation_vrs_changed` never exports them for translation again.
+
+The full rebuild costs about one more minute, 5.5 slot-hours and 0.06 TiB per release. In return:
+
+- A transform change takes effect on the next release with no manual step, and every variation whose row it changes is exported and translated again.
+- The changed set that [VRS Processing](../vrs-processing.md) translates comes from comparing two fully built tables, so it does not depend on the `diff_*` tables being right.
+
 ## Incremental Rebuild
 
-`variation_identity_incremental` produces the same four output tables as a full rebuild, but re-runs the heavy per-variation content parsing (`parseSequenceLocations`, `parseHGVS`, `parseXRefs`, SPDI) only for the variations that changed since the prior release. On a typical weekly release this is roughly 0.4% of variations, cutting execution cost by **~7.5× slot-time** and **~2.1× bytes** while producing output that is byte-for-byte identical to a full rebuild (0 canonical diffs across all four tables).
+!!! note "Not used by the pipeline"
+    This section describes `variation_identity_incremental`, which is still deployed but which no pipeline step calls (see [above](#why-the-pipeline-runs-the-full-rebuild)).
+
+`variation_identity_incremental` produces the same four output tables as a full rebuild, but re-runs the heavy per-variation content parsing (`parseSequenceLocations`, `parseHGVS`, `parseXRefs`, SPDI) only for the variations that changed since the prior release. On a typical weekly release this is roughly 0.4% of variations, cutting execution cost by **~7.5× slot-time** and **~2.1× bytes**. Output is byte-for-byte identical to a full rebuild only while the transform is unchanged: on 2026-12-08, six weekly incremental builds after the 2026-10-18 ordering change, 6,033 `variation_hgvs` rows still held their `expr` arrays in the old order.
 
 ### How it works
 
@@ -158,9 +170,7 @@ See [Variation Identity](variation-identity.md) for full field documentation.
 Carry-forward assumes the prior release was built by the **same** `variation_identity` transform.
 
 !!! warning "Reseed after a transform change"
-    After any change to the `variation_identity` procedure, run the full `variation_identity` once on the next release to reseed the baseline, then resume `variation_identity_incremental`. The fallback guard checks that prerequisites *exist*, not that the transform is unchanged — that assertion is the operator's. clinvar-ingest calls only the incremental build, and this project's release runs neither, so a reseed is a manual BigQuery call, coordinated with clinvar-ingest.
-
-Producing `variation_identity` incrementally also yields the clean changed-variation set that the [VRS Processing](../vrs-processing.md) step consumes to shrink the expensive vrs-python payload.
+    If you use `variation_identity_incremental`, run the full `variation_identity` once after any change to the procedure or its UDFs to reseed the baseline. The fallback guard checks that prerequisites *exist*, not that the transform is unchanged.
 
 ---
 
@@ -168,6 +178,6 @@ Producing `variation_identity` incrementally also yields the clean changed-varia
 
 - **UDFs**: `clinvar_ingest.parseAttributeSet`, `clinvar_ingest.parseSequenceLocations`, `clinvar_ingest.deriveHGVS`, `clinvar_ingest.parseHGVS`, `clinvar_ingest.parseXRefs`, `clinvar_ingest.schema_on`
 - **Source Tables**: `variation`, `clinical_assertion_variation`, `clinical_assertion`
-- **Incremental drivers** (incremental mode only): `diff_variation`, `diff_clinical_assertion`, `diff_clinical_assertion_variation` (from `dataset_diff_on`), plus the prior release's `variation_identity` / `variation_loc` / `variation_hgvs` / `variation_xref` as the carry-forward baseline
+- **Incremental drivers** (`variation_identity_incremental` only, not used by the pipeline): `diff_variation`, `diff_clinical_assertion`, `diff_clinical_assertion_variation` (from `dataset_diff_on`), plus the prior release's `variation_identity` / `variation_loc` / `variation_hgvs` / `variation_xref` as the carry-forward baseline
 - **Called by**: the clinvar-ingest stored procedures job (pipeline v2.7.0+), not by `run-release.sh`
 - **Downstream Consumers**: the clinvar-ingest `variation_identity` export and VRS translation, `gkm_catvar_proc`

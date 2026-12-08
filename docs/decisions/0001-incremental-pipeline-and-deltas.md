@@ -3,6 +3,9 @@
 - **Status:** Accepted
 - **Date:** 2026-08-09
 - **Spec:** `superpowers/specs/2026-08-06-incremental-gks-downstream-and-deltas-design.md`
+- **Amended:** 2026-12-08 by [ADR 0016](0016-variation-identity-full-rebuild.md): variation identity is rebuilt in
+  full for every release. Its carry-forward is no longer used, and the `gkm_pipeline_version` gate never covered it.
+  VRS translation stays incremental.
 
 ## Context
 

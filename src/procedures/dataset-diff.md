@@ -15,7 +15,7 @@ snapshot's own dataset** (e.g. `clinvar_2026_07_20_v2_5_0.diff_clinical_assertio
 |------|---------|
 | `dataset-diff-func.sql` | JS UDFs `canonicalize_json`, `json_changed_keys` in `clinvar_ingest` |
 | `dataset-diff-proc.sql` | `clinvar_ingest.dataset_diff` — the generic engine (one table) |
-| `dataset-diff-required-proc.sql` | `clinvar_ingest.dataset_diff_required` — driver over the ClinVar tables the incremental build consumes |
+| `dataset-diff-required-proc.sql` | `clinvar_ingest.dataset_diff_required` — driver over the ClinVar tables the incremental `gkm_*` procedures consume |
 
 These procedures are deployed manually (like the other `src/procedures/` procs),
 into the `clinvar_ingest` dataset in `clingen-dev`. Deploy the UDFs first, then
@@ -121,4 +121,10 @@ with an empty key (the whole non-ignored row is the identity) and `use_distinct
 
 The driver isolates each table (`BEGIN … EXCEPTION WHEN ERROR`), so a missing
 table or per-table failure emits a `SKIPPED <table>: <message>` warning and the
-run continues with the rest.
+run continues with the rest. The run still reports success, and nothing reads the
+warning. Each consumer checks that its `diff_*` tables exist and builds in full
+when one is missing: `gkm_scv_changed` (eight tables), `gkm_rcvvcv_changed`
+(three) and `gkm_catvar` (four). A table left over from an earlier run of the same
+release passes that check. [ADR 0017](../../docs/decisions/0017-diff-failures-visible-never-stale.md)
+covers both gaps (accepted; the change below is not yet deployed). `variation_identity` no longer reads the `diff_*`
+tables: clinvar-ingest runs its full rebuild ([ADR 0016](../../docs/decisions/0016-variation-identity-full-rebuild.md)).

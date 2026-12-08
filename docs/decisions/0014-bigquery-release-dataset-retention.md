@@ -43,7 +43,9 @@ the record of a release. We need a rule for which tables to keep, and why.
     - `gkm_change_log` compares the new `gkm_dict_*` with the baseline's.
     - The delta oracle (`oracle-delta-reconstruction.sh`) rebuilds the new release from the baseline's `gkm_dict_*`.
     - `vrs-to-bq-table.sh` seeds `gkm_vrs` by cloning the baseline's.
-    - `variation_identity_incremental` (run by clinvar-ingest) copies the baseline's `variation_*` tables forward.
+    - `variation_vrs_changed` (run by clinvar-ingest) compares the new `variation_identity` with the baseline's. The
+      baseline's `variation_loc`, `_hgvs` and `_xref` are no longer read: clinvar-ingest rebuilds `variation_identity`
+      in full ([ADR 0016](0016-variation-identity-full-rebuild.md)).
     - The procedures' incremental wrappers carry the baseline's `gkm_*` tables forward. Weekly runs use
       `--full-procs` from 1.1.0, so today only the first four apply.
 
