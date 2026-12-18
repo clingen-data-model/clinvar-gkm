@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClinVar in GKM</title>
+<style>
+/* ---- ClinGen brand tokens (shared with the Strict Profiles deck; light only) ---- */
+:root {
+  --blue: #19448d; --primary: #166894; --navy: #163760; --teal: #0fadb0; --sky: #7cc7e8;
+  --purple: #8d5bb0; --purple-deep: #6c3f8f; --green: #3e8e7e; --gold: #b8862f; --red: #c0392b;
+  --grey: #6b7580; --ink: #1b2430; --muted: #5b6572; --rule-line: #c9d3dd;
+  --blue-tint: #e6eef8; --teal-tint: #def4f4; --purple-tint: #f1eaf6; --gold-tint: #f8f0df; --red-tint: #f8e3e0;
+  --green-tint: #e2f1ec; --white: #ffffff;
+  --vrs: #2c6fb5; --catvrs: #3e8e7e; --vaspec: #8d5bb0; --core: #b8862f;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+}
+
+/* ---- Slide chrome ---- */
+* { box-sizing: border-box; }
+.slide { background: var(--white); color: var(--ink); font-family: var(--sans); }
+:where(.slide p, .slide h1, .slide h2, .slide h3, .slide ul, .slide ol) { margin: 0; }
+.slide a { color: var(--primary); text-decoration: none; }
+.topbar { position: absolute; left: 0; top: 0; width: 1920px; height: 16px; background: var(--blue); }
+.topbar::after { content: ""; position: absolute; left: 0; bottom: -6px; width: 1920px; height: 6px; background: var(--teal); }
+.footbar { position: absolute; left: 0; bottom: 0; width: 1920px; height: 54px; background: var(--blue); color: var(--white); }
+.footbar .pg { position: absolute; left: 96px; top: 14px; font-size: 24px; }
+.footbar .pg::before { content: counter(page); }
+.footbar .sec { position: absolute; left: 190px; top: 15px; font-size: 22px; letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.footbar .url { position: absolute; right: 58px; top: 11px; font-size: 27px; font-weight: 700; }
+.logo { position: absolute; left: 1700px; top: 44px; width: 150px; height: 117px;
+  background: url(../images/clingen-logo.svg) no-repeat center / contain; }
+.title { position: absolute; left: 80px; bottom: 905px; width: 1560px; font-size: 50px; line-height: 1.13;
+  font-weight: 700; color: var(--blue); }
+.rule { position: absolute; left: 94px; top: 185px; width: 1560px; height: 4px; background: var(--blue); }
+.body { position: absolute; left: 96px; width: 1728px; top: 222px; height: 786px; display: flex;
+  flex-direction: column; gap: 28px; }
+
+/* ---- Text ---- */
+.sub { font-size: 33px; line-height: 1.25; color: var(--ink); }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+.cols.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.cols.c4 { grid-template-columns: repeat(4, 1fr); gap: 32px; }
+.split { display: grid; grid-template-columns: 900px 1fr; gap: 56px; align-items: start; }
+.split.even { grid-template-columns: 1fr 1fr; }
+.split.wide { grid-template-columns: 1050px 1fr; }
+h3.h { font-size: 40px; line-height: 1.1; font-weight: 700; color: var(--blue); margin-bottom: 14px; }
+h3.h.sm { font-size: 33px; }
+ul.b { list-style: none; padding: 0; font-size: 32px; line-height: 1.2; }
+ul.b li { position: relative; padding-left: 34px; margin: 0 0 14px; }
+ul.b li::before { content: ""; position: absolute; left: 4px; top: 14px; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--teal); }
+ul.b.sm { font-size: 28px; }
+ul.b.sm li::before { top: 11px; }
+ul.b.xs { font-size: 25px; }
+ul.b.xs li { margin-bottom: 9px; }
+ul.b.xs li::before { top: 10px; width: 10px; height: 10px; }
+.stack > * + * { margin-top: 26px; }
+.ann { font-size: 23px; line-height: 1.2; font-weight: 700; color: var(--muted); }
+.note { font-size: 22px; line-height: 1.3; color: var(--muted); }
+.cas { font-size: 18px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+code, .m { font-family: var(--mono); font-size: .9em; }
+.ink { color: var(--ink); }
+.hl { color: var(--primary); font-weight: 700; }
+
+/* ---- Pills and connector rows ---- */
+.prow { position: relative; display: flex; justify-content: space-between; align-items: flex-start; }
+.prow::before { content: ""; position: absolute; left: 60px; right: 60px; top: 48px; height: 7px; margin-top: -3.5px;
+  background: var(--rule-line); }
+.pcol { position: relative; display: flex; flex-direction: column; align-items: center; gap: 14px; width: 300px; }
+.pcol .ann { text-align: center; }
+.pill { position: relative; min-width: 240px; height: 96px; padding: 0 30px; border-radius: 999px; display: flex;
+  flex-direction: column; justify-content: center; align-items: center; text-align: center; color: var(--white);
+  background: var(--blue); font-weight: 700; white-space: nowrap; }
+.pill .eb { font-size: 21px; line-height: 1.1; letter-spacing: .05em; opacity: .9; }
+.pill .nm { font-size: 28px; line-height: 1.15; }
+.pill.teal { background: var(--teal); color: var(--ink); }
+.pill.primary { background: var(--primary); }
+.pill.purple { background: var(--purple-deep); }
+.pill.green { background: var(--green); }
+.pill.gold { background: var(--gold); }
+.pill.grey { background: var(--grey); }
+.pill.ink { background: var(--ink); }
+.pill.small { height: 70px; min-width: 180px; padding: 0 26px; }
+.pill.small .nm { font-size: 25px; }
+
+/* ---- Callout bands ---- */
+.band { min-height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 14px;
+  background: var(--blue-tint); color: var(--blue); font-size: 26px; font-weight: 700; padding: 8px 40px; text-align: center; }
+.band.t { background: var(--teal-tint); color: #0b6b6d; }
+.band.p { background: var(--purple-tint); color: var(--purple-deep); }
+.band a { text-decoration: underline; text-underline-offset: 5px; }
+
+/* ---- Cards ---- */
+.card { border: 2px solid var(--rule-line); border-radius: 18px; padding: 24px 28px; background: var(--white); }
+.card.b { border-color: var(--blue); }
+.card.t { border-color: var(--teal); background: var(--teal-tint); }
+.card.p { border-color: var(--purple); background: var(--purple-tint); }
+.card .k { font-size: 21px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); margin-bottom: 8px; }
+.card h4 { margin: 0 0 10px; font-size: 32px; line-height: 1.15; color: var(--blue); }
+.card p { font-size: 26px; line-height: 1.3; }
+.num { font-size: 64px; font-weight: 700; color: var(--teal); line-height: 1; }
+
+/* ---- Code panel ---- */
+.lbl { display: inline-block; border-radius: 999px; padding: 7px 20px; font-size: 21px; font-weight: 700;
+  letter-spacing: .04em; color: var(--white); background: var(--grey); margin-bottom: 12px; }
+.lbl.blue { background: var(--blue); }
+.lbl.teal { background: var(--teal); color: var(--ink); }
+.lbl.purple { background: var(--purple-deep); }
+pre.code { margin: 0; background: var(--ink); color: #eef2f6; border-radius: 16px; padding: 24px 30px;
+  font-family: var(--mono); font-size: 22px; line-height: 1.42; white-space: pre; overflow: hidden;
+  font-variant-ligatures: none; }
+pre.code.one { padding: 18px 30px; }
+pre.code a { color: inherit; text-decoration: underline; text-decoration-color: var(--sky); text-underline-offset: 5px; }
+pre.code.sm { font-size: 19px; }
+pre.code .k { color: var(--sky); }
+pre.code .s { color: #b9e0a5; }
+pre.code .n { color: #f6c177; }
+pre.code .o { color: #f6c177; }
+pre.code .c { color: #98a6b5; }
+pre.code .x { color: #ff9e8f; font-weight: 700; }
+
+/* ---- "See example" buttons ---- */
+.seeex { font: 700 21px/1 var(--sans); color: var(--primary); background: var(--white); border: 2px solid var(--primary);
+  border-radius: 999px; padding: 9px 20px; cursor: pointer; letter-spacing: .02em; white-space: nowrap; }
+.seeex::before { content: "{ } "; font-family: var(--mono); }
+.seeex.erd::before { content: "▦ "; }
+.seeex:hover { background: var(--primary); color: var(--white); }
+.exrow { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+
+/* ---- Stats ---- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 36px; }
+.stat .n { font-size: 76px; line-height: 1; font-weight: 700; color: var(--blue); }
+.stat .l { font-size: 25px; line-height: 1.2; color: var(--muted); font-weight: 700; margin-top: 10px; }
+
+/* ---- Tables ---- */
+table.t { border-collapse: collapse; width: 100%; font-size: 27px; line-height: 1.2; }
+table.t th { text-align: left; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+  border-bottom: 3px solid var(--blue); padding: 8px 12px; }
+table.t td { border-bottom: 1px solid var(--rule-line); padding: 10px 12px; vertical-align: top; }
+table.t td.r, table.t th.r { text-align: right; font-variant-numeric: tabular-nums; }
+table.t tr.grp td { background: var(--blue-tint); font-weight: 700; color: var(--blue); }
+table.t.sm { font-size: 22px; }
+table.t.sm td { padding: 6px 12px; }
+.chip { display: inline-block; padding: 2px 12px; border-radius: 999px; font-size: .78em; font-weight: 700; white-space: nowrap; }
+.chip.vrs { background: #dfeaf6; color: var(--vrs); }
+.chip.cat { background: var(--green-tint); color: var(--catvrs); }
+.chip.va { background: var(--purple-tint); color: var(--vaspec); }
+.chip.st { background: var(--gold-tint); color: #8a6420; }
+.chip.g { background: var(--blue-tint); color: var(--blue); }
+.chip.s { background: var(--red-tint); color: var(--red); }
+
+/* ---- Anatomy diagram ---- */
+.anat { display: grid; grid-template-columns: 330px 1fr; gap: 0; border: 3px solid var(--purple); border-radius: 18px; overflow: hidden; }
+.anat .hd { grid-column: 1 / -1; background: var(--purple); color: var(--white); font-size: 28px; font-weight: 700; padding: 12px 24px; }
+.anat .f { font-family: var(--mono); font-size: 23px; padding: 9px 20px; border-top: 1px solid var(--rule-line); color: var(--purple-deep); font-weight: 700; }
+.anat .d { font-size: 23px; padding: 9px 20px; border-top: 1px solid var(--rule-line); line-height: 1.22; }
+.anat .d i { color: var(--muted); }
+.anat .f.on, .anat .d.on { background: var(--purple-tint); }
+
+/* ---- Layer ladder ---- */
+.ladder { display: flex; flex-direction: column; gap: 14px; }
+.lrow { display: grid; grid-template-columns: 290px 1fr 220px; gap: 20px; align-items: center; }
+.lrow .lname { font-size: 26px; font-weight: 700; color: var(--blue); line-height: 1.1; }
+.lrow .lname small { display: block; font-size: 19px; color: var(--muted); font-weight: 400; margin-top: 4px; }
+.lrow .lbox { border-radius: 14px; padding: 12px 20px; font-family: var(--mono); font-size: 22px; line-height: 1.35; color: var(--ink); }
+.lrow .lcount { font-size: 30px; font-weight: 700; color: var(--teal); text-align: right; font-variant-numeric: tabular-nums; }
+.lrow .lcount small { display: block; font-size: 18px; color: var(--muted); font-weight: 400; }
+.lb1 { background: var(--blue-tint); border: 2px solid var(--blue); }
+.lb2 { background: var(--gold-tint); border: 2px dashed var(--gold); }
+.lb3 { background: var(--teal-tint); border: 2px solid var(--teal); }
+.lb4 { background: #f4f6f8; border: 2px solid var(--rule-line); }
+.ladder > .lbox { font-size: 27px; line-height: 1.35; }
+.arrowup { text-align: center; color: var(--muted); font-size: 22px; line-height: 1; margin: -4px 0; padding-left: 310px; }
+
+/* ---- Significance groups ---- */
+.sig { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.sg { border-radius: 16px; padding: 16px 22px; }
+.sg .gl { font-size: 24px; font-weight: 700; }
+.sg .gn { font-size: 46px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.sg .gs { font-size: 20px; color: var(--muted); line-height: 1.25; margin-top: 4px; }
+.sg.p { background: var(--red-tint); } .sg.p .gl, .sg.p .gn { color: var(--red); }
+.sg.v { background: var(--gold-tint); } .sg.v .gl, .sg.v .gn { color: #8a6420; }
+.sg.bn { background: var(--green-tint); } .sg.bn .gl, .sg.bn .gn { color: var(--green); }
+
+/* ---- Adoption table ---- */
+table.adopt td:first-child { font-weight: 700; color: var(--blue); white-space: nowrap; }
+table.adopt td.when { color: var(--muted); white-space: nowrap; font-size: .92em; }
+
+/* ---- Ladder of next steps ---- */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; align-items: end; }
+.step { border-radius: 18px; padding: 22px 24px; color: var(--white); }
+.step .sn { font-size: 22px; font-weight: 700; letter-spacing: .08em; opacity: .85; }
+.step h4 { margin: 6px 0 10px; font-size: 32px; line-height: 1.15; }
+.step p { font-size: 23px; line-height: 1.3; }
+.step.s1 { background: #4b8fb6; min-height: 250px; }
+.step.s2 { background: var(--primary); min-height: 300px; }
+.step.s3 { background: var(--navy); min-height: 350px; }
+.step.s4 { background: var(--blue); min-height: 400px; border: 5px solid var(--teal); }
+.q { font-size: 30px; line-height: 1.25; display: grid; grid-template-columns: 56px 1fr; gap: 0 8px; }
+.q .qn { font-size: 44px; font-weight: 700; color: var(--teal); line-height: 1; }
+.q + .q { margin-top: 18px; }
+
+/* ---- ERD on slide ---- */
+.erdwrap { position: relative; width: 1000px; height: 763px; border: 2px solid var(--rule-line); border-radius: 12px; overflow: hidden; background: #fff; }
+.erdwrap iframe { position: absolute; left: 0; top: 0; width: 1740px; height: 1328px; border: 0; transform: scale(.574); transform-origin: 0 0; pointer-events: none; }
+.erdwrap .erdhit { position: absolute; inset: 0; cursor: zoom-in; background: transparent; border: 0; }
+
+/* ---- Cover ---- */
+.cover { background: linear-gradient(135deg, #ffffff 0%, #ffffff 58%, var(--teal-tint) 100%); }
+.cover .band-l { position: absolute; left: 0; top: 0; width: 28px; height: 1080px; background: var(--blue); }
+.cover .band-l::after { content: ""; position: absolute; left: 28px; top: 0; width: 10px; height: 1080px; background: var(--teal); }
+.cover .clogo { position: absolute; left: 144px; top: 110px; width: 230px; height: 180px; background: url(../images/clingen-logo.svg) no-repeat left center / contain; }
+.cover .eyebrow { position: absolute; left: 144px; top: 340px; font-size: 30px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--primary); }
+.cover .ct { position: absolute; left: 144px; top: 395px; width: 1640px; font-size: 92px; line-height: 1.04;
+  font-weight: 700; color: var(--blue); }
+.cover .cs { position: absolute; left: 144px; top: 615px; width: 1400px; font-size: 37px; line-height: 1.25; color: var(--grey); }
+.cover .who { position: absolute; left: 144px; top: 790px; font-size: 31px; line-height: 1.38; color: var(--ink); }
+.cover .who b { color: var(--blue); }
+.cover .tri { position: absolute; right: 120px; top: 150px; display: flex; flex-direction: column; gap: 18px; align-items: flex-end; }
+
+/* ---- Viewer chrome ---- */
+:root { --bg: #e9edf1; --panel: #f6f8fa; --box: #ffffff; --line: #c9d3dd; --accent: var(--blue); --ink-soft: var(--muted);
+  --shadow: 0 8px 30px rgba(20,28,40,.14); }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; font-family: var(--sans); }
+body { counter-reset: page; }
+.slide { counter-increment: page; }
+#viewport { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--scale, 1)); transform-origin: center center; }
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .35s ease;
+  box-shadow: var(--shadow); overflow: hidden; }
+.slide.active { opacity: 1; visibility: visible; }
+@media (prefers-reduced-motion: reduce) { .slide { transition: none; } }
+#prog { position: fixed; left: 0; top: 0; height: 4px; width: 100%; z-index: 30; }
+#prog > i { display: block; height: 100%; width: 0; background: var(--teal); transition: width .3s ease; }
+#counter { position: fixed; right: 16px; bottom: 12px; font-size: 13px; color: var(--ink-soft);
+  font-family: ui-monospace, monospace; z-index: 30; background: var(--box);
+  padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); }
+#navbtns { position: fixed; right: 16px; bottom: 44px; display: flex; gap: 6px; z-index: 30; }
+.cbtn { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--box);
+  color: var(--ink); font-size: 16px; cursor: pointer; display: grid; place-items: center; }
+.cbtn:hover { border-color: var(--accent); color: var(--accent); }
+#toolbar { position: fixed; right: 16px; top: 12px; display: flex; gap: 6px; z-index: 30; }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: auto; z-index: 45;
+  background: var(--panel); border-top: 2px solid var(--accent); padding: 16px 22px 18px;
+  transform: translateY(100%); transition: transform .25s ease; box-shadow: 0 -8px 30px rgba(0,0,0,.25); }
+#notes.open { transform: translateY(0); }
+#notes h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+#notes .ncontent { font-size: 15px; line-height: 1.5; color: var(--ink); max-width: 1000px; }
+#notes .ncontent p { margin: 0 0 8px; }
+#notes .ncontent i { color: var(--ink-soft); }
+#notes .legend { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-soft); margin-left: 10px; }
+#help { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(0,0,0,.35); }
+#help.open { display: grid; }
+#help .panel2 { background: var(--box); border: 1px solid var(--line); border-radius: 14px;
+  padding: 24px 28px; width: 460px; box-shadow: var(--shadow); color: var(--ink); }
+#help h3 { margin: 0 0 14px; font-size: 20px; }
+#help table { width: 100%; border-collapse: collapse; font-size: 15px; }
+#help td { padding: 6px 4px; border-bottom: 1px solid var(--line); }
+#help kbd { font-family: ui-monospace, monospace; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 5px; padding: 1px 7px; font-size: 13px; }
+#help .close { margin-top: 16px; font-size: 13px; color: var(--ink-soft); }
+
+/* ---- Example popup (viewport-level, not scaled) ---- */
+#ex { position: fixed; inset: 0; z-index: 55; display: none; place-items: center; background: rgba(15,22,32,.55); }
+#ex.open { display: grid; }
+#ex .exbox { width: min(1180px, 94vw); max-height: 90vh; display: flex; flex-direction: column; background: var(--box);
+  border-radius: 14px; box-shadow: 0 18px 60px rgba(0,0,0,.4); overflow: hidden; }
+#ex.erd .exbox { width: 96vw; height: 92vh; max-height: none; }
+#ex header { display: flex; align-items: center; gap: 12px; padding: 12px 18px; background: var(--blue); color: #fff; }
+#ex header b { font-size: 17px; }
+#ex header .src { font-size: 13px; opacity: .85; margin-left: 6px; }
+#ex header button { margin-left: auto; font: 700 14px var(--sans); border: 0; border-radius: 999px; padding: 6px 14px; cursor: pointer; background: #fff; color: var(--blue); }
+#ex .excap { padding: 10px 18px; font-size: 14px; line-height: 1.45; color: var(--ink); background: var(--panel); border-bottom: 1px solid var(--line); }
+#ex .excap a { color: var(--primary); }
+#ex pre { margin: 0; padding: 16px 20px; overflow: auto; flex: 1; background: var(--ink); color: #eef2f6;
+  font: 13.5px/1.5 var(--mono); white-space: pre; }
+#ex pre .k { color: var(--sky); } #ex pre .s { color: #b9e0a5; } #ex pre .n { color: #f6c177; } #ex pre .c { color: #98a6b5; }
+#ex iframe { flex: 1; border: 0; width: 100%; background: #fff; }
+@media (max-width: 700px) { #navbtns, #toolbar { display: none; } }
+</style>
+</head>
+<body>
+<div id="prog"><i></i></div>
+<div id="viewport">
+  <div id="stage">
+
+<!-- ============================== 1 · Cover ============================== -->
+<section class="slide cover">
+  <div class="band-l"></div>
+  <div class="clogo" role="img" aria-label="ClinGen"></div>
+  <p class="eyebrow">For the NCBI ClinVar technical team</p>
+  <h1 class="ct">ClinVar in GKM: one standard shape for every ClinVar statement</h1>
+  <p class="cs">How ClinVar-GKM carries every SCV, RCV and VCV as GA4GH Statements, Propositions and Evidence Lines, and how it is built, checked and delivered</p>
+  <p class="who"><b>Larry Babb</b><br>ClinGen · Broad Institute of MIT and Harvard<br>Co-Lead, GA4GH Genomic Knowledge Standards Work Stream<br>
+    <span style="color:var(--muted)">NCBI ClinVar technical team · Dec 18, 2026</span></p>
+  <aside class="snotes" hidden><p><b>Thank you for making time for this. You build and run the system everything in this talk depends on, so this is a slightly unusual talk for me: I'm presenting your data back to you, in a different shape.</b></p>
+  <p>I work at the Broad Institute on ClinGen's data platform, and I co-lead the GA4GH Genomic Knowledge Standards work stream. The ClinVar-GKM team at ClinGen builds the pipeline you'll see today.</p>
+  <p><b>I won't explain ClinVar to you. I want to show how ClinVar's records map onto a small set of standard concepts, how carefully we handle your data, and how it is delivered.</b> I'll leave about ten minutes for discussion.</p>
+  <p><i>Navigation: arrow keys; the { } buttons open real ClinVar records from the 2026-12-15 release in GKM form.</i></p></aside>
+</section>
+
+<!-- ============================== 2 · Why we're here ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Why we're here: your data, in a structure the whole community can share</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:36px">
+    <div class="cols c3">
+      <div class="card b"><div class="k">1 · Accurate</div><h4>We handle ClinVar data faithfully</h4><p>Every submission, every release, nothing changed. We'll show how we do it, and how we check it.</p></div>
+      <div class="card b"><div class="k">2 · Consistent</div><h4>One structure for every ClinVar statement</h4><p>SCVs, VCVs and RCVs all become a <b>Statement</b> about a <b>Proposition</b>, supported by <b>Evidence Lines</b>.</p></div>
+      <div class="card t"><div class="k">3 · Together</div><h4>A path for ClinVar to promote, and one day produce, this form</h4><p>A shared structure makes ClinVar's aggregate statements easier to explain and to use.</p></div>
+    </div>
+    <div class="cols" style="grid-template-columns: 1.15fr 1fr">
+      <div>
+        <h3 class="h sm">What we'll cover</h3>
+        <ul class="b sm">
+          <li>How ClinVar's XML becomes ClinVar-GKM, and how we check it</li>
+          <li>The GKM statement structure, with real ClinVar records</li>
+          <li>How SCVs, VCVs and RCVs map to proposition types and aggregation layers</li>
+          <li>Delivery: bundle, Parquet and weekly deltas</li>
+          <li>Who else is using GKM, and SVCv4</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="h sm">What we'd like from you</h3>
+        <ul class="b sm">
+          <li>Where our reading of ClinVar is wrong or incomplete</li>
+          <li>Whether this structure would help explain ClinVar's data</li>
+          <li>What it would take for ClinVar to point to it, or produce it</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>Three goals for today.</b></p>
+  <p><b>First, accuracy.</b> If you can't trust that we read ClinVar correctly, nothing else matters. So the first part is about how the XML becomes ClinVar-GKM, and how we check it.</p>
+  <p><b>Second, consistency.</b> GKM gives every ClinVar statement, whether it's an SCV, an RCV or a VCV, the same three building blocks: a Statement, a Proposition and Evidence Lines. <b>My argument is that when ClinVar's data is described in those terms, the rules behind ClinVar's aggregate statements become much easier to explain.</b></p>
+  <p><b>Third, a conversation about the future</b>: whether ClinVar might point people to this form, and one day produce it.</p>
+  <p><i>Ask them to interrupt with corrections at any point; their corrections are the most valuable outcome.</i></p></aside>
+</section>
+
+<!-- ============================== 3 · Pipeline ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Every ClinVar XML release triggers a ClinVar-GKM release</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:46px">
+    <div class="prow" style="margin-top:10px">
+      <div class="pcol"><div class="pill"><span class="eb">CLINVAR</span><span class="nm">VCV XML release</span></div><p class="ann">Weekly, plus the monthly release</p></div>
+      <div class="pcol"><div class="pill primary"><span class="eb">STEP 1 · INGEST</span><span class="nm">18 relational tables</span></div><p class="ann">One BigQuery dataset per release</p></div>
+      <div class="pcol"><div class="pill purple"><span class="eb">STEP 2 · TRANSFORM</span><span class="nm">GKM procedures</span></div><p class="ann">SQL procedures build VRS, Cat-VRS and VA-Spec records</p></div>
+      <div class="pcol"><div class="pill green"><span class="eb">STEP 3 · ASSEMBLE</span><span class="nm">Bundle + Parquet</span></div><p class="ann">Full release, weekly delta and deletion manifest</p></div>
+      <div class="pcol"><div class="pill teal"><span class="eb">PUBLISH</span><span class="nm">data.clinvar-gkm.org</span></div><p class="ann">Monthly and weekly files, like ClinVar's FTP</p></div>
+    </div>
+    <div class="cols">
+      <div>
+        <h3 class="h sm">On ClinVar's schedule</h3>
+        <ul class="b sm">
+          <li>Each ClinVar XML release starts a run; no other input decides what is in it</li>
+          <li>Weekly delta within 1–2 days of ClinVar's release</li>
+          <li>Monthly full release matched to ClinVar's monthly file</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="h sm">Checked before it is published</h3>
+        <ul class="b sm">
+          <li>Every record of every file validated against published schemas</li>
+          <li>Each delta must rebuild the next full release exactly</li>
+          <li>Bundle and Parquet checked against each other</li>
+        </ul>
+      </div>
+    </div>
+    <div class="band" style="margin-top:auto">The ClinVar XML is the only source: everything published traces back to a ClinVar release</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Trust</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The whole process starts with your XML.</b> When a new VCV XML release appears, it triggers a run. Nothing else decides what's in a ClinVar-GKM release.</p>
+  <p><b>Step one takes the XML apart into 18 relational tables in BigQuery</b>, one dataset per release. I'll show you that model on the next slide.</p>
+  <p><b>Step two is a set of SQL procedures</b> that build the GKM records: VRS alleles, Cat-VRS categorical variants, and VA-Spec statements, propositions and evidence lines.</p>
+  <p><b>Step three assembles a single JSON bundle, typed Parquet tables and, for weekly releases, a delta</b> of only what changed, with a manifest of deletions.</p>
+  <p><b>Nothing is published until it passes the gates.</b> Every record is validated against the schemas, and each delta has to rebuild the next full release exactly. <i>We call these oracle gates; they must come back with zero differences. Details are on the Release Validation page.</i></p></aside>
+</section>
+
+<!-- ============================== 4 · ERD ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">clinvar-ingest turns the XML into 18 BigQuery tables, kept for every release</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 1000px 1fr; gap:44px">
+      <div class="erdwrap">
+        <iframe class="erdframe" data-src="../diagrams/clinvar-ingest-erd.html" title="ClinVar ingest model" tabindex="-1"></iframe>
+        <button class="erdhit" data-erd="1" aria-label="Open the full-size entity-relationship diagram"></button>
+      </div>
+      <div class="stack">
+        <ul class="b sm">
+          <li><b>Green</b> is submitter data and <b>blue</b> is ClinVar-produced data</li>
+          <li>SCV, VCV and RCV each get their own tables, linked by keys</li>
+          <li>XML not split into columns is kept in a <code>content</code> JSON column on each table, so nothing is lost</li>
+          <li>ClinGen has used this internal database for years for reporting, analytics and system feeds</li>
+        </ul>
+        <p class="note">The dashed table, <code>clinical_assertion_observation</code>, holds the case-level and functional data, which the GKM pipeline does not read yet.</p>
+        <div class="exrow"><button class="seeex erd" data-erd="1">Open the full ERD</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Trust</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>This is the first big step: your XML as a relational model.</b> The colours split the data: green for what submitters provide, blue for what ClinVar produces.</p>
+  <p><b>This model is not new to this project. ClinGen has run this ingest on every ClinVar release for several years</b>, and the datasets are kept over time. They drive reporting, analytics and feeds into other ClinGen systems. <i>The ingest code is the clinvar-ingest project.</i></p>
+  <p><b>Anything not split out into columns stays on the row as JSON in a <code>content</code> column</b>, so ClinGen can still use it for its own analysis and reporting before GKM converts it. <b>This database is internal to ClinGen; it is not part of the ClinVar-GKM downloads.</b> The dashed table, the observation table with case-level and functional data, is exactly that: kept, but not yet converted.</p>
+  <p><b>The two classification tables on the right came later</b>, when you added the aggregate classifications to the XML. GKM derives the VCV and RCV classifications itself from the SCVs, and reads those tables only for each record's date last evaluated.</p>
+  <p><i>Click the diagram, or the button, to open it full size.</i></p></aside>
+</section>
+
+<!-- ============================== 5 · Complete ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Every submission is carried, and nothing ClinVar says is changed</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:34px">
+    <div class="stats">
+      <div class="stat"><div class="n">6,907,046</div><div class="l">SCVs as VA-Spec statements</div></div>
+      <div class="stat"><div class="n">4,475,390</div><div class="l">VCVs, each with layered aggregate statements</div></div>
+      <div class="stat"><div class="n">6,003,907</div><div class="l">RCVs, as condition-specific aggregates</div></div>
+      <div class="stat"><div class="n">3,634</div><div class="l">submitters, with their contributions</div></div>
+    </div>
+    <p class="ann" style="margin-top:-18px">ClinVar-GKM 1.3, release 2026-12-15 (from ClinVar's 2026-12-15 XML)</p>
+    <div class="cols">
+      <div class="card b">
+        <div class="k">Carried as ClinVar publishes it</div>
+        <ul class="b xs">
+          <li>100% of germline and somatic SCVs in every release</li>
+          <li>Classification text, review status, dates and submitter exactly as submitted</li>
+          <li>Every value traced to its source column, a lookup, or a documented computation</li>
+          <li>Records ClinVar drops or replaces are reported as deleted or versioned, never hidden</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="k">Not in the GKM files yet</div>
+        <ul class="b xs">
+          <li>Case-level observations and functional data are not in the ClinVar&#8209;GKM downloads</li>
+          <li>ClinGen's internal ingest database keeps them for its own analysis and reporting, such as GenomeConnect report tracking</li>
+          <li>Planned as Evidence Lines and Evidence Items when early adopters ask for them</li>
+          <li>Known gaps are listed publicly, record by record where we can</li>
+        </ul>
+      </div>
+    </div>
+    <div class="band t" style="margin-top:auto">Reorganized, not reinterpreted: GKM changes the form of a value, never its content</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Trust</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The most important promise we make: ClinVar-GKM shows all of ClinVar's submissions, and it doesn't drop or edit what ClinVar says.</b></p>
+  <p>Every germline and somatic SCV in your XML is in every release. The classification text, review status, dates and submitter come through as submitted. <b>When we add something, like a coded term or a computed identifier, it's documented as a lookup or a computation, so you can always tell which is which.</b> <i>See the Value Provenance page: every field is marked as source column, lookup or computed.</i></p>
+  <p><b>Changes over time are explicit too.</b> When ClinVar deletes or versions a record, the release says so in a change-event section; nothing disappears silently.</p>
+  <p><b>We're also honest about what isn't converted yet:</b> case-level observations and functional data are not in the ClinVar-GKM downloads today. ClinGen's ingest database keeps them, but that database is internal: it serves ClinGen's own analysis and reporting, such as tracking GenomeConnect reports. We'll add them to GKM when early adopters ask for them.</p>
+  <p><i>Counts: 6,907,046 SCV statements; 4,475,390 VCV accessions; 6,003,907 RCV accessions; 3,634 submitters, release 2026-12-15.</i></p></aside>
+</section>
+
+<!-- ============================== 6 · Rebuild and check ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">We rebuild ClinVar's aggregate classifications from the SCVs, and check them</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split even" style="gap:60px">
+      <div class="stack">
+        <h3 class="h sm">Built from years of working with ClinVar's rules</h3>
+        <ul class="b sm">
+          <li>Submission normalization: classification terms, review status, conditions, submitters</li>
+          <li>Review status ranks, the conflict rules, combination labels and somatic tiers</li>
+          <li>VCV and RCV aggregates recomputed from the SCVs, not copied from the label</li>
+          <li>Results compared with ClinVar's own aggregate classifications</li>
+        </ul>
+        <p class="note">Several redesigns over the years, each one driven by a case where our results and ClinVar's differed.</p>
+      </div>
+      <div class="stack">
+        <h3 class="h sm">What checking turns up</h3>
+        <div class="card b" style="padding:20px 26px"><div class="k">Data issues reported to the help desk</div>
+          <ul class="b xs" style="margin:0">
+            <li>8 duplicate-variant pairs with the same VRS allele <span class="cas">CAS-1686400</span></li>
+            <li>A duplicate variant, merged: 4897201 into 13572 <span class="cas">CAS-1708706</span></li>
+            <li>16 malformed HGVS expressions on 14 variations <span class="cas">CAS-1713568</span></li>
+            <li>A trait with two preferred symbols in one XML release <span class="cas">CAS-1732269</span></li>
+            <li>RCV records missing for specific SCVs <span class="cas">CAS-1555121</span></li>
+          </ul></div>
+        <div class="card" style="padding:20px 26px"><div class="k">Found by the weekly gates</div><p>RCV records listing SCVs that are missing from the VCV XML: 2–3 a week</p></div>
+      </div>
+    </div>
+    <div class="band" style="margin-top:auto">Recreating your aggregates is how we learned the details, and how we find issues worth reporting back</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Trust</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>This is a point I want to make carefully.</b> ClinVar-GKM didn't start from a blank page. It's the product of several iterations, built on years of learning how ClinVar's data policies and rules actually work, from how submissions are normalized through to how the aggregate classifications are calculated.</p>
+  <p><b>We don't copy your VCV and RCV classifications. We recompute them from the SCVs, following your rules, and compare the results with yours.</b> Every place where they differed taught us something: usually a rule we had misunderstood, occasionally an issue in the data.</p>
+  <p><b>When it's an issue in the data, we report it to your help desk</b>, as we have over the years, and as we'll keep doing. Some you may recognise:</p>
+  <p><b>Duplicate variants.</b> Because we give every variant a VRS identifier, two ClinVar variations that normalize to the same allele stand out. We reported eight such pairs, caused by inconsistent SPDI normalization (CAS-1686400), and another duplicate that you merged, Variation 4897201 into 13572 (CAS-1708706).</p>
+  <p><b>XML content.</b> 16 malformed HGVS expressions on 14 variations, reported 2026-10-18 (CAS-1713568), and a trait, 18726, with two preferred symbols in one XML release (CAS-1732269). <b>RCV records</b> missing for specific SCVs (CAS-1555121).</p>
+  <p><b>The weekly gates</b> also flag RCV records whose SCVs are missing from the VCV XML, two or three a week, because the RCV and VCV XML can be out of step. <i>We haven't filed these: it isn't a bug, it's the two files being out of step, so we match RCV SCVs against the VCV side.</i></p></aside>
+</section>
+
+<!-- ============================== 7 · GKM ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">GKM separates the variant, the category it belongs to, and the claim about it</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:34px">
+    <div class="cols c3">
+      <div class="card" style="border-color:var(--vrs)"><div class="k" style="color:var(--vrs)">VRS 2.1</div><h4 style="color:var(--vrs)">The exact variant</h4><p>A precise, normalized allele or copy number change, with a computed identifier anyone can reproduce.</p><p class="note" style="margin-top:12px">In ClinVar: the GRCh38 (or GRCh37) top-level expression of a variation</p></div>
+      <div class="card" style="border-color:var(--catvrs)"><div class="k" style="color:var(--catvrs)">Cat-VRS 1.1</div><h4 style="color:var(--catvrs)">The category</h4><p>The set of variants a claim applies to, defined by constraints, with its VRS members.</p><p class="note" style="margin-top:12px">In ClinVar: the variation (VCV) that classifications are about</p></div>
+      <div class="card p"><div class="k" style="color:var(--vaspec)">VA-Spec 1.1</div><h4 style="color:var(--vaspec)">The claim</h4><p>Who asserts what, about which variant and condition, how strongly, and on what evidence.</p><p class="note" style="margin-top:12px">In ClinVar: SCV, VCV and RCV classifications</p></div>
+    </div>
+    <div class="band" style="background:var(--gold-tint); color:#8a6420">All three share GKM-Core 1.3: identifiers, coded concepts, extensions and provenance</div>
+    <div class="cols">
+      <ul class="b sm">
+        <li>GA4GH standards, curated by the Genomic Knowledge Standards (GKS) work stream</li>
+        <li>JSON Schema definitions, with community profiles for specific guidelines</li>
+      </ul>
+      <ul class="b sm">
+        <li>Today's focus is VA-Spec: how ClinVar's statements are structured</li>
+        <li>The VRS and Cat-VRS side is covered in the docs and the Primer deck</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>A short orientation to GKM, the Genomic Knowledge Model.</b> It's three GA4GH standards on a shared core.</p>
+  <p><b>VRS describes the exact variant</b> and gives it a computed identifier. <b>Cat-VRS describes the category</b>: the set of variants a statement applies to. A ClinVar variation maps naturally to a Cat-VRS categorical variant. <b>VA-Spec describes the claim</b>: who says what about it, and on what evidence.</p>
+  <p><b>Today I'll spend most of the time on VA-Spec</b>, because that's where ClinVar's submissions and aggregates live, and where I think the standard helps explain ClinVar most.</p>
+  <p><i>Versions in ClinVar-GKM 1.3: VRS 2.1.1, Cat-VRS 1.1.1, VA-Spec 1.1.0, GKM-Core 1.3.0.</i></p></aside>
+</section>
+
+<!-- ============================== 8 · Statement ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">A Statement is one source's assessment of one Proposition</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 860px 1fr; gap:48px">
+      <div class="anat">
+        <div class="hd">Statement <span style="font-weight:400; opacity:.85">· an SCV, or a VCV / RCV aggregate</span></div>
+        <div class="f on">proposition</div><div class="d on"><b>What is claimed</b> <i>· variant, condition, gene, inheritance</i></div>
+        <div class="f">direction</div><div class="d"><b>For or against it</b> <i>· supports / disputes / neutral</i></div>
+        <div class="f">strength</div><div class="d"><b>How strongly</b> <i>· definitive vs likely</i></div>
+        <div class="f">classification</div><div class="d"><b>The label, coded to its guideline</b> <i>· "Pathogenic"</i></div>
+        <div class="f">quality</div><div class="d"><b>Review status, as a ranked level</b> <i>· slide 12</i></div>
+        <div class="f">specifiedBy</div><div class="d"><b>The method</b> <i>· e.g. ACMG/AMP 2015</i></div>
+        <div class="f">contributions</div><div class="d"><b>Who and when</b> <i>· submitter, evaluated, submitted</i></div>
+        <div class="f">reportedIn</div><div class="d"><b>Where it was reported</b> <i>· citations</i></div>
+        <div class="f on">hasEvidenceLines</div><div class="d on"><b>What it rests on</b> <i>· slide 10</i></div>
+        <div class="f">extensions</div><div class="d"><b>ClinVar-only details</b> <i>· submitted text, local key …</i></div>
+      </div>
+      <div class="stack">
+        <span class="lbl blue">A REAL SCV, TRIMMED</span>
+<pre class="code sm" id="scv-snip"><span class="k">"clinvar.submission:SCV001233342.7"</span>: {
+  <span class="k">"type"</span>: <span class="s">"Statement"</span>,
+  <span class="k">"proposition"</span>:
+    <span class="s">"#/propositionPathogenicity/SCV001233342-PATH"</span>,
+  <span class="k">"direction"</span>: <span class="s">"supports"</span>,
+  <span class="k">"strength"</span>: { <span class="k">"name"</span>: <span class="s">"Definitive"</span> },
+  <span class="k">"classification"</span>: {
+    <span class="k">"name"</span>: <span class="s">"Pathogenic"</span>,
+    <span class="k">"primaryCoding"</span>: { <span class="k">"code"</span>: <span class="s">"pathogenic"</span>,
+      <span class="k">"system"</span>: <span class="s">"ACMG Guidelines, 2015"</span> } },
+  <span class="k">"quality"</span>: { <span class="k">"name"</span>: <span class="s">"criteria provided"</span> },
+  <span class="k">"specifiedBy"</span>: { <span class="k">"type"</span>: <span class="s">"Method"</span>, <span class="k">"name"</span>:
+    <span class="s">"Invitae Variant Classification Sherloc …"</span> },
+  <span class="k">"contributions"</span>: [ { <span class="k">"activityType"</span>: <span class="s">"evaluated"</span>,
+    <span class="k">"contributor"</span>:
+      <span class="s">"#/submitter/clinvar.submitter:500031"</span>,
+    <span class="k">"date"</span>: <span class="s">"2019-10-30"</span> }, <span class="c">… 2 more ],</span>
+  <span class="k">"reportedIn"</span>: [ <span class="c">… 10 PubMed documents ],</span>
+  <span class="k">"extensions"</span>: [ <span class="c">… 6 ClinVar extensions ]</span>
+}</pre>
+        <div class="exrow"><button class="seeex" data-ex="ex-scv">See the full SCV statement</button></div>
+        <p class="note">The submitted text is kept in an extension; <b>direction</b> and <b>strength</b> make the label comparable across submitters and guidelines.</p>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The core idea of VA-Spec: a Statement is one source's assessment of one Proposition.</b> An SCV is a statement by a submitter. A VCV or RCV aggregate is a statement by ClinVar.</p>
+  <p>The statement holds the proposition, which is the claim itself, plus the assessment: <b>a direction, for or against; a strength; and the classification label, coded to its guideline. The text the submitter sent is kept too, in an extension.</b> It names the method it followed, who contributed and when, where it was reported, and the evidence lines it rests on.</p>
+  <p><b>Direction and strength are what make statements comparable.</b> "Pathogenic" and "Likely pathogenic" both support the proposition, at different strengths. "Benign" disputes it. That holds no matter which guideline or vocabulary the submitter used.</p>
+  <p><b>Anything ClinVar-specific that VA-Spec doesn't model goes in extensions</b>, which I'll come back to. <i>Open the full example to show a real SCV from the 2026-12-15 release.</i></p></aside>
+</section>
+
+<!-- ============================== 9 · Proposition ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">A Proposition is the claim itself, separate from who makes it or whether it is true</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 860px 1fr; gap:48px">
+      <div class="stack">
+        <div class="anat" style="border-color:var(--primary)">
+          <div class="hd" style="background:var(--primary)">VariantPathogenicityProposition</div>
+          <div class="f" style="color:var(--primary)">subject</div><div class="d"><b>The ClinVar variation</b> <i>· a Cat-VRS categorical variant</i></div>
+          <div class="f" style="color:var(--primary)">predicate</div><div class="d"><b>The relationship</b> <i>· isCausalFor</i></div>
+          <div class="f" style="color:var(--primary)">object</div><div class="d"><b>The condition or condition set</b> <i>· coded terms</i></div>
+          <div class="f" style="color:var(--primary)">…Qualifier</div><div class="d"><b>Context</b> <i>· gene, mode of inheritance, penetrance</i></div>
+        </div>
+        <ul class="b sm">
+          <li>Has no direction or strength: it can be supported or disputed</li>
+          <li>Each statement has its own proposition, so SCVs, VCVs and RCVs that make the same claim can be matched on its parts</li>
+          <li>The proposition type tells you the kind of claim: pathogenicity, oncogenicity, clinical impact, drug response …</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <span class="lbl blue">THE SCV'S PROPOSITION</span>
+<pre class="code sm" id="prop-snip"><span class="k">"SCV001233342-PATH"</span>: {
+  <span class="k">"type"</span>: <span class="s">"VariantPathogenicityProposition"</span>,
+  <span class="k">"subject"</span>: <span class="s">"#/variation/clinvar:373826"</span>,
+  <span class="k">"predicate"</span>: <span class="s">"isCausalFor"</span>,
+  <span class="k">"object"</span>: <span class="s">"#/condition/clinvar.trait:16761"</span>,
+  <span class="k">"geneContextQualifier"</span>: {
+    <span class="k">"type"</span>: <span class="s">"MappableConcept"</span>,
+    <span class="k">"name"</span>: <span class="s">"BRCA1"</span>,
+    <span class="k">"primaryCoding"</span>: { <span class="k">"code"</span>: <span class="s">"672"</span>,
+      <span class="k">"system"</span>: <span class="s">"https://www.ncbi.nlm.nih.gov/gene/"</span> },
+    <span class="k">"mappings"</span>: [ <span class="c">… HGNC:1100, exactMatch ],</span>
+    <span class="k">"extensions"</span>: [ <span class="c">… submitted gene symbol ]</span>
+  }
+}</pre>
+        <div class="exrow"><button class="seeex" data-ex="ex-prop">See the full proposition</button><button class="seeex" data-ex="ex-cond">See the condition</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The proposition is the claim, stated neutrally.</b> "This variant is causal for this condition, in this gene context, with this mode of inheritance." It has no direction and no strength. That's the statement's job.</p>
+  <p><b>Separating the claim from the assessment is what makes disagreement visible.</b> Two submitters making the same claim about the same variant and condition can be matched on the parts of the proposition, and then you compare their directions and strengths. That's essentially what ClinVar's aggregation does, and the standard makes it explicit.</p>
+  <p><b>The proposition type tells you what kind of claim it is.</b> That's how ClinVar's different submission types map, which we'll see in a moment.</p>
+  <p><i>In ClinVar-GKM each statement carries its own proposition record, so proposition counts are higher than SCV counts: about 28 million pathogenicity propositions across SCV, VCV and RCV statements in the 2026-12-15 release.</i></p></aside>
+</section>
+
+<!-- ============================== 10 · EvidenceLine ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">An Evidence Line connects a statement to the evidence it rests on, and says how it was used</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 900px 1fr; gap:48px">
+      <div class="stack">
+        <div class="anat" style="border-color:var(--teal)">
+          <div class="hd" style="background:var(--teal); color:var(--ink)">EvidenceLine</div>
+          <div class="f" style="color:#0b6b6d">hasEvidenceItems</div><div class="d"><b>The evidence</b> <i>· here, the statements aggregated</i></div>
+          <div class="f" style="color:#0b6b6d">directionOfEvidence…</div><div class="d"><b>Supports, disputes or neutral</b></div>
+          <div class="f" style="color:#0b6b6d">strengthOfEvidence…</div><div class="d"><b>How it counted</b> <i>· Contributing / Non-contributing</i></div>
+          <div class="f" style="color:#0b6b6d">targetProposition</div><div class="d"><b>The claim it bears on</b> <i>· somatic: therapeutic, diagnostic, prognostic</i></div>
+          <div class="f" style="color:#0b6b6d">evidenceOutcome</div><div class="d"><b>The evidence level</b> <i>· somatic: "Level A/B"</i></div>
+        </div>
+        <ul class="b sm">
+          <li>In ClinVar-GKM, a VCV or RCV statement's evidence items are the <b>statements it aggregates</b></li>
+          <li>The same shape nests at every layer: SCVs → level → aggregate</li>
+          <li>SVCv4 uses the same shape for each scored criterion (slide 22)</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <span class="lbl blue">A VCV EVIDENCE LINE</span>
+<pre class="code sm" id="el-snip"><span class="k">"VCV000373826.25-G-PATH-CP.contributing"</span>: {
+  <span class="k">"type"</span>: <span class="s">"EvidenceLine"</span>,
+  <span class="k">"hasEvidenceItems"</span>: [
+    <span class="s">"#/scv/clinvar.submission:SCV000800819.2"</span>,
+    <span class="s">"#/scv/clinvar.submission:SCV001233342.7"</span>,
+    <span class="c">… 4 more CP SCVs ],</span>
+  <span class="k">"directionOfEvidenceProvided"</span>: <span class="s">"supports"</span>,
+  <span class="k">"strengthOfEvidenceProvided"</span>:
+    { <span class="k">"name"</span>: <span class="s">"Contributing"</span> }
+},
+<span class="k">"VCV000373826.25-G-PATH.non-contributing"</span>: {
+  <span class="k">"type"</span>: <span class="s">"EvidenceLine"</span>,
+  <span class="k">"hasEvidenceItems"</span>: [
+    <span class="s">"#/vcv/VCV000373826.25-G-PATH-CP"</span>,
+    <span class="s">"#/vcv/VCV000373826.25-G-PATH-NOCP"</span> ],
+  <span class="k">"directionOfEvidenceProvided"</span>: <span class="s">"neutral"</span>,
+  <span class="k">"strengthOfEvidenceProvided"</span>:
+    { <span class="k">"name"</span>: <span class="s">"Non-contributing"</span> }
+}</pre>
+        <div class="exrow"><button class="seeex" data-ex="ex-el">See the evidence lines</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The third building block is the Evidence Line.</b> It links a statement to the evidence it rests on, and says how that evidence was used: whether it supports or disputes, and how it counted.</p>
+  <p><b>For ClinVar's aggregates, the evidence is the submissions themselves.</b> A VCV statement's evidence lines point at the statements it aggregates. Each aggregate has a contributing line and, when lower levels exist, a non-contributing line. That gives a traceable path from a VCV classification all the way down to each SCV that contributed to it, or didn't.</p>
+  <p><b>For somatic clinical impact, each SCV already carries one evidence line</b>, whose target proposition is the therapeutic, diagnostic or prognostic claim, with the evidence level as its outcome.</p>
+  <p><b>The same shape nests at every level.</b> And it's the same structure SVCv4 uses to record each scored criterion, which is why I think it matters for ClinVar's future, and I'll come back to it at the end.</p>
+  <p><i>SCVs submitted today carry no evidence lines of their own in ClinVar-GKM, because ClinVar does not yet receive structured criteria. Case-level and functional evidence would arrive here as evidence lines and items.</i></p></aside>
+</section>
+
+<!-- ============================== 11 · Proposition types ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Every kind of ClinVar submission maps to a standard or ClinVar proposition type</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 1fr 640px; gap:50px">
+      <table class="t">
+        <tr><th>ClinVar classification type</th><th>Proposition type</th><th class="r">SCVs</th></tr>
+        <tr class="grp"><td colspan="3">Germline <span class="chip g">G</span></td></tr>
+        <tr><td>Germline classification</td><td><code>VariantPathogenicity</code> <span class="chip va">GA4GH</span></td><td class="r">6,863,658</td></tr>
+        <tr><td>Drug response, risk factor, protective, association, affects, other, confers sensitivity, conflicting data from submitter, not provided</td><td>9 <code>Clinvar…</code> custom types <span class="chip st">ClinVar</span></td><td class="r">39,179</td></tr>
+        <tr class="grp"><td colspan="3">Somatic <span class="chip s">S</span></td></tr>
+        <tr><td>Oncogenicity classification</td><td><code>VariantOncogenicity</code> <span class="chip va">GA4GH</span></td><td class="r">2,457</td></tr>
+        <tr><td>Clinical impact (AMP/ASCO/CAP tiers)</td><td><code>VariantClinicalSignificance</code> <span class="chip va">GA4GH</span></td><td class="r">1,752</td></tr>
+        <tr><td style="padding-left:40px; color:var(--muted)">… therapeutic, diagnostic, prognostic evidence</td><td style="color:var(--muted)"><code>Therapeutic&shy;Response</code>, <code>Diagnostic</code>, <code>Prognostic</code></td><td class="r" style="color:var(--muted)">on evidence lines</td></tr>
+        <tr><td colspan="2" style="font-weight:700">Total SCV statements</td><td class="r" style="font-weight:700">6,907,046</td></tr>
+      </table>
+      <div class="stack">
+        <h3 class="h sm">ClinVar custom propositions</h3>
+        <table class="t sm">
+          <tr><td>Not provided</td><td class="r">29,492</td></tr>
+          <tr><td>Drug response</td><td class="r">4,978</td></tr>
+          <tr><td>Other</td><td class="r">2,338</td></tr>
+          <tr><td>Risk factor</td><td class="r">1,171</td></tr>
+          <tr><td>Association</td><td class="r">544</td></tr>
+          <tr><td>Affects</td><td class="r">334</td></tr>
+          <tr><td>Conflicting data from submitter</td><td class="r">192</td></tr>
+          <tr><td>Protective</td><td class="r">110</td></tr>
+          <tr><td>Confers sensitivity</td><td class="r">20</td></tr>
+        </table>
+        <div class="exrow"><button class="seeex" data-ex="ex-sci">Somatic clinical impact SCV</button><button class="seeex" data-ex="ex-onco">Oncogenicity SCV</button><button class="seeex" data-ex="ex-dr">Drug response SCV</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">ClinVar in GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>Here's how every kind of ClinVar submission maps, with SCV counts from the 2026-12-15 release.</b></p>
+  <p><b>Germline classifications become the standard GA4GH pathogenicity proposition</b>, nearly 6.9 million SCVs. <b>Oncogenicity uses the standard oncogenicity proposition</b>, and <b>somatic clinical impact uses the standard clinical significance proposition</b>, with the therapeutic, diagnostic and prognostic evidence carried on its evidence lines, each with its own standard proposition type.</p>
+  <p><b>The rest of ClinVar's germline classification values, like drug response, risk factor or protective, don't have a GA4GH proposition type yet, so they use ClinVar custom propositions</b> that follow the same pattern. If the community wants any of them as standard types, they can be promoted.</p>
+  <p><i>"Conflicting data from submitter" and "not provided" are carried too, because we don't drop anything. Use the buttons to show a somatic clinical impact, oncogenicity or drug response example.</i></p></aside>
+</section>
+
+<!-- ============================== 12 · Review status ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Review status becomes a ranked submission level, which decides what aggregates together</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 1060px 1fr; gap:50px">
+      <table class="t">
+        <tr><th>Level</th><th>SCV review status</th><th class="r">Stars</th><th class="r">Rank</th><th class="r">SCVs</th></tr>
+        <tr><td><code class="hl">PG</code></td><td>practice guideline</td><td class="r">★★★★</td><td class="r">6</td><td class="r">2,503</td></tr>
+        <tr><td><code class="hl">EP</code></td><td>reviewed by expert panel</td><td class="r">★★★</td><td class="r">5</td><td class="r">23,687</td></tr>
+        <tr><td><code class="hl">CP</code></td><td>criteria provided</td><td class="r">★</td><td class="r">4</td><td class="r">6,432,141</td></tr>
+        <tr><td><code class="hl">NOCP</code></td><td>no assertion criteria provided</td><td class="r">–</td><td class="r">3</td><td class="r">415,734</td></tr>
+        <tr><td><code class="hl">NOCL</code></td><td>no classification provided</td><td class="r">–</td><td class="r">2</td><td class="r">29,362</td></tr>
+        <tr><td><code class="hl">FLAG</code></td><td>flagged submission</td><td class="r">–</td><td class="r">1</td><td class="r">3,619</td></tr>
+      </table>
+      <div class="stack">
+        <h3 class="h sm">How the level is used</h3>
+        <ul class="b sm">
+          <li>Only SCVs at the <b>same level</b> aggregate together</li>
+          <li>The <b>highest level present</b> gives the VCV and RCV their classification and review status</li>
+          <li>Lower levels are kept as their own layer statements, so nothing is discarded</li>
+          <li>The level is in every layer statement's id: <code>…-G-PATH-EP</code></li>
+        </ul>
+      </div>
+    </div>
+    <div class="band" style="margin-top:auto">Quality is explicit and ranked, so a consumer never has to re-derive it from a review status string</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">ClinVar in GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>Review status is the quality dimension.</b> We turn it into a ranked submission level: practice guideline, expert panel, criteria provided, no assertion criteria, no classification, and flagged.</p>
+  <p><b>The level decides what aggregates together: only SCVs at the same level are combined</b>, and the highest level present sets the VCV's or RCV's classification, as ClinVar does.</p>
+  <p><b>The difference from the ClinVar page is that the lower levels aren't thrown away.</b> Each level gets its own statement in a layer below the aggregate, so you can see, for example, what the criteria-provided submitters say even when an expert panel has reviewed the variant.</p>
+  <p><i>SCV counts by review status, 2026-12-15. "No classification provided" includes SCVs that carry no classification.</i></p></aside>
+</section>
+
+<!-- ============================== 13 · Layers ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">VCV and RCV statements are built in layers, with the same structure every time</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:22px">
+    <div class="ladder">
+      <div class="lrow"><div class="lname">Aggregate contribution<small>one per VCV × proposition group</small></div><div class="lbox lb1">VCV000373826.25-G-PATH <span style="color:var(--muted)">· winner-takes-all across levels</span></div><div class="lcount">4,499,993<small>VCV statements</small></div></div>
+      <div class="arrowup">▲ evidence lines</div>
+      <div class="lrow"><div class="lname">Priority<small>somatic clinical impact only</small></div><div class="lbox lb2">VCV000013961.143-S-SCI-CP <span style="color:var(--muted)">· best tier within a level</span></div><div class="lcount">1,325<small>VCV statements</small></div></div>
+      <div class="arrowup">▲ evidence lines</div>
+      <div class="lrow"><div class="lname">Classification<small>one per level present (+ tier, somatic)</small></div><div class="lbox lb3">…-G-PATH-EP · …-G-PATH-CP · …-G-PATH-NOCP <span style="color:var(--muted)">· same-level SCVs, by label</span></div><div class="lcount">4,719,106<small>VCV statements</small></div></div>
+      <div class="arrowup">▲ evidence lines</div>
+      <div class="lrow"><div class="lname">Submissions<small>SCV statements</small></div><div class="lbox lb4">1 EP SCV · 6 CP SCVs · 1 NOCP SCV</div><div class="lcount">6,907,046<small>SCV statements</small></div></div>
+    </div>
+    <div class="cols" style="margin-top:6px">
+      <ul class="b xs">
+        <li>Ids read like a path: <code>{VCV}.{version}-{G|S}-{type}-{level}[-{tier}]</code></li>
+        <li>Each layer is an ordinary Statement with its own Proposition and Evidence Lines</li>
+      </ul>
+      <ul class="b xs">
+        <li><b>RCVs use the same layers</b>, scoped to one condition set: 12,138,261 RCV statements</li>
+        <li>Somatic clinical impact adds the priority layer, as ClinVar ranks tiers</li>
+      </ul>
+    </div>
+    <div class="exrow"><button class="seeex" data-ex="ex-vcv">See every VCV statement for one variant</button><button class="seeex" data-ex="ex-rcv">See an RCV statement</button><button class="seeex" data-ex="ex-scivcv">See somatic layers</button></div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">ClinVar in GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>This is where I think the standard helps explain ClinVar most.</b> Your aggregate classification is the result of a few clear rules. In GKM each rule becomes a layer, and every layer is an ordinary statement with its own proposition and evidence lines.</p>
+  <p><b>At the bottom are the submissions. The classification layer groups SCVs at the same level</b>, one statement per level present. <b>For somatic clinical impact, a priority layer picks the best tier within a level.</b> <b>At the top, the aggregate contribution takes the highest level present</b>, winner takes all, and that's the classification people see on the ClinVar page.</p>
+  <p><b>The ids read like a path</b>: accession and version, germline or somatic, proposition type, level, then tier. <b>RCVs use exactly the same layers</b>, scoped to a condition set.</p>
+  <p><i>Counts are statements per layer in the 2026-12-15 release. Open "every VCV statement for one variant" to walk the layers on a real record.</i></p></aside>
+</section>
+
+<!-- ============================== 14 · Significance groups ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Within a level, labels group by medical significance, and the conflict rule follows from it</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:24px">
+    <div>
+      <h3 class="h sm" style="margin-bottom:10px">Germline pathogenicity · VCV aggregate classifications</h3>
+      <div class="sig">
+        <div class="sg p"><div class="gl">Pathogenic / Likely pathogenic</div><div class="gn">406,282</div><div class="gs">incl. P/LP and low-penetrance labels</div></div>
+        <div class="sg v"><div class="gl">Uncertain significance</div><div class="gn">2,435,792</div><div class="gs">incl. SVCv4 VUS-high / mid / low</div></div>
+        <div class="sg bn"><div class="gl">Benign / Likely benign</div><div class="gn">1,433,514</div><div class="gs">incl. B/LB</div></div>
+      </div>
+      <p class="ann" style="margin-top:10px">Conflicting classifications of pathogenicity: <span class="ink">184,662</span> · other labels: <span class="ink">578</span></p>
+    </div>
+    <div class="cols" style="grid-template-columns: 1.1fr 1fr; gap:40px">
+      <div>
+        <h3 class="h sm" style="margin-bottom:10px">Somatic oncogenicity · VCV aggregates</h3>
+        <div class="sig">
+          <div class="sg p"><div class="gl">Onc. / Likely onc.</div><div class="gn" style="font-size:38px">1,789</div></div>
+          <div class="sg v"><div class="gl">Uncertain</div><div class="gn" style="font-size:38px">622</div></div>
+          <div class="sg bn"><div class="gl">Benign / LB</div><div class="gn" style="font-size:38px">12</div></div>
+        </div>
+        <p class="ann" style="margin-top:10px">Conflicting classifications of oncogenicity: <span class="ink">3</span></p>
+      </div>
+      <div>
+        <h3 class="h sm" style="margin-bottom:10px">The rule, stated once</h3>
+        <ul class="b xs">
+          <li>Same group at the winning level: one label (P, LP or P/LP)</li>
+          <li>Different groups at the winning level: <b>Conflicting</b></li>
+          <li>Somatic clinical impact ranks tiers instead (aggregates: Tier I 754 · II 427 · III 95 · IV 41)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">ClinVar in GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The classification layer groups labels by medical significance: pathogenic and likely pathogenic, uncertain, benign and likely benign.</b> The same three groups apply to oncogenicity.</p>
+  <p><b>The conflict rule falls out of that grouping.</b> If the SCVs at the winning level all fall in one group, the aggregate gets that group's label. If they span groups, it's "Conflicting classifications". <i>Note for accuracy: we don't build a separate statement per group; the groups are the basis of the label and of the conflict rule.</i></p>
+  <p><b>Somatic clinical impact works differently</b>: tiers are ranked, which is why it has the extra priority layer.</p>
+  <p><i>Counts are VCV aggregate statements, 2026-12-15. The VUS-high, mid and low labels are the SVCv4 VUS sub-tiers already arriving in ClinVar.</i></p></aside>
+</section>
+
+<!-- ============================== 15 · End to end ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">One variant end to end: what the ClinVar page shows, and the statements behind it</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 640px 1fr; gap:48px">
+      <div class="stack">
+        <span class="lbl">ON CLINVAR</span>
+        <div class="card" style="font-size:25px; line-height:1.4">
+          <div class="k">VCV000373826.25 · <a href="https://www.ncbi.nlm.nih.gov/clinvar/variation/373826/" target="_blank" rel="noopener">variation 373826</a></div>
+          <h4>BRCA1 c.4963T&gt;C (p.Ser1655Pro)</h4>
+          <p><b>Germline classification:</b> Likely pathogenic</p>
+          <p><b>Review status:</b> reviewed by expert panel ★★★</p>
+          <p><b>Last evaluated:</b> 2025-08-18</p>
+          <p style="margin-top:12px"><b>8 submissions:</b></p>
+          <ul class="b xs" style="margin-top:6px">
+            <li>1 expert panel: ClinGen ENIGMA, Likely pathogenic</li>
+            <li>6 criteria provided: Pathogenic (3), Likely pathogenic (1), Uncertain (2)</li>
+            <li>1 no assertion criteria: Uncertain</li>
+          </ul>
+        </div>
+        <p class="note">The page shows the top line. The criteria-provided submitters conflict, but the expert panel's level wins, so the VCV is Likely pathogenic.</p>
+      </div>
+      <div class="stack">
+        <span class="lbl blue">IN CLINVAR-GKM</span>
+<pre class="code sm"><span class="k">VCV000373826.25-G-PATH</span>         Likely pathogenic · expert panel
+ <span class="c">├─</span> <span class="o">contributing</span>
+ <span class="c">│</span>   <span class="c">└─</span> <span class="k">-G-PATH-EP</span>              Likely pathogenic
+ <span class="c">│</span>       <span class="c">└─</span> <span class="s">SCV006310885.2</span>      ClinGen ENIGMA VCEP · Likely pathogenic
+ <span class="c">└─</span> <span class="o">non-contributing</span>
+     <span class="c">├─</span> <span class="k">-G-PATH-CP</span>              Conflicting classifications
+     <span class="c">│</span>   <span class="c">│</span>                      Pathogenic(3); Likely pathogenic(1);
+     <span class="c">│</span>   <span class="c">│</span>                      Uncertain significance(2)
+     <span class="c">│</span>   <span class="c">└─</span> 6 SCVs, e.g. <span class="s">SCV001233342.7</span>  Labcorp · Pathogenic
+     <span class="c">└─</span> <span class="k">-G-PATH-NOCP</span>            Uncertain significance
+         <span class="c">└─</span> <span class="s">SCV001553567.1</span>      Sinai Health System · VUS</pre>
+        <div class="exrow"><button class="seeex" data-ex="ex-vcv">VCV statements</button><button class="seeex" data-ex="ex-el">Evidence lines</button><button class="seeex" data-ex="ex-ep">Expert panel SCV</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">ClinVar in GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>Here's one real variant, from start to finish: BRCA1 Ser1655Pro.</b> On the ClinVar page it's Likely pathogenic, reviewed by expert panel.</p>
+  <p><b>Underneath are eight submissions.</b> The ENIGMA expert panel says Likely pathogenic. Six criteria-provided labs disagree: three Pathogenic, one Likely pathogenic, two Uncertain. One submitter without assertion criteria says Uncertain.</p>
+  <p><b>In ClinVar-GKM, each of those rules is a statement you can see.</b> The expert panel level is the contributing evidence line of the aggregate. The criteria-provided level is its own statement, labelled Conflicting, with ClinVar's explanation, P(3), LP(1), VUS(2), as an extension. It is linked from the aggregate's non-contributing line, along with the no-assertion level.</p>
+  <p><b>Nothing is hidden behind the headline: the conflict among the labs is preserved, and it is clear why it didn't decide the outcome.</b> <i>The RCV for this variant and hereditary breast and ovarian cancer syndrome follows the same layers (RCV000675184.17).</i></p></aside>
+</section>
+
+<!-- ============================== 16 · Extensions ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Extensions carry ClinVar's own data without bending the standard</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 1fr 860px; gap:50px">
+      <div class="stack">
+        <ul class="b sm">
+          <li>Some of ClinVar's most useful data has no GKM attribute yet, like the classification text as submitted, the submitter's local key, and the conditions as submitted with how they were matched</li>
+          <li>An <b>extension</b> is a named, typed value on any GKM object, so it travels with the record</li>
+          <li>Nothing is dropped, and nothing non-standard is forced into a standard attribute</li>
+          <li>ClinVar-GKM's extensions are defined in its schemas, so they validate like everything else</li>
+        </ul>
+        <div class="card t"><div class="k">The path to the standard</div><p>Every implementer needs extensions. When several groups need the same one, the community can make it a first-class attribute in the next version.</p></div>
+      </div>
+      <div class="stack">
+        <span class="lbl blue">EXTENSIONS ON A REAL SCV</span>
+<pre class="code sm"><span class="k">"extensions"</span>: [
+  { <span class="k">"name"</span>: <span class="s">"clinvarScvId"</span>, <span class="k">"value"</span>: <span class="s">"SCV007596641"</span> },
+  { <span class="k">"name"</span>: <span class="s">"clinvarScvVersion"</span>, <span class="k">"value"</span>: <span class="s">"1"</span> },
+  { <span class="k">"name"</span>: <span class="s">"clinvarScvReviewStatus"</span>,
+    <span class="k">"value"</span>: <span class="s">"criteria provided, single submitter"</span> },
+  { <span class="k">"name"</span>: <span class="s">"submittedScvClassification"</span>,
+    <span class="k">"value"</span>: <span class="s">"Uncertain Significance"</span> },
+  { <span class="k">"name"</span>: <span class="s">"submittedScvLocalKey"</span>,
+    <span class="k">"value"</span>: <span class="s">"M_000492.4:c.2476G&gt;A|OMIM:219700;277180"</span> },
+  { <span class="k">"name"</span>: <span class="s">"submissionLevel"</span>, <span class="k">"value"</span>: <span class="s">"CP"</span> },
+  { <span class="k">"name"</span>: <span class="s">"submittedConditionSet"</span>, <span class="k">"value"</span>: {
+      <span class="k">"conditionSet"</span>: <span class="s">"clinvar.traitset:9641"</span>,
+      <span class="k">"concepts"</span>: [ <span class="c">… OMIM:219700 → clinvar.trait:1695,</span>
+                    <span class="c">… OMIM:277180 → clinvar.trait:3944 ],</span>
+      <span class="k">"multiple_condition_explanation"</span>: <span class="s">"Uncertain"</span> } }
+]</pre>
+        <div class="exrow"><button class="seeex" data-ex="ex-ext">See the full extension list</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">ClinVar in GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>GKM deliberately keeps its core attributes few and precise.</b> But ClinVar captures, adds and generates a lot of useful data that doesn't have a standard attribute yet.</p>
+  <p><b>Extensions are how that data comes along.</b> Each one is a named, typed value attached to the object it describes. So nothing is dropped, and we never force a ClinVar-specific value into a standard attribute where it doesn't belong.</p>
+  <p><b>Every implementer needs this, not just us.</b> And it's how standards grow: when we see the same extension appearing across groups, the community can agree to make it a first-class attribute.</p>
+  <p><i>ClinVar-GKM's extensions are closed, typed classes in its own schemas, so they're validated like the rest of the record.</i></p></aside>
+</section>
+
+<!-- ============================== 17 · Versioned schemas ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">The producer publishes exact, versioned schemas for what it delivers</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:30px">
+    <div class="split" style="grid-template-columns: 860px 1fr; gap:56px">
+      <div class="ladder">
+        <div class="lbox lb1" style="padding:18px 24px"><b style="font-family:var(--sans); color:var(--blue)">ClinVar-GKM bundle schema</b><br><span style="font-family:var(--sans); font-size:21px; color:var(--muted)">sections, keys and pointers for one release file</span></div>
+        <div class="lbox lb3" style="padding:18px 24px"><b style="font-family:var(--sans); color:#0b6b6d">ClinVar-GKM implementation profiles</b><br><span style="font-family:var(--sans); font-size:21px; color:var(--muted)">narrowed to exactly what the pipeline produces · closed extensions</span></div>
+        <div class="lbox lb2" style="padding:18px 24px"><b style="font-family:var(--sans); color:#8a6420">Community profiles</b><br><span style="font-family:var(--sans); font-size:21px; color:var(--muted)">ACMG/AMP 2015 · ClinGen/CGC/VICC 2022 · AMP/ASCO/CAP 2017</span></div>
+        <div class="lbox lb4" style="padding:18px 24px"><b style="font-family:var(--sans)">GA4GH base classes</b><br><span style="font-family:var(--sans); font-size:21px; color:var(--muted)">VRS · Cat-VRS · VA-Spec · GKM-Core</span></div>
+      </div>
+      <div class="stack">
+        <ul class="b sm">
+          <li>Each layer only <b>restricts</b> the one below: every ClinVar-GKM record is a valid GKM record</li>
+          <li>Schemas are versioned with the data and resolvable from their <code>$id</code></li>
+          <li>Every record of every published file is validated before release</li>
+          <li>GA4GH's GKM toolkit cross-checks a sample at each version</li>
+        </ul>
+      </div>
+    </div>
+<pre class="code one sm"><a href="https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json" target="_blank" rel="noopener">https://w3id.org/clingen/schema/clinvar-gkm/1.3.0/clinvar-gkm-bundle.schema.json</a></pre>
+    <div class="band" style="margin-top:auto">The standard defines the classes; the producer defines, and publishes, exactly what its data contains</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">ClinVar in GKM</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>Standards give you the classes. But a consumer needs to know exactly what a particular producer's data contains.</b> That's the producer's job.</p>
+  <p><b>So ClinVar-GKM publishes its own schemas, versioned with the data</b>: community profiles for the guidelines ClinVar submissions follow, then ClinVar-GKM's implementation profiles, narrowed to exactly what our pipeline produces, and a schema for the bundle itself.</p>
+  <p><b>Each layer only restricts the one below</b>, so anything that validates against ClinVar-GKM's schemas is valid GKM. <b>Every record of every file we publish is validated before it goes out.</b></p>
+  <p><i>If ClinVar ever produced this form, this is the piece that would carry ClinVar's own definition of its data.</i></p></aside>
+</section>
+
+<!-- ============================== 18 · Bundle ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Each release is one compressed JSON bundle, kept compact by reference</h2>
+  <div class="rule"></div>
+  <div class="body">
+    <div class="split" style="grid-template-columns: 760px 1fr; gap:56px">
+      <div class="stack">
+        <span class="lbl blue">BUNDLE SKELETON</span>
+<pre class="code sm">{
+  <span class="k">"schema_version"</span>: <span class="s">"1.3.0"</span>,
+  <span class="k">"release"</span>: <span class="s">"2026-12-15"</span>,
+  <span class="k">"line"</span>: <span class="s">"v1/1.3"</span>,
+  <span class="k">"kind"</span>: <span class="s">"full"</span>,
+  <span class="k">"sequenceReference"</span>: { <span class="c">… 216 records },</span>
+  <span class="k">"allele"</span>: { <span class="c">… 4,624,512 records },</span>
+  <span class="k">"variation"</span>: { <span class="c">… 4,718,227 records },</span>
+  <span class="k">"condition"</span>: { <span class="c">… 23,484 records },</span>
+  <span class="k">"submitter"</span>: { <span class="c">… 3,634 records },</span>
+  <span class="k">"propositionPathogenicity"</span>: { <span class="c">… 28,054,494 records },</span>
+  <span class="k">"evidenceLine"</span>: { <span class="c">… 21,670,593 records },</span>
+  <span class="k">"scv"</span>: { <span class="c">… 6,907,046 records },</span>
+  <span class="k">"vcv"</span>: { <span class="c">… 9,220,424 records },</span>
+  <span class="k">"rcv"</span>: { <span class="c">… 12,138,261 records },</span>
+  <span class="k">"changeEvent"</span>: { <span class="c">… 2,318,458 records },</span>
+  <span class="c">… 10 more of 21 sections</span>
+}</pre>
+        <div class="exrow"><button class="seeex" data-ex="ex-bundle">See the bundle skeleton</button></div>
+      </div>
+      <div class="stack">
+        <ul class="b sm">
+          <li><b>One gzipped JSON file per release</b>: 5.4 GB and 94 million records for 2026-12-15</li>
+          <li><b>21 sections</b>, each a map keyed by record id</li>
+          <li>References are <b>JSON pointers</b> like <code>#/condition/clinvar.trait:16761</code>, much like foreign keys</li>
+          <li>Each variant, condition, gene and submitter is stored once, however many statements use it</li>
+          <li>One schema validates a full release, a weekly delta and a sub-bundle</li>
+          <li>Tools validate it, convert it, and cut sub-bundles</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Delivery</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>Delivery starts with the bundle: one compressed JSON file per release.</b></p>
+  <p><b>It's normalized.</b> There are 21 sections, each a map keyed by id. A statement points at its proposition, and the proposition points at its variant and condition, using JSON pointers. Think foreign keys. <b>So each variant, condition, gene and submitter is written once</b>, which keeps the file manageable.</p>
+  <p><b>The bundle has its own schema</b>, so the same validator checks a full release, a weekly delta or a small extract. The tooling validates bundles, converts them, and cuts self-contained sub-bundles. <i>Section and pointer details: Output Reference › Overview and ID References.</i></p></aside>
+</section>
+
+<!-- ============================== 19 · Parquet + deltas ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Parquet makes it fast to query, and weekly deltas make it easy to keep current</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:28px">
+    <div class="cols" style="gap:56px">
+      <div class="stack">
+        <h3 class="h sm">Parquet: query without loading</h3>
+        <ul class="b sm">
+          <li>22 typed tables (4.8 GB), derived only from the bundle</li>
+          <li>GKM structure and ClinVar extensions kept as columns</li>
+          <li>Query from the web with DuckDB, Polars, Spark or BigQuery</li>
+        </ul>
+<pre class="code">SELECT classification.name, count(*) n
+FROM read_parquet('…/v1/1.3/parquet/vcv.parquet')
+WHERE id LIKE '%-G-PATH'
+GROUP BY 1 ORDER BY n DESC;</pre>
+      </div>
+      <div class="stack">
+        <h3 class="h sm">Weekly deltas: only what changed</h3>
+        <ul class="b sm">
+          <li>Added and updated records, as a small bundle</li>
+          <li>A manifest lists deleted ids, section by section</li>
+          <li>A change-event section records added, updated, deleted and versioned SCVs, VCVs and RCVs</li>
+          <li>Apply deltas in order to stay current; each is verified to rebuild the next full release</li>
+        </ul>
+        <div class="exrow"><button class="seeex" data-ex="ex-manifest">See a delta manifest</button></div>
+      </div>
+    </div>
+    <div class="band" style="margin-top:auto">Monthly and weekly files mirror ClinVar's release cadence · ClinGen and other users asked for deltas; we expect systems that track ClinVar to rely on them</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Delivery</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The JSON bundle is the record. For analysis, we also publish Parquet</b>: 22 typed tables derived from the bundle, keeping the GKM structure and the ClinVar extensions. <b>You can query them straight from the web with DuckDB</b>, without downloading the whole release.</p>
+  <p><b>For systems that track ClinVar week to week, we publish deltas.</b> A delta has only the added and updated records, plus a manifest listing what was deleted. There's also a change-event section that says what happened to each SCV, VCV and RCV, including new versions.</p>
+  <p><b>Deltas are something ClinGen and GKM users of ClinVar asked for.</b> They haven't started consuming them yet, but any system that wants to stay current with ClinVar week to week will find them useful. <i>Each delta is checked: applying it to the previous release must reproduce the next full release exactly.</i></p></aside>
+</section>
+
+<!-- ============================== 20 · Open ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Everything is open: the process, the results, and the roadmap</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:30px">
+    <div class="cols c3" style="gap:32px">
+      <div class="card b"><div class="k">The website · clinvar-gkm.org</div>
+        <ul class="b sm">
+          <li>Every pipeline step and procedure</li>
+          <li>Value provenance for every field</li>
+          <li>Release validation results</li>
+          <li>JSON Schemas and Parquet tables</li>
+          <li>Example queries and tooling</li>
+        </ul></div>
+      <div class="card"><div class="k">ClinVar-GKM 1.3 scope</div>
+        <ul class="b sm">
+          <li>All SCV, VCV and RCV statements, germline and somatic</li>
+          <li><b>Not yet</b>: case-level and functional data</li>
+          <li>Planned within the next couple of releases, as early adopters ask</li>
+        </ul></div>
+      <div class="card t"><div class="k">Driven by the community</div>
+        <ul class="b sm">
+          <li>The public roadmap is ordered by community votes</li>
+          <li>A new version line can restart from any past monthly release, without new development</li>
+          <li>Backfill to earlier ClinVar releases is on the roadmap</li>
+        </ul></div>
+    </div>
+<pre class="code one sm">curl -fO https://data.clinvar-gkm.org/v1/1.3/clinvar-gkm_00-latest.json.gz</pre>
+    <div class="band" style="margin-top:auto">Implementers decide what comes next: what is converted, in what order, and from which point in time</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Delivery</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>ClinVar-GKM 1.3 comes with a full website</b>: every step of the process, where every value comes from, the validation results for each release, the schemas, the Parquet tables, example queries and tools. <b>Nothing is a black box.</b></p>
+  <p><b>Scope, honestly: 1.3 does not yet convert functional data or case-level data.</b> We plan to add them in the next couple of releases, as early adopters start using the data and ask for them.</p>
+  <p><b>The community drives the roadmap.</b> Items are ordered by votes. <b>And because of how release lines work, we can start a new version line from any past monthly release, without new development</b>, if the community wants history rebuilt to a new version. <i>1.3 itself was restarted from the 2026-10-31 release. Backfill to 2019 is roadmap item 9.</i></p></aside>
+</section>
+
+<!-- ============================== 21 · Adoption ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">A growing set of groups produce or use GKM data</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:16px">
+    <table class="t sm adopt">
+      <tr><th>Group</th><th>Dataset or product</th><th>Standards</th><th>When</th></tr>
+      <tr><td>ClinGen · ClinVar-GKM</td><td>All of ClinVar, germline and somatic</td><td><span class="chip va">VA-Spec</span> <span class="chip cat">Cat-VRS</span> <span class="chip vrs">VRS</span></td><td class="when">Now (1.3)</td></tr>
+      <tr><td>ClinGen · Genegraph</td><td>Gene-disease validity statements</td><td><span class="chip va">VA-Spec</span></td><td class="when">Now</td></tr>
+      <tr><td>CIViC</td><td>Somatic clinical impact; GKM data used for a ClinVar submission tool</td><td><span class="chip va">VA-Spec</span> <span class="chip cat">Cat-VRS</span> <span class="chip vrs">VRS</span></td><td class="when">Now</td></tr>
+      <tr><td>Nationwide Children's · VarCat</td><td>Variant categorization</td><td><span class="chip va">VA-Spec</span> <span class="chip cat">Cat-VRS</span> <span class="chip vrs">VRS</span></td><td class="when">Now</td></tr>
+      <tr><td>MaveDB</td><td>Experimental functional impact study results</td><td><span class="chip va">VA-Spec</span> <span class="chip vrs">VRS</span></td><td class="when">Now</td></tr>
+      <tr><td>Mass General Brigham</td><td>Genomic Data Hub (AnyVar)</td><td><span class="chip vrs">VRS</span></td><td class="when">Now</td></tr>
+      <tr><td>gnomAD</td><td>Cohort allele frequency study results</td><td><span class="chip va">VA-Spec</span> <span class="chip vrs">VRS</span></td><td class="when">2027 update</td></tr>
+      <tr><td>Ensembl VEP</td><td>Variant molecular consequence statements</td><td><span class="chip va">VA-Spec</span> <span class="chip cat">Cat-VRS</span> <span class="chip vrs">VRS</span></td><td class="when">Q1 2027 pilot</td></tr>
+      <tr><td>ClinGen · Allele Registry</td><td>Canonical alleles and categories</td><td><span class="chip vrs">VRS</span> <span class="chip cat">Cat-VRS</span></td><td class="when">Q1 2027 update</td></tr>
+      <tr><td>ClinGen · Evidence Repository</td><td>Expert panel classifications, SEPIO → VA-Spec, SVCv4</td><td><span class="chip va">VA-Spec</span> <span class="chip cat">Cat-VRS</span></td><td class="when">2027 update</td></tr>
+      <tr><td>ClinGen · VCI</td><td>SVCv4 classifications</td><td><span class="chip va">VA-Spec</span> <span class="chip cat">Cat-VRS</span> <span class="chip vrs">VRS</span></td><td class="when">2027 new</td></tr>
+    </table>
+    <p class="note"><b>Also mentioned:</b> the VLM network (AnyVar, AnyVLM), Beacon API, case-level data with Phenopackets, ClinPGx star alleles, SPDI, AnyKB · <b>Users:</b> Epic, seqr, Nationwide Children's. <i>Approximate, from what groups have shared publicly or with us.</i></p>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Ecosystem</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>A helper slide, and I'll be quick with it. These are approximate</b>: groups that have told us they're producing GKM datasets, or actively working on producing or using them.</p>
+  <p><b>Three to point out.</b> <b>CIViC</b> publishes its somatic clinical impact knowledge in GKM and uses GKM data in a tool for submitting to ClinVar. <b>gnomAD</b> is upgrading its allele frequencies to VA-Spec in 2027. <b>Ensembl VEP</b> is committed to a pilot of GKM output in early 2027.</p>
+  <p><b>And for ClinVar specifically: ClinGen's Evidence Repository and the VCI are moving to VA-Spec for SVCv4</b>, so expert panel classifications will exist in this form at the source, which leads to the next slide.</p>
+  <p><i>The footer lists other mentions: the VLM network, Beacon, Phenopackets for case-level data, ClinPGx star alleles, SPDI, and users such as Epic, seqr and Nationwide Children's.</i></p></aside>
+</section>
+
+<!-- ============================== 22 · SVCv4 ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">SVCv4 as a GKM profile: coded criteria, scores and evidence, in the same structure</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:28px">
+    <div class="cols" style="gap:56px">
+      <div class="stack">
+        <h3 class="h sm">The proposal</h3>
+        <ul class="b sm">
+          <li>The forthcoming ACMG/AMP/CAP/ClinGen <b>SVCv4</b> guideline, published as a <b>VA-Spec community profile</b></li>
+          <li>Every criterion code fully specified, with its points</li>
+          <li>Each applied criterion is an <b>Evidence Line</b>: code, direction, score, and the evidence it used</li>
+          <li>A record that validates against the profile is a well-formed SVCv4 result</li>
+        </ul>
+      </div>
+      <div class="stack">
+        <h3 class="h sm">Why it matters to ClinVar</h3>
+        <ul class="b sm">
+          <li>ClinVar will need to accept SVCv4 classifications; VUS sub-tiers are already arriving</li>
+          <li>Submissions could carry their scored evidence, not only a label</li>
+          <li>Compare submitters criterion by criterion, not just by outcome</li>
+          <li>The same Statement, Proposition and Evidence Line shape ClinVar-GKM uses today</li>
+        </ul>
+      </div>
+    </div>
+<pre class="code">Statement  "Likely pathogenic" · total score 8 · specifiedBy SVCv4 baseline
+ └ EvidenceLine  code ▸ direction supports ▸ score +4 ▸ evidence items (captured facts + provenance)
+ └ EvidenceLine  code ▸ direction supports ▸ score +2 ▸ …
+ └ EvidenceLine  code ▸ direction disputes ▸ score −1 ▸ …            <span class="c">illustrative, not a real record</span></pre>
+    <div class="band p" style="margin-top:auto">A shared, coded representation lets ClinVar compare and contrast SVCv4 data as it arrives · clingen-data-model.github.io/svcv4-model</div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="sec">Ecosystem</span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>The big proposal: publish the forthcoming SVCv4 classification guideline as a GKM profile</b>, with every criterion code fully specified, along with its scores and the evidence it uses.</p>
+  <p><b>In that profile, each applied criterion is an Evidence Line</b>: which code, whether it supports or disputes, the score, and the evidence items it rests on. The statement carries the total and the classification. <b>It's exactly the structure we just walked through for ClinVar-GKM.</b></p>
+  <p><b>ClinVar will need, and want, to support SVCv4.</b> The VUS sub-tiers are already showing up in submissions. If SVCv4 submissions arrive in a standard, coded form, ClinVar can compare and contrast submitters at the level of the criteria, not just the final label.</p>
+  <p><i>The SVCv4 Classification Model and its profile are being developed in the svcv4-model project; the methods and rules live in ClinGen's Criteria Specification (CSpec). The tree on the slide is illustrative.</i></p></aside>
+</section>
+
+<!-- ============================== 23 · Next steps ============================== -->
+<section class="slide">
+  <div class="topbar"></div><div class="logo" role="img" aria-label="ClinGen"></div>
+  <h2 class="title">Possible next steps, from small to large, and questions for discussion</h2>
+  <div class="rule"></div>
+  <div class="body" style="gap:30px">
+    <div class="steps">
+      <div class="step s1"><div class="sn">STEP 1</div><h4>Point to it</h4><p>Mention ClinVar-GKM as a GA4GH-standard form of ClinVar's releases</p></div>
+      <div class="step s2"><div class="sn">STEP 2</div><h4>Check it together</h4><p>Compare our recomputed aggregates with yours; a direct channel for data issues</p></div>
+      <div class="step s3"><div class="sn">STEP 3</div><h4>Design SVCv4 together</h4><p>SVCv4 submissions and their display, as a GKM profile</p></div>
+      <div class="step s4"><div class="sn">STEP 4</div><h4>Produce it</h4><p>ClinVar provides the GKM form of its releases, with ClinGen's pipeline as a starting point</p></div>
+    </div>
+    <div class="cols" style="grid-template-columns: 1.2fr 1fr; gap:48px">
+      <div>
+        <div class="q"><span class="qn">1</span><span>Where does our mapping differ from how you think about ClinVar's records?</span></div>
+        <div class="q"><span class="qn">2</span><span>Would Statements, Propositions and Evidence Lines help explain ClinVar's data to the community?</span></div>
+        <div class="q"><span class="qn">3</span><span>What would ClinVar need before pointing to, or producing, this form?</span></div>
+      </div>
+      <div class="links-list" style="font-size:26px; line-height:1.5">
+        <b>Docs</b> · clinvar-gkm.org<br>
+        <b>Data</b> · data.clinvar-gkm.org<br>
+        <b>Code</b> · github.com/clingen-data-model/clinvar-gkm<br>
+        <b>Email list</b> · clinvar-gkm@broadinstitute.org<br>
+        <b>SVCv4 model</b> · clingen-data-model.github.io/svcv4-model
+      </div>
+    </div>
+  </div>
+  <div class="footbar"><span class="pg"></span><span class="url">clinvar-gkm.org</span></div>
+  <aside class="snotes" hidden><p><b>I'll finish with a ladder of possible next steps, from small to large.</b></p>
+  <p><b>The smallest is simply pointing people to it</b>, as a GA4GH-standard form of ClinVar's releases. <b>Next, checking it together</b>: comparing our recomputed aggregates with yours, with a direct channel for any data issues. <b>Then designing SVCv4 together</b>, since ClinVar will need to support it and this structure is ready for it. <b>And, eventually, ClinVar producing the GKM form itself</b>, using our pipeline as a starting point if that helps.</p>
+  <p><b>Then three questions to open the discussion.</b> Where does our mapping differ from how you think about your records? Would this structure help explain ClinVar's data to the community? And what would ClinVar need before pointing to it, or producing it?</p>
+  <p><i>Thank them. Leave this slide up during the discussion.</i></p></aside>
+</section>
+
+  </div>
+</div>
+
+<!-- ============================== Example data (from the 2026-12-15 release) ============================== -->
+<script type="application/json" id="ex-scv" data-title="Criteria-provided SCV · SCV001233342.7" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="Labcorp Genetics (formerly Invitae): Pathogenic for hereditary breast and ovarian cancer syndrome, on BRCA1 c.4963T&amp;gt;C (p.Ser1655Pro), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/373826/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 373826&lt;/a&gt;. &lt;code&gt;reportedIn&lt;/code&gt; trimmed to 3 of 10.">{"scv":{"clinvar.submission:SCV001233342.7":{"classification":{"conceptType":"Classification","extensions":[{"name":"description","value":"for Hereditary breast and ovarian cancer syndrome\nClassification is based on the criteria provided submission\nOct 2019 by Labcorp Genetics (formerly Invitae), Labcorp"}],"name":"Pathogenic","primaryCoding":{"code":"pathogenic","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"submitted","contributor":"#/submitter/clinvar.submitter:500031","date":"2026-02-15","type":"Contribution"},{"activityType":"created","contributor":"#/submitter/clinvar.submitter:500031","date":"2020-04-15","type":"Contribution"},{"activityType":"evaluated","contributor":"#/submitter/clinvar.submitter:500031","date":"2019-10-30","type":"Contribution"}],"description":"For these reasons, this variant has been classified as Pathogenic. This variant disrupts the p.Ser1655 amino acid residue in BRCA1. Other variant(s) that disrupt this residue have been determined to be pathogenic (PMID: 15133502, 15133503, 19200354, 19563646, 24249303, 27767231). This suggests that this residue is clinically-significant, and that variants that disrupt this residue are likely to be disease-causing. This variant has been reported to affect BRCA1 protein function (PMID: 12496477, 30209399). This variant is also known as T5082C in the literature. This variant has been observed in a family affected with breast cancer (PMID: 23469205, 29868112). ClinVar contains an entry for this variant (Variation ID: 373826). This variant is not present in population databases (ExAC no frequency). This sequence change replaces serine with proline at codon 1655 of the BRCA1 protein (p.Ser1655Pro). The serine residue is highly conserved and there is a moderate physicochemical difference between serine and proline.","direction":"supports","extensions":[{"name":"clinvarScvId","value":"SCV001233342"},{"name":"clinvarScvVersion","value":"7"},{"name":"submittedCondition","value":{"condition":"clinvar.trait:16761","id":"SCV001233342.0","mapping":{"ref":"medgen","type":"XRef","value":"C0677776"},"medgen_id":"C0677776","normalized_match":"clinvar.trait:16761","normalized_resolution":"tm reftype xref medgen","type":"Disease","xrefs":[{"code":"C0677776","system":"MedGen"}]}},{"name":"clinvarScvReviewStatus","value":"criteria provided, single submitter"},{"name":"submittedScvLocalKey","value":"5898265|MedGen:C0677776"},{"name":"submissionLevel","value":"CP"}],"id":"clinvar.submission:SCV001233342.7","proposition":"#/propositionPathogenicity/SCV001233342-PATH","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"reportedIn":[{"pmid":"12496477","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/12496477"]},{"pmid":"15133502","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/15133502"]},{"pmid":"15133503","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/15133503"]}],"…":"7 more reportedIn","specifiedBy":{"methodType":"clinical testing","name":"Invitae Variant Classification Sherloc (09022015)","reportedIn":{"pmid":"28492532","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/28492532"]},"type":"Method"},"strength":{"conceptType":"Strength","name":"Definitive","primaryCoding":{"code":"definitive","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"type":"Statement"}}}</script>
+<script type="application/json" id="ex-prop" data-title="VariantPathogenicityProposition · SCV001233342-PATH" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="The proposition of the SCV on the previous slide, on BRCA1 c.4963T&amp;gt;C (p.Ser1655Pro), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/373826/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 373826&lt;/a&gt;. Its &lt;code&gt;subject&lt;/code&gt;, &lt;code&gt;object&lt;/code&gt; are pointers to other bundle sections.">{"propositionPathogenicity":{"SCV001233342-PATH":{"geneContextQualifier":{"conceptType":"gene","extensions":[{"name":"submittedGeneSymbols","value":["BRCA1"]},{"name":"geneContextSource","value":"submittedSymbolMatches"}],"mappings":[{"coding":{"code":"1100","iris":["https://identifiers.org/hgnc:1100","https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/1100"],"system":"https://www.genenames.org"},"relation":"exactMatch"}],"name":"BRCA1","primaryCoding":{"code":"672","iris":["https://identifiers.org/ncbigene:672","https://www.ncbi.nlm.nih.gov/gene/672"],"name":"BRCA1","system":"https://www.ncbi.nlm.nih.gov/gene/"},"type":"MappableConcept"},"id":"SCV001233342-PATH","object":"#/condition/clinvar.trait:16761","predicate":"isCausalFor","subject":"#/variation/clinvar:373826","type":"VariantPathogenicityProposition"}}}</script>
+<script type="application/json" id="ex-cond" data-title="Conditions, a condition set and the VCV propositions" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="The SCV&#x27;s condition (clinvar.trait:16761, mappings and aliases trimmed), the expert panel&#x27;s condition, the OR condition set ClinVar-GKM mints for the conflicting CP level, and the two VCV propositions that use them.">{"condition":{"clinvar.trait:16761":{"aliases":["BRCA1- and BRCA2-Associated Hereditary Breast and Ovarian Cancer","Breast and ovarian cancer","Hereditary breast and ovarian cancer syndrome (HBOC)"],"…":"3 more aliases","conceptType":"Disease","id":"clinvar.trait:16761","mappings":[{"coding":{"code":"D061325","iris":["https://identifiers.org/mesh:D061325","https://www.ncbi.nlm.nih.gov/mesh/?term=D061325"],"system":"https://id.nlm.nih.gov/mesh/"},"relation":"relatedMatch"},{"coding":{"code":"0003582","iris":["http://purl.obolibrary.org/obo/MONDO_0003582","https://identifiers.org/mondo:0003582"],"system":"https://mondo.monarchinitiative.org/"},"relation":"relatedMatch"},{"coding":{"code":"NBK1247","iris":["https://www.ncbi.nlm.nih.gov/books/NBK1247"],"system":"https://www.ncbi.nlm.nih.gov/books/"},"relation":"relatedMatch"}],"…mappings":"26 more mappings","name":"Hereditary breast and ovarian cancer syndrome","primaryCoding":{"code":"C0677776","iris":["https://identifiers.org/medgen:C0677776","https://www.ncbi.nlm.nih.gov/medgen/C0677776"],"name":"Hereditary breast and ovarian cancer syndrome","system":"https://www.ncbi.nlm.nih.gov/medgen/"},"type":"MappableConcept"},"clinvar.trait:76328":{"conceptType":"Disease","id":"clinvar.trait:76328","mappings":[{"coding":{"code":"0700268","iris":["http://purl.obolibrary.org/obo/MONDO_0700268","https://identifiers.org/mondo:0700268"],"system":"https://mondo.monarchinitiative.org/"},"relation":"relatedMatch"}],"name":"BRCA1-related cancer predisposition","primaryCoding":{"code":"CN377757","iris":["https://identifiers.org/medgen:CN377757","https://www.ncbi.nlm.nih.gov/medgen/CN377757"],"name":"BRCA1-related cancer predisposition","system":"https://www.ncbi.nlm.nih.gov/medgen/"},"type":"MappableConcept"}},"conditionSet":{"clinvar.conditionset:vcv-3b39ebc334ef523b55fe5ac67206651c":{"concepts":["#/condition/clinvar.trait:16761","#/condition/clinvar.trait:17556","#/condition/clinvar.trait:18285","#/condition/clinvar.trait:4711","#/condition/clinvar.trait:76466"],"id":"clinvar.conditionset:vcv-3b39ebc334ef523b55fe5ac67206651c","membershipOperator":"OR","type":"ConceptSet"}},"propositionPathogenicity":{"VCV000373826-G-PATH":{"id":"VCV000373826-G-PATH","object":"#/condition/clinvar.trait:76328","predicate":"isCausalFor","subject":"#/variation/clinvar:373826","type":"VariantPathogenicityProposition"},"VCV000373826-G-PATH-CP":{"id":"VCV000373826-G-PATH-CP","object":"#/conditionSet/clinvar.conditionset:vcv-3b39ebc334ef523b55fe5ac67206651c","predicate":"isCausalFor","subject":"#/variation/clinvar:373826","type":"VariantPathogenicityProposition"}}}</script>
+<script type="application/json" id="ex-ep" data-title="Expert panel SCV · SCV006310885.2" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="ClinGen ENIGMA BRCA1 and BRCA2 VCEP: Likely pathogenic, on BRCA1 c.4963T&amp;gt;C (p.Ser1655Pro), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/373826/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 373826&lt;/a&gt;. Description trimmed to 420 characters.">{"scv":{"clinvar.submission:SCV006310885.2":{"classification":{"conceptType":"Classification","extensions":[{"name":"description","value":"for BRCA1-related cancer predisposition\nClassification is based on the expert panel submission\nAug 2025 by ClinGen ENIGMA BRCA1 and BRCA2 Variant Curation Expert Panel, ClinGen"}],"name":"Likely Pathogenic","primaryCoding":{"code":"likely pathogenic","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"submitted","contributor":"#/submitter/clinvar.submitter:509268","date":"2025-09-06","type":"Contribution"},{"activityType":"created","contributor":"#/submitter/clinvar.submitter:509268","date":"2025-08-30","type":"Contribution"},{"activityType":"evaluated","contributor":"#/submitter/clinvar.submitter:509268","date":"2025-08-18","type":"Contribution"}],"description":"The c.4963T>C variant in BRCA1 is a missense variant predicted to cause substitution of Serine by Proline at amino acid 1655 (p.(Ser1655Pro)). This variant is absent from gnomAD v2.1 (exomes only, non-cancer subset, read depth ≥25) and gnomAD v3.1 (non-cancer subset, read depth ≥25) (PM2_Supporting met). Reported by two calibrated studies to exhibit protein function similar to pathogenic control variants (PMID:302093 …","direction":"supports","extensions":[{"name":"clinvarScvId","value":"SCV006310885"},{"name":"clinvarScvVersion","value":"2"},{"name":"submittedCondition","value":{"condition":"clinvar.trait:76328","id":"SCV006310885.0","mapping":{"ref":"mondo","type":"XRef","value":"0700268"},"medgen_id":"CN377757","normalized_match":"clinvar.trait:76328","normalized_resolution":"tm reftype xref mondo","type":"Disease","xrefs":[{"code":"MONDO:0700268","system":"MONDO"}]}},{"name":"clinvarScvReviewStatus","value":"reviewed by expert panel"},{"name":"submittedScvClassification","value":"Likely Pathogenic"},{"name":"submittedScvLocalKey","value":"68a3eea7-302b-45be-9d5e-32274de1ab77"},{"name":"submissionLevel","value":"EP"}],"id":"clinvar.submission:SCV006310885.2","proposition":"#/propositionPathogenicity/SCV006310885-PATH","quality":{"conceptType":"Quality","name":"expert panel","type":"MappableConcept"},"reportedIn":[{"type":"Document","urls":["https://erepo.clinicalgenome.org/evrepo/ui/interpretation/68a3eea7-302b-45be-9d5e-32274de1ab77"]}],"specifiedBy":{"methodType":"curation","name":"CSpec BRCA1/2ACMG Rules Specifications V1.2","reportedIn":{"type":"Document","urls":["https://submit.ncbi.nlm.nih.gov/api/2.0/files/tnnksjjq/specifications_v1.2_2024-11-18.pdf/?format=attachment"]},"type":"Method"},"strength":{"conceptType":"Strength","name":"Likely","primaryCoding":{"code":"likely","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"type":"Statement"}}}</script>
+<script type="application/json" id="ex-vcv" data-title="Every VCV statement for VCV000373826.25" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="BRCA1 c.4963T&amp;gt;C (p.Ser1655Pro), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/373826/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 373826&lt;/a&gt;: the aggregate contribution (&lt;code&gt;-G-PATH&lt;/code&gt;) and one classification-layer statement per level present (&lt;code&gt;-EP&lt;/code&gt;, &lt;code&gt;-CP&lt;/code&gt;, &lt;code&gt;-NOCP&lt;/code&gt;). Note the CP level&#x27;s &lt;code&gt;conflictingExplanation&lt;/code&gt;.">{"vcv":{"VCV000373826.25-G-PATH":{"classification":{"conceptType":"Classification","name":"Likely pathogenic","primaryCoding":{"code":"likely pathogenic","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2017-01-09","type":"Contribution"},{"activityType":"evaluated","date":"2025-08-18","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarVcvId","value":"VCV000373826"},{"name":"clinvarVcvVersion","value":"25"},{"name":"clinvarReviewStatus","value":"reviewed by expert panel"}],"hasEvidenceLines":["#/evidenceLine/VCV000373826.25-G-PATH.contributing","#/evidenceLine/VCV000373826.25-G-PATH.non-contributing"],"id":"VCV000373826.25-G-PATH","proposition":"#/propositionPathogenicity/VCV000373826-G-PATH","quality":{"conceptType":"Quality","name":"expert panel","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Likely","type":"MappableConcept"},"type":"Statement"},"VCV000373826.25-G-PATH-EP":{"classification":{"conceptType":"Classification","name":"Likely pathogenic","primaryCoding":{"code":"likely pathogenic","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2017-01-09","type":"Contribution"},{"activityType":"evaluated","date":"2025-08-18","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarVcvId","value":"VCV000373826"},{"name":"clinvarVcvVersion","value":"25"},{"name":"clinvarReviewStatus","value":"reviewed by expert panel"}],"hasEvidenceLines":["#/evidenceLine/VCV000373826.25-G-PATH-EP.contributing"],"id":"VCV000373826.25-G-PATH-EP","proposition":"#/propositionPathogenicity/VCV000373826-G-PATH-EP","quality":{"conceptType":"Quality","name":"expert panel","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Likely","type":"MappableConcept"},"type":"Statement"},"VCV000373826.25-G-PATH-CP":{"classification":{"conceptType":"Classification","extensions":[{"name":"conflictingExplanation","value":"Pathogenic(3); Likely pathogenic(1); Uncertain significance(2)"}],"name":"Conflicting classifications of pathogenicity","primaryCoding":{"code":"conflicting classifications of pathogenicity","system":"ClinVar"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2017-01-09","type":"Contribution"},{"activityType":"evaluated","date":"2025-08-18","type":"Contribution"}],"direction":"neutral","extensions":[{"name":"clinvarVcvId","value":"VCV000373826"},{"name":"clinvarVcvVersion","value":"25"},{"name":"clinvarReviewStatus","value":"criteria provided, conflicting classifications"}],"hasEvidenceLines":["#/evidenceLine/VCV000373826.25-G-PATH-CP.contributing"],"id":"VCV000373826.25-G-PATH-CP","proposition":"#/propositionPathogenicity/VCV000373826-G-PATH-CP","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"type":"Statement"},"VCV000373826.25-G-PATH-NOCP":{"classification":{"conceptType":"Classification","name":"Uncertain significance","primaryCoding":{"code":"uncertain significance","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2017-01-09","type":"Contribution"},{"activityType":"evaluated","date":"2025-08-18","type":"Contribution"}],"direction":"neutral","extensions":[{"name":"clinvarVcvId","value":"VCV000373826"},{"name":"clinvarVcvVersion","value":"25"},{"name":"clinvarReviewStatus","value":"no assertion criteria provided"}],"hasEvidenceLines":["#/evidenceLine/VCV000373826.25-G-PATH-NOCP.contributing"],"id":"VCV000373826.25-G-PATH-NOCP","proposition":"#/propositionPathogenicity/VCV000373826-G-PATH-NOCP","quality":{"conceptType":"Quality","name":"no assertion criteria provided","type":"MappableConcept"},"type":"Statement"}}}</script>
+<script type="application/json" id="ex-el" data-title="Evidence lines for VCV000373826.25" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="The aggregate&#x27;s contributing line points to the EP level; its non-contributing line to the CP and NOCP levels. Each level&#x27;s line lists its SCVs.">{"evidenceLine":{"VCV000373826.25-G-PATH.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/vcv/VCV000373826.25-G-PATH-EP"],"id":"VCV000373826.25-G-PATH.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000373826.25-G-PATH.non-contributing":{"directionOfEvidenceProvided":"neutral","hasEvidenceItems":["#/vcv/VCV000373826.25-G-PATH-CP","#/vcv/VCV000373826.25-G-PATH-NOCP"],"id":"VCV000373826.25-G-PATH.non-contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Non-contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000373826.25-G-PATH-EP.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/scv/clinvar.submission:SCV006310885.2"],"id":"VCV000373826.25-G-PATH-EP.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000373826.25-G-PATH-CP.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/scv/clinvar.submission:SCV000492478.1","#/scv/clinvar.submission:SCV000800819.2","#/scv/clinvar.submission:SCV001140498.1","#/scv/clinvar.submission:SCV001233342.7","#/scv/clinvar.submission:SCV002009431.3","#/scv/clinvar.submission:SCV006083292.1"],"id":"VCV000373826.25-G-PATH-CP.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000373826.25-G-PATH-NOCP.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/scv/clinvar.submission:SCV001553567.1"],"id":"VCV000373826.25-G-PATH-NOCP.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"}}}</script>
+<script type="application/json" id="ex-ext" data-title="SCV with ClinVar extensions · SCV007596641.1" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="CFTR c.2476G&amp;gt;A (p.Glu826Lys), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/53495/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 53495&lt;/a&gt;. It carries every SCV extension in the release, including the submitted classification text and the submitter&#x27;s local key, typo included.">{"scv":{"clinvar.submission:SCV007596641.1":{"classification":{"conceptType":"Classification","extensions":[{"name":"description","value":"for 2 conditions\nClassification is based on the criteria provided submission\nMar 2026 by Institute of Immunology and Genetics Kaiserslautern"}],"name":"Uncertain Significance","primaryCoding":{"code":"uncertain significance","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"submitted","contributor":"#/submitter/clinvar.submitter:508836","date":"2026-05-30","type":"Contribution"},{"activityType":"created","contributor":"#/submitter/clinvar.submitter:508836","date":"2026-05-30","type":"Contribution"},{"activityType":"evaluated","contributor":"#/submitter/clinvar.submitter:508836","date":"2026-03-25","type":"Contribution"}],"description":"ACMG Criteria: PM2_P, PP3; Variant was found in heterozygous state together with another CFTR variant: CFTR(NM_000492.4):c.3119T>C","direction":"neutral","extensions":[{"name":"clinvarScvId","value":"SCV007596641"},{"name":"clinvarScvVersion","value":"1"},{"name":"submittedConditionSet","value":{"concepts":[{"id":"SCV007596641.0","mapping":{"ref":"omim","type":"XRef","value":"219700"},"medgen_id":"C0010674","normalized_match":"clinvar.trait:1695","normalized_resolution":"tm reftype xref omim","type":"Disease","xrefs":[{"code":"219700","system":"OMIM"}]},{"id":"SCV007596641.1","mapping":{"ref":"omim","type":"XRef","value":"277180"},"medgen_id":"C0403814","normalized_match":"clinvar.trait:3944","normalized_resolution":"tm reftype xref omim","type":"Disease","xrefs":[{"code":"277180","system":"OMIM"}]}],"conditionSet":"clinvar.traitset:9641","multiple_condition_explanation":"Uncertain"}},{"name":"clinvarScvReviewStatus","value":"criteria provided, single submitter"},{"name":"submittedScvClassification","value":"Uncertain Significance"},{"name":"submittedScvLocalKey","value":"M_000492.4:c.2476G>A|OMIM:219700;277180"},{"name":"submissionLevel","value":"CP"}],"id":"clinvar.submission:SCV007596641.1","proposition":"#/propositionPathogenicity/SCV007596641-PATH","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"specifiedBy":{"methodType":"clinical testing","name":"ACMG Guidelines, 2015","reportedIn":{"pmid":"25741868","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/25741868"]},"type":"Method"},"type":"Statement"}}}</script>
+<script type="application/json" id="ex-sci" data-title="Somatic clinical impact · SCV004565360.1" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="CIViC: Tier I - Strong for melanoma, on BRAF c.1799T&amp;gt;A (p.Val600Glu), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/13961/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 13961&lt;/a&gt;. Its evidence line targets a &lt;code&gt;VariantTherapeuticResponseProposition&lt;/code&gt; (sensitivity to dabrafenib + trametinib). Prognostic and diagnostic lines from two other BRAF SCVs (SCV004565362.1, SCV007105098.1) are included to show all three. &lt;code&gt;reportedIn&lt;/code&gt; and condition mappings trimmed.">{"scv":{"clinvar.submission:SCV004565360.1":{"classification":{"conceptType":"Classification","extensions":[{"name":"description","value":"for Melanoma\nClassification is based on the criteria provided submission\nMay 2018 by CIViC Knowledgebase, Washington University School of Medicine"}],"name":"Tier I - Strong","primaryCoding":{"code":"tier i","name":"Tier I","system":"AMP/ASCO/CAP Guidelines, 2017"},"type":"MappableConcept"},"contributions":[{"activityType":"submitted","contributor":"#/submitter/clinvar.submitter:506594","date":"2024-02-20","type":"Contribution"},{"activityType":"created","contributor":"#/submitter/clinvar.submitter:506594","date":"2024-02-20","type":"Contribution"},{"activityType":"evaluated","contributor":"#/submitter/clinvar.submitter:506594","date":"2018-05-15","type":"Contribution"}],"description":"Combination treatment of BRAF inhibitor dabrafenib and MEK inhibitor trametinib is recommended for adjuvant treatment of stage III or recurrent melanoma with BRAF V600E mutation detected by the approved THxID kit, as well as first line treatment for metastatic melanoma. The treatments are FDA approved based on studies including the Phase III COMBI-V, COMBI-D and COMBI-AD Trials. Combination therapy is now recommended above BRAF inhibitor monotherapy. Cutaneous squamous-cell carcinoma and keratoacanthoma occur at lower rates with combination therapy than with BRAF inhibitor alone.","direction":"supports","extensions":[{"name":"clinvarScvId","value":"SCV004565360"},{"name":"clinvarScvVersion","value":"1"},{"name":"submittedCondition","value":{"condition":"clinvar.trait:23374","id":"SCV004565360.0","mapping":{"ref":"preferred","type":"Name","value":"Melanoma"},"medgen_id":"C0025202","name":"Melanoma","normalized_match":"clinvar.trait:23374","normalized_resolution":"tm reftype preferred name","type":"Disease"}},{"name":"clinvarScvReviewStatus","value":"criteria provided, single submitter"},{"name":"submittedScvClassification","value":"Tier I - Strong"},{"name":"submittedScvLocalKey","value":"civic.AID:7"},{"name":"submissionLevel","value":"CP"}],"hasEvidenceLines":["#/evidenceLine/clinvar.submission:SCV004565360.1"],"id":"clinvar.submission:SCV004565360.1","proposition":"#/propositionSomaticClinicalImpact/SCV004565360-SCI","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"reportedIn":[{"pmid":"23020132","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/23020132"]},{"pmid":"25265492","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/25265492"]},{"pmid":"25399551","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/25399551"]}],"…":"6 more reportedIn","specifiedBy":{"methodType":"curation","name":"AMP/ASCO/CAP Guidelines, 2017","reportedIn":{"pmid":"27993330","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/27993330"]},"type":"Method"},"strength":{"conceptType":"Strength","name":"Strong","primaryCoding":{"code":"strong","system":"AMP/ASCO/CAP Guidelines, 2017"},"type":"MappableConcept"},"type":"Statement"}},"propositionSomaticClinicalImpact":{"SCV004565360-SCI":{"geneContextQualifier":{"conceptType":"gene","extensions":[{"name":"submittedGeneSymbols","value":["BRAF"]},{"name":"geneContextSource","value":"submittedSymbolMatches"}],"mappings":[{"coding":{"code":"1097","iris":["https://identifiers.org/hgnc:1097","https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/1097"],"system":"https://www.genenames.org"},"relation":"exactMatch"}],"name":"BRAF","primaryCoding":{"code":"673","iris":["https://identifiers.org/ncbigene:673","https://www.ncbi.nlm.nih.gov/gene/673"],"name":"BRAF","system":"https://www.ncbi.nlm.nih.gov/gene/"},"type":"MappableConcept"},"id":"SCV004565360-SCI","object":"#/condition/clinvar.trait:23374","predicate":"hasClinicalSignificanceFor","subject":"#/variation/clinvar:13961","type":"VariantClinicalSignificanceProposition"},"SCV004565360-TR":{"conditionQualifier":"#/condition/clinvar.trait:23374","geneContextQualifier":{"conceptType":"gene","extensions":[{"name":"submittedGeneSymbols","value":["BRAF"]},{"name":"geneContextSource","value":"submittedSymbolMatches"}],"mappings":[{"coding":{"code":"1097","iris":["https://identifiers.org/hgnc:1097","https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/1097"],"system":"https://www.genenames.org"},"relation":"exactMatch"}],"name":"BRAF","primaryCoding":{"code":"673","iris":["https://identifiers.org/ncbigene:673","https://www.ncbi.nlm.nih.gov/gene/673"],"name":"BRAF","system":"https://www.ncbi.nlm.nih.gov/gene/"},"type":"MappableConcept"},"id":"SCV004565360-TR","object":"#/therapyGroup/clinvar.therapygroup:325d4da709991010585131f6c1b14ee678b8fd66c138d1d6d3a1da2882b85169","predicate":"predictsSensitivityTo","subject":"#/variation/clinvar:13961","type":"VariantTherapeuticResponseProposition"},"SCV004565362-PROG":{"geneContextQualifier":{"conceptType":"gene","extensions":[{"name":"submittedGeneSymbols","value":["BRAF"]},{"name":"geneContextSource","value":"submittedSymbolMatches"}],"mappings":[{"coding":{"code":"1097","iris":["https://identifiers.org/hgnc:1097","https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/1097"],"system":"https://www.genenames.org"},"relation":"exactMatch"}],"name":"BRAF","primaryCoding":{"code":"673","iris":["https://identifiers.org/ncbigene:673","https://www.ncbi.nlm.nih.gov/gene/673"],"name":"BRAF","system":"https://www.ncbi.nlm.nih.gov/gene/"},"type":"MappableConcept"},"id":"SCV004565362-PROG","object":"#/condition/clinvar.trait:32349","predicate":"associatedWithWorseOutcomeFor","subject":"#/variation/clinvar:13961","type":"VariantPrognosticProposition"},"SCV007105098-DIAG":{"geneContextQualifier":{"conceptType":"gene","extensions":[{"name":"submittedGeneSymbols","value":["BRAF"]},{"name":"geneContextSource","value":"submittedSymbolMatches"}],"mappings":[{"coding":{"code":"1097","iris":["https://identifiers.org/hgnc:1097","https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/1097"],"system":"https://www.genenames.org"},"relation":"exactMatch"}],"name":"BRAF","primaryCoding":{"code":"673","iris":["https://identifiers.org/ncbigene:673","https://www.ncbi.nlm.nih.gov/gene/673"],"name":"BRAF","system":"https://www.ncbi.nlm.nih.gov/gene/"},"type":"MappableConcept"},"id":"SCV007105098-DIAG","object":"#/condition/clinvar.trait:73010","predicate":"isDiagnosticInclusionCriterionFor","subject":"#/variation/clinvar:13961","type":"VariantDiagnosticProposition"}},"evidenceLine":{"clinvar.submission:SCV004565360.1":{"directionOfEvidenceProvided":"supports","evidenceOutcome":{"conceptType":"Outcome","name":"Level A/B","type":"MappableConcept"},"extensions":[{"name":"submittedCondition","value":{"condition":"clinvar.trait:23374","id":"SCV004565360.0","mapping":{"ref":"preferred","type":"Name","value":"Melanoma"},"medgen_id":"C0025202","name":"Melanoma","normalized_match":"clinvar.trait:23374","normalized_resolution":"tm reftype preferred name","type":"Disease"}}],"id":"clinvar.submission:SCV004565360.1","targetProposition":"#/propositionSomaticClinicalImpact/SCV004565360-TR","type":"EvidenceLine"},"clinvar.submission:SCV004565362.1":{"directionOfEvidenceProvided":"supports","evidenceOutcome":{"conceptType":"Outcome","name":"Level A/B","type":"MappableConcept"},"extensions":[{"name":"submittedCondition","value":{"condition":"clinvar.trait:32349","id":"SCV004565362.0","mapping":{"ref":"preferred","type":"Name","value":"Colorectal cancer"},"medgen_id":"C4722085","name":"Colorectal cancer","normalized_match":"clinvar.trait:32349","normalized_resolution":"tm reftype preferred name","type":"Disease"}}],"id":"clinvar.submission:SCV004565362.1","targetProposition":"#/propositionSomaticClinicalImpact/SCV004565362-PROG","type":"EvidenceLine"},"clinvar.submission:SCV007105098.1":{"directionOfEvidenceProvided":"supports","evidenceOutcome":{"conceptType":"Outcome","name":"Level A/B","type":"MappableConcept"},"extensions":[{"name":"submittedCondition","value":{"condition":"clinvar.trait:73010","id":"SCV007105098.0","mapping":{"ref":"mondo","type":"XRef","value":"0957196"},"medgen_id":"C4289688","normalized_match":"clinvar.trait:73010","normalized_resolution":"tm reftype xref mondo","type":"Disease","xrefs":[{"code":"MONDO:0957196","system":"MONDO"}]}}],"id":"clinvar.submission:SCV007105098.1","targetProposition":"#/propositionSomaticClinicalImpact/SCV007105098-DIAG","type":"EvidenceLine"}},"condition":{"clinvar.trait:23374":{"aliases":["Melanoma"],"conceptType":"Disease","id":"clinvar.trait:23374","mappings":[{"coding":{"code":"0002861","iris":["http://purl.obolibrary.org/obo/HP_0002861","https://identifiers.org/HP:0002861"],"system":"https://hpo.jax.org/"},"relation":"relatedMatch"},{"coding":{"code":"D008545","iris":["https://identifiers.org/mesh:D008545","https://www.ncbi.nlm.nih.gov/mesh/?term=D008545"],"system":"https://id.nlm.nih.gov/mesh/"},"relation":"relatedMatch"}],"…":"3 more mappings","name":"Malignant melanoma","primaryCoding":{"code":"C0025202","iris":["https://identifiers.org/medgen:C0025202","https://www.ncbi.nlm.nih.gov/medgen/C0025202"],"name":"Malignant melanoma","system":"https://www.ncbi.nlm.nih.gov/medgen/"},"type":"MappableConcept"},"clinvar.trait:32349":{"aliases":["Colorectal cancer, somatic","Malignant Colorectal Neoplasm"],"conceptType":"Disease","id":"clinvar.trait:32349","mappings":[{"coding":{"code":"0005575","iris":["http://purl.obolibrary.org/obo/MONDO_0005575","https://identifiers.org/mondo:0005575"],"system":"https://mondo.monarchinitiative.org/"},"relation":"relatedMatch"},{"coding":{"code":"NBK1211","iris":["https://www.ncbi.nlm.nih.gov/books/NBK1211"],"system":"https://www.ncbi.nlm.nih.gov/books/"},"relation":"relatedMatch"}],"…":"2 more mappings","name":"Colorectal cancer","primaryCoding":{"code":"C4722085","iris":["https://identifiers.org/medgen:C4722085","https://www.ncbi.nlm.nih.gov/medgen/C4722085"],"name":"Colorectal cancer","system":"https://www.ncbi.nlm.nih.gov/medgen/"},"type":"MappableConcept"},"clinvar.trait:73010":{"aliases":["Diffuse midline glioma, H3 K27M-mutant"],"conceptType":"Disease","id":"clinvar.trait:73010","mappings":[{"coding":{"code":"0957196","iris":["http://purl.obolibrary.org/obo/MONDO_0957196","https://identifiers.org/mondo:0957196"],"system":"https://mondo.monarchinitiative.org/"},"relation":"relatedMatch"},{"coding":{"code":"733862004","iris":["https://identifiers.org/snomedct:733862004"],"system":"https://www.snomed.org/"},"relation":"relatedMatch"}],"name":"Diffuse midline glioma, point mutation K27M in histone H3","primaryCoding":{"code":"C4289688","iris":["https://identifiers.org/medgen:C4289688","https://www.ncbi.nlm.nih.gov/medgen/C4289688"],"name":"Diffuse midline glioma, point mutation K27M in histone H3","system":"https://www.ncbi.nlm.nih.gov/medgen/"},"type":"MappableConcept"}},"therapy":{"clinvar.therapy:daf8588ac115acd6aeb6b8b995b08863ad41eeaec34ddfa5492a17f256120027":{"conceptType":"Drug","id":"clinvar.therapy:daf8588ac115acd6aeb6b8b995b08863ad41eeaec34ddfa5492a17f256120027","name":"Trametinib","type":"MappableConcept"},"clinvar.therapy:e4673100664b88252712f99d7120948c3d9e56f609e01e04359a8d1474d63f49":{"conceptType":"Drug","id":"clinvar.therapy:e4673100664b88252712f99d7120948c3d9e56f609e01e04359a8d1474d63f49","name":"Dabrafenib","type":"MappableConcept"}},"therapyGroup":{"clinvar.therapygroup:325d4da709991010585131f6c1b14ee678b8fd66c138d1d6d3a1da2882b85169":{"concepts":["clinvar.therapy:daf8588ac115acd6aeb6b8b995b08863ad41eeaec34ddfa5492a17f256120027","clinvar.therapy:e4673100664b88252712f99d7120948c3d9e56f609e01e04359a8d1474d63f49"],"id":"clinvar.therapygroup:325d4da709991010585131f6c1b14ee678b8fd66c138d1d6d3a1da2882b85169","membershipOperator":"AND","type":"ConceptSet"}}}</script>
+<script type="application/json" id="ex-scivcv" data-title="Somatic clinical impact layers · VCV000013961.143" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="BRAF c.1799T&amp;gt;A (p.Val600Glu), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/13961/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 13961&lt;/a&gt;: aggregate (&lt;code&gt;-S-SCI&lt;/code&gt;), priority (&lt;code&gt;-S-SCI-CP&lt;/code&gt;: Tier I contributing, Tier II not) and classification by tier (&lt;code&gt;-CP-T1&lt;/code&gt;, &lt;code&gt;-CP-T2&lt;/code&gt;). The T1 line&#x27;s 16 SCVs are trimmed to 3.">{"vcv":{"VCV000013961.143-S-SCI":{"classification":{"conceptType":"Classification","name":"Tier I (Strong) for 2 tumor types","primaryCoding":{"code":"tier i","system":"AMP/ASCO/CAP Guidelines, 2017"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2015-01-31","type":"Contribution"},{"activityType":"evaluated","date":"2025-11-05","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarVcvId","value":"VCV000013961"},{"name":"clinvarVcvVersion","value":"143"}],"hasEvidenceLines":["#/evidenceLine/VCV000013961.143-S-SCI.contributing"],"id":"VCV000013961.143-S-SCI","proposition":"#/propositionSomaticClinicalImpact/VCV000013961-S-SCI","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Strong","type":"MappableConcept"},"type":"Statement"},"VCV000013961.143-S-SCI-CP":{"classification":{"conceptType":"Classification","name":"Tier I (Strong) for 2 tumor types","primaryCoding":{"code":"tier i","system":"AMP/ASCO/CAP Guidelines, 2017"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2015-01-31","type":"Contribution"},{"activityType":"evaluated","date":"2025-11-05","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarVcvId","value":"VCV000013961"},{"name":"clinvarVcvVersion","value":"143"}],"hasEvidenceLines":["#/evidenceLine/VCV000013961.143-S-SCI-CP.contributing","#/evidenceLine/VCV000013961.143-S-SCI-CP.non-contributing"],"id":"VCV000013961.143-S-SCI-CP","proposition":"#/propositionSomaticClinicalImpact/VCV000013961-S-SCI-CP","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Strong","type":"MappableConcept"},"type":"Statement"},"VCV000013961.143-S-SCI-CP-T1":{"classification":{"conceptType":"Classification","name":"Tier I (Strong) for 2 tumor types","primaryCoding":{"code":"tier i","system":"AMP/ASCO/CAP Guidelines, 2017"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2015-01-31","type":"Contribution"},{"activityType":"evaluated","date":"2025-11-05","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarVcvId","value":"VCV000013961"},{"name":"clinvarVcvVersion","value":"143"},{"name":"clinvarReviewStatus","value":"criteria provided, multiple submitters, no conflicts"}],"hasEvidenceLines":["#/evidenceLine/VCV000013961.143-S-SCI-CP-T1.contributing"],"id":"VCV000013961.143-S-SCI-CP-T1","proposition":"#/propositionSomaticClinicalImpact/VCV000013961-S-SCI-CP-T1","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Strong","type":"MappableConcept"},"type":"Statement"},"VCV000013961.143-S-SCI-CP-T2":{"classification":{"conceptType":"Classification","name":"Tier II (Potential)","primaryCoding":{"code":"tier ii","system":"AMP/ASCO/CAP Guidelines, 2017"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2015-01-31","type":"Contribution"},{"activityType":"evaluated","date":"2025-11-05","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarVcvId","value":"VCV000013961"},{"name":"clinvarVcvVersion","value":"143"},{"name":"clinvarReviewStatus","value":"criteria provided, single submitter"}],"hasEvidenceLines":["#/evidenceLine/VCV000013961.143-S-SCI-CP-T2.contributing"],"id":"VCV000013961.143-S-SCI-CP-T2","proposition":"#/propositionSomaticClinicalImpact/VCV000013961-S-SCI-CP-T2","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Potential","type":"MappableConcept"},"type":"Statement"}},"evidenceLine":{"VCV000013961.143-S-SCI.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/vcv/VCV000013961.143-S-SCI-CP"],"id":"VCV000013961.143-S-SCI.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000013961.143-S-SCI-CP.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/vcv/VCV000013961.143-S-SCI-CP-T1"],"id":"VCV000013961.143-S-SCI-CP.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000013961.143-S-SCI-CP.non-contributing":{"directionOfEvidenceProvided":"neutral","hasEvidenceItems":["#/vcv/VCV000013961.143-S-SCI-CP-T2"],"id":"VCV000013961.143-S-SCI-CP.non-contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Non-contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000013961.143-S-SCI-CP-T1.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/scv/clinvar.submission:SCV004565360.1","#/scv/clinvar.submission:SCV004565362.1","#/scv/clinvar.submission:SCV005870910.1"],"…":"13 more hasEvidenceItems","id":"VCV000013961.143-S-SCI-CP-T1.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000013961.143-S-SCI-CP-T2.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/scv/clinvar.submission:SCV006312222.2","#/scv/clinvar.submission:SCV006312224.2","#/scv/clinvar.submission:SCV007105113.1","#/scv/clinvar.submission:SCV007105120.1","#/scv/clinvar.submission:SCV007105132.1"],"id":"VCV000013961.143-S-SCI-CP-T2.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"}}}</script>
+<script type="application/json" id="ex-onco" data-title="Oncogenicity · SCV005094141.2" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="Rigshospitalet, Copenhagen: Oncogenic, ClinGen/CGC/VICC 2022, on BRAF c.1799T&amp;gt;A (p.Val600Glu), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/13961/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 13961&lt;/a&gt;; its &lt;code&gt;VariantOncogenicityProposition&lt;/code&gt;; and the VCV aggregate &lt;code&gt;-S-ONCO&lt;/code&gt; with its evidence lines.">{"scv":{"clinvar.submission:SCV005094141.2":{"classification":{"conceptType":"Classification","extensions":[{"name":"description","value":"for Neoplasm\nClassification is based on the criteria provided submission\nMar 2025 by Center for Genomic Medicine, Rigshospitalet, Copenhagen University Hospital"}],"name":"Oncogenic","primaryCoding":{"code":"oncogenic","system":"ClinGen/CGC/VICC Guidelines for Oncogenicity, 2022"},"type":"MappableConcept"},"contributions":[{"activityType":"submitted","contributor":"#/submitter/clinvar.submitter:505691","date":"2025-03-11","type":"Contribution"},{"activityType":"created","contributor":"#/submitter/clinvar.submitter:505691","date":"2024-08-11","type":"Contribution"},{"activityType":"evaluated","contributor":"#/submitter/clinvar.submitter:505691","date":"2025-03-04","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarScvId","value":"SCV005094141"},{"name":"clinvarScvVersion","value":"2"},{"name":"submittedCondition","value":{"condition":"clinvar.trait:32759","id":"SCV005094141.0","mapping":{"ref":"medgen","type":"XRef","value":"C0027651"},"medgen_id":"C0027651","normalized_match":"clinvar.trait:32759","normalized_resolution":"tm reftype xref medgen","type":"Disease","xrefs":[{"code":"C0027651","system":"MedGen"}]}},{"name":"clinvarScvReviewStatus","value":"criteria provided, single submitter"},{"name":"submittedScvLocalKey","value":"NM_004333.6:c.1799T>A|MedGen:C0027651|OncogenicityClassification"},{"name":"submissionLevel","value":"CP"}],"id":"clinvar.submission:SCV005094141.2","proposition":"#/propositionOncogenicity/SCV005094141-ONCO","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"reportedIn":[{"pmid":"15035987","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/15035987"]},{"pmid":"29533785","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/29533785"]}],"specifiedBy":{"methodType":"clinical testing","name":"ClinGen/CGC/VICC Guidelines for Oncogenicity, 2022","reportedIn":{"pmid":"35101336","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/35101336"]},"type":"Method"},"strength":{"conceptType":"Strength","name":"Definitive","primaryCoding":{"code":"definitive","system":"ClinGen/CGC/VICC Guidelines for Oncogenicity, 2022"},"type":"MappableConcept"},"type":"Statement"}},"propositionOncogenicity":{"SCV005094141-ONCO":{"geneContextQualifier":{"conceptType":"gene","extensions":[{"name":"submittedGeneSymbols","value":["BRAF"]},{"name":"geneContextSource","value":"submittedSymbolMatches"}],"mappings":[{"coding":{"code":"1097","iris":["https://identifiers.org/hgnc:1097","https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/1097"],"system":"https://www.genenames.org"},"relation":"exactMatch"}],"name":"BRAF","primaryCoding":{"code":"673","iris":["https://identifiers.org/ncbigene:673","https://www.ncbi.nlm.nih.gov/gene/673"],"name":"BRAF","system":"https://www.ncbi.nlm.nih.gov/gene/"},"type":"MappableConcept"},"id":"SCV005094141-ONCO","object":"#/condition/clinvar.trait:32759","predicate":"isOncogenicFor","subject":"#/variation/clinvar:13961","type":"VariantOncogenicityProposition"}},"vcv":{"VCV000013961.143-S-ONCO":{"classification":{"conceptType":"Classification","name":"Oncogenic","primaryCoding":{"code":"oncogenic","system":"ClinGen/CGC/VICC Guidelines for Oncogenicity, 2022"},"type":"MappableConcept"},"contributions":[{"activityType":"created","date":"2015-01-31","type":"Contribution"},{"activityType":"evaluated","date":"2025-03-04","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarVcvId","value":"VCV000013961"},{"name":"clinvarVcvVersion","value":"143"},{"name":"clinvarReviewStatus","value":"criteria provided, single submitter"}],"hasEvidenceLines":["#/evidenceLine/VCV000013961.143-S-ONCO.contributing","#/evidenceLine/VCV000013961.143-S-ONCO.non-contributing"],"id":"VCV000013961.143-S-ONCO","proposition":"#/propositionOncogenicity/VCV000013961-S-ONCO","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Definitive","type":"MappableConcept"},"type":"Statement"}},"evidenceLine":{"VCV000013961.143-S-ONCO.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/vcv/VCV000013961.143-S-ONCO-CP"],"id":"VCV000013961.143-S-ONCO.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"VCV000013961.143-S-ONCO.non-contributing":{"directionOfEvidenceProvided":"neutral","hasEvidenceItems":["#/vcv/VCV000013961.143-S-ONCO-NOCP"],"id":"VCV000013961.143-S-ONCO.non-contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Non-contributing","type":"MappableConcept"},"type":"EvidenceLine"}}}</script>
+<script type="application/json" id="ex-dr" data-title="Drug response (ClinVar custom proposition) · SCV000920971.2" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="CPIC practice guideline: CYP2C19*2/*2 and clopidogrel response, &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/638797/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 638797&lt;/a&gt; (a diplotype). Uses &lt;code&gt;ClinvarDrugResponseProposition&lt;/code&gt;.">{"scv":{"clinvar.submission:SCV000920971.2":{"classification":{"conceptType":"Classification","extensions":[{"name":"description","value":"for Clopidogrel response\nClassification is based on the practice guidelines submission\n(-) by Clinical Pharmacogenetics Implementation Consortium"}],"name":"drug response","primaryCoding":{"code":"drug response","system":"ClinVar"},"type":"MappableConcept"},"contributions":[{"activityType":"submitted","contributor":"#/submitter/clinvar.submitter:505961","date":"2019-06-17","type":"Contribution"},{"activityType":"created","contributor":"#/submitter/clinvar.submitter:505961","date":"2019-06-17","type":"Contribution"},{"activityType":"evaluated","contributor":"#/submitter/clinvar.submitter:505961","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarScvId","value":"SCV000920971"},{"name":"clinvarScvVersion","value":"2"},{"name":"submittedCondition","value":{"condition":"clinvar.trait:16418","id":"SCV000920971.0","mapping":{"ref":"preferred","type":"Name","value":"Clopidogrel response"},"medgen_id":"CN077970","name":"Clopidogrel response","normalized_match":"clinvar.trait:16418","normalized_resolution":"tm reftype preferred name","type":"DrugResponse"}},{"name":"clinvarScvReviewStatus","value":"practice guideline"},{"name":"submittedScvLocalKey","value":"3489171c8e76e5a175ff2853cf6975b7|Clopidogrel response"},{"name":"submissionLevel","value":"PG"}],"id":"clinvar.submission:SCV000920971.2","proposition":"#/propositionClinvarCustom/SCV000920971-DR","quality":{"conceptType":"Quality","name":"practice guidelines","type":"MappableConcept"},"reportedIn":[{"pmid":"21716271","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/21716271"]},{"pmid":"23698643","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/23698643"]},{"type":"Document","urls":["https://cpicpgx.org/guidelines/guideline-for-clopidogrel-and-cyp2c19/"]},{"type":"Document","urls":["https://www.pharmgkb.org/guideline/PA166104948"]}],"specifiedBy":{"methodType":"curation","name":"Clinical Pharmacogenetics Implementation Consortium","reportedIn":{"pmid":"21270786","type":"Document","urls":["https://pubmed.ncbi.nlm.nih.gov/21270786"]},"type":"Method"},"type":"Statement"}},"propositionClinvarCustom":{"SCV000920971-DR":{"geneContextQualifier":{"conceptType":"gene","extensions":[{"name":"submittedGeneSymbols","value":["CYP2C19"]},{"name":"geneContextSource","value":"submittedSymbolMatches"}],"mappings":[{"coding":{"code":"2621","iris":["https://identifiers.org/hgnc:2621","https://www.genenames.org/data/gene-symbol-report/#!/hgnc_id/2621"],"system":"https://www.genenames.org"},"relation":"exactMatch"}],"name":"CYP2C19","primaryCoding":{"code":"1557","iris":["https://identifiers.org/ncbigene:1557","https://www.ncbi.nlm.nih.gov/gene/1557"],"name":"CYP2C19","system":"https://www.ncbi.nlm.nih.gov/gene/"},"type":"MappableConcept"},"id":"SCV000920971-DR","object":"#/condition/clinvar.trait:16418","predicate":"hasDrugResponseFor","subject":"#/variation/clinvar:638797","type":"ClinvarDrugResponseProposition"}},"condition":{"clinvar.trait:16418":{"aliases":["Plavix response"],"conceptType":"Condition","id":"clinvar.trait:16418","mappings":[{"coding":{"code":"PA449053","iris":["https://www.clinpgx.org/accession/PA449053"],"system":"https://www.pharmgkb.org/"},"relation":"relatedMatch"}],"name":"Clopidogrel response","primaryCoding":{"code":"CN077970","iris":["https://identifiers.org/medgen:CN077970","https://www.ncbi.nlm.nih.gov/medgen/CN077970"],"name":"Clopidogrel response","system":"https://www.ncbi.nlm.nih.gov/medgen/"},"type":"MappableConcept"}}}</script>
+<script type="application/json" id="ex-rcv" data-title="RCV statements · RCV000675184.17" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="BRCA1 c.4963T&amp;gt;C (p.Ser1655Pro), &lt;a href=&quot;https://www.ncbi.nlm.nih.gov/clinvar/variation/373826/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;ClinVar variation 373826&lt;/a&gt; and hereditary breast and ovarian cancer syndrome: the same layers as the VCV, scoped to one condition.">{"rcv":{"RCV000675184.17-G-PATH":{"classification":{"conceptType":"Classification","name":"Pathogenic","primaryCoding":{"code":"pathogenic","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"evaluated","date":"2019-10-30","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarRcvId","value":"RCV000675184"},{"name":"clinvarRcvVersion","value":"17"},{"name":"clinvarReviewStatus","value":"criteria provided, multiple submitters, no conflicts"}],"hasEvidenceLines":["#/evidenceLine/RCV000675184.17-G-PATH.contributing"],"id":"RCV000675184.17-G-PATH","proposition":"#/propositionPathogenicity/RCV000675184-G-PATH","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Definitive","type":"MappableConcept"},"type":"Statement"},"RCV000675184.17-G-PATH-CP":{"classification":{"conceptType":"Classification","name":"Pathogenic","primaryCoding":{"code":"pathogenic","system":"ACMG Guidelines, 2015"},"type":"MappableConcept"},"contributions":[{"activityType":"evaluated","date":"2019-10-30","type":"Contribution"}],"direction":"supports","extensions":[{"name":"clinvarRcvId","value":"RCV000675184"},{"name":"clinvarRcvVersion","value":"17"},{"name":"clinvarReviewStatus","value":"criteria provided, multiple submitters, no conflicts"}],"hasEvidenceLines":["#/evidenceLine/RCV000675184.17-G-PATH-CP.contributing"],"id":"RCV000675184.17-G-PATH-CP","proposition":"#/propositionPathogenicity/RCV000675184-G-PATH-CP","quality":{"conceptType":"Quality","name":"criteria provided","type":"MappableConcept"},"strength":{"conceptType":"Strength","name":"Definitive","type":"MappableConcept"},"type":"Statement"}},"evidenceLine":{"RCV000675184.17-G-PATH.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/rcv/RCV000675184.17-G-PATH-CP"],"id":"RCV000675184.17-G-PATH.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"},"RCV000675184.17-G-PATH-CP.contributing":{"directionOfEvidenceProvided":"supports","hasEvidenceItems":["#/scv/clinvar.submission:SCV000800819.2","#/scv/clinvar.submission:SCV001233342.7"],"id":"RCV000675184.17-G-PATH-CP.contributing","strengthOfEvidenceProvided":{"conceptType":"Strength","name":"Contributing","type":"MappableConcept"},"type":"EvidenceLine"}},"propositionPathogenicity":{"RCV000675184-G-PATH":{"id":"RCV000675184-G-PATH","object":"#/condition/clinvar.trait:16761","predicate":"isCausalFor","subject":"#/variation/clinvar:373826","type":"VariantPathogenicityProposition"}}}</script>
+<script type="application/json" id="ex-bundle" data-title="Bundle skeleton · clinvar-gkm_2026-1215.json.gz" data-src="ClinVar-GKM 1.3 · release 2026-12-15 · bundle form" data-caption="The root fields and all 21 sections in bundle order, with each section&#x27;s record count in place of its records.">{"schema_version":"1.3.0","release":"2026-12-15","line":"v1/1.3","kind":"full","sequenceReference":{"…":"216 records keyed by id"},"location":{"…":"4,234,748 records keyed by id"},"allele":{"…":"4,624,512 records keyed by id"},"copyNumberCount":{"…":"47,634 records keyed by id"},"copyNumberChange":{"…":"31,806 records keyed by id"},"gene":{"…":"93,042 records keyed by id"},"variation":{"…":"4,718,227 records keyed by id"},"condition":{"…":"23,484 records keyed by id"},"conditionSet":{"…":"101,274 records keyed by id"},"therapy":{"…":"38 records keyed by id"},"therapyGroup":{"…":"10 records keyed by id"},"submitter":{"…":"3,634 records keyed by id"},"propositionPathogenicity":{"…":"28,054,494 records keyed by id"},"propositionOncogenicity":{"…":"12,238 records keyed by id"},"propositionSomaticClinicalImpact":{"…":"12,607 records keyed by id"},"propositionClinvarCustom":{"…":"187,960 records keyed by id"},"evidenceLine":{"…":"21,670,593 records keyed by id"},"scv":{"…":"6,907,046 records keyed by id"},"vcv":{"…":"9,220,424 records keyed by id"},"rcv":{"…":"12,138,261 records keyed by id"},"changeEvent":{"…":"2,318,458 records keyed by id"}}</script>
+<script type="application/json" id="ex-manifest" data-title="Weekly delta manifest · 2026-11-15" data-src="docs example · trimmed" data-caption="The 1.3 line&#x27;s 2026-11-15 manifest as shown on the &lt;a href=&quot;https://clinvar-gkm.org/1.3/data-access/weekly-deltas/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Weekly Deltas&lt;/a&gt; page: four of its 15 sections and the first id of each &lt;code&gt;deleted&lt;/code&gt; list.">{"release":"2026-11-15","baseline_release":"2026-11-08","compare_release":"2026-11-15","pipeline_version":"1.3.0","checkpoint_full":{"path":"v1/1.3/clinvar-gkm_2026-11.json.gz","release":"2026-10-31","month":"2026-11","sha256":"d7704e02dc5f833c…"},"sections":{"allele":{"added":230,"updated":0,"deleted":["ga4gh:VA.b4jGN2vYldcr2JeVTJEa3qYCO1-sRjrZ","…"]},"changeEvent":{"added":23271,"updated":0,"deleted":[]},"scv":{"added":1023,"updated":16539,"deleted":["clinvar.submission:SCV000020748.1","…"]},"vcv":{"added":2937,"updated":14,"deleted":["VCV000660537.6-G-PATH-CP","…"]},"…":"11 more sections"},"counts":{"A":39595,"U":22748,"D":8296},"schema_version":"1.3.0","bundle":{"name":"clinvar-gkm-delta_2026-1115.json.gz","path":"v1/1.3/deltas/clinvar-gkm-delta_2026-1115.json.gz","size":5823269,"sha256":"78468d2220a43bde…"}}</script>
+
+<div id="counter">1 / 23</div>
+<div id="navbtns">
+  <button class="cbtn" id="prev" title="Previous (←)" aria-label="Previous slide">‹</button>
+  <button class="cbtn" id="next" title="Next (→)" aria-label="Next slide">›</button>
+</div>
+<div id="toolbar">
+  <button class="cbtn" id="btn-notes" title="Speaker notes (S)" aria-label="Toggle speaker notes">✎</button>
+  <button class="cbtn" id="btn-pres" title="Presenter view in a separate window (P)" aria-label="Open presenter view">▤</button>
+  <button class="cbtn" id="btn-full" title="Fullscreen (F)" aria-label="Toggle fullscreen">⤢</button>
+  <button class="cbtn" id="btn-help" title="Shortcuts (?)" aria-label="Show keyboard shortcuts">?</button>
+</div>
+
+<aside id="notes" aria-live="polite"><h4>Speaker notes <span class="legend"><b>bold</b>: key point · <i>italic</i>: optional detail</span></h4><div class="ncontent"></div></aside>
+
+<div id="ex" role="dialog" aria-modal="true" aria-label="Example">
+  <div class="exbox">
+    <header><b id="ex-title"></b><span class="src" id="ex-src"></span><button id="ex-close" title="Close (Esc)">Close ✕</button></header>
+    <div class="excap" id="ex-cap"></div>
+    <pre id="ex-pre"></pre>
+    <iframe id="ex-frame" title="ClinVar ingest model, full size" hidden></iframe>
+  </div>
+</div>
+
+<div id="help" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+  <div class="panel2">
+    <h3>Keyboard shortcuts</h3>
+    <table>
+      <tr><td><kbd>→</kbd> <kbd>Space</kbd></td><td>Next slide</td></tr>
+      <tr><td><kbd>←</kbd></td><td>Previous slide</td></tr>
+      <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First / last slide</td></tr>
+      <tr><td><kbd>S</kbd> or <kbd>N</kbd></td><td>Toggle speaker notes</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Presenter view: notes, next slide and a clock in a separate window. Open it before going fullscreen.</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Toggle fullscreen</td></tr>
+      <tr><td><kbd>E</kbd></td><td>Open the slide's first example; <kbd>Esc</kbd> closes it</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Show / hide this help</td></tr>
+    </table>
+    <div class="close">Examples are real records from the ClinVar-GKM 2026-12-15 release, trimmed where marked.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+  var total = slides.length;
+  var i = 0;
+  var stage = document.getElementById("stage");
+  var counter = document.getElementById("counter");
+  var progbar = document.querySelector("#prog > i");
+  var notes = document.getElementById("notes");
+  var ncontent = notes.querySelector(".ncontent");
+  var help = document.getElementById("help");
+  var ex = document.getElementById("ex");
+
+  // Load the ERD preview only when it is near, and force its light theme (same origin on the docs site).
+  function loadErd(frame) {
+    if (!frame || frame.getAttribute("src")) return;
+    frame.addEventListener("load", function () {
+      try { frame.contentDocument.documentElement.setAttribute("data-theme", "light"); } catch (e) {}
+    });
+    frame.setAttribute("src", frame.getAttribute("data-src"));
+  }
+
+  function fromHash() { var n = parseInt((location.hash || "").replace("#", ""), 10); return (n >= 1 && n <= total) ? n - 1 : 0; }
+  function render() {
+    slides.forEach(function (s, n) { s.classList.toggle("active", n === i); });
+    counter.textContent = (i + 1) + " / " + total;
+    progbar.style.width = (i / (total - 1) * 100) + "%";
+    [i - 1, i, i + 1].forEach(function (n) { if (slides[n]) loadErd(slides[n].querySelector(".erdframe")); });
+    if (notes.classList.contains("open")) updateNotes();
+    updatePresenter();
+    if (location.hash !== "#" + (i + 1)) { try { history.replaceState(null, "", "#" + (i + 1)); } catch (e) { location.hash = i + 1; } }
+  }
+  function go(n) { closeEx(); i = Math.max(0, Math.min(total - 1, n)); render(); }
+  function next() { go(i + 1); } function prev() { go(i - 1); }
+  function updateNotes() { var src = slides[i].querySelector(".snotes"); ncontent.innerHTML = src ? src.innerHTML : "<p>(no notes)</p>"; }
+  function toggleNotes() { notes.classList.toggle("open"); if (notes.classList.contains("open")) updateNotes(); }
+
+  // ---- Example popup ----
+  function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function hiJson(txt) {
+    return esc(txt).replace(/("(?:[^"\\]|\\.)*")(\s*:)?|\b(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null)\b/g,
+      function (m, str, colon, num) {
+        if (str) {
+          if (colon) return '<span class="k">' + str + "</span>" + colon;
+          if (/^"…/.test(str)) return '<span class="c">' + str + "</span>";
+          return '<span class="s">' + str + "</span>";
+        }
+        return '<span class="n">' + num + "</span>";
+      });
+  }
+  function openEx(id) {
+    var el = document.getElementById(id); if (!el) return;
+    var pre = document.getElementById("ex-pre"), frame = document.getElementById("ex-frame");
+    ex.classList.remove("erd"); frame.hidden = true; pre.hidden = false;
+    document.getElementById("ex-title").textContent = el.getAttribute("data-title") || "";
+    document.getElementById("ex-src").textContent = el.getAttribute("data-src") || "";
+    var cap = el.getAttribute("data-caption") || "";
+    document.getElementById("ex-cap").innerHTML = cap; document.getElementById("ex-cap").hidden = !cap;
+    var txt = el.textContent.trim();
+    try { txt = JSON.stringify(JSON.parse(txt), null, 2); } catch (e) {}
+    pre.innerHTML = hiJson(txt); pre.scrollTop = 0;
+    ex.classList.add("open");
+  }
+  function openErd() {
+    var pre = document.getElementById("ex-pre"), frame = document.getElementById("ex-frame");
+    ex.classList.add("erd"); pre.hidden = true; frame.hidden = false;
+    document.getElementById("ex-title").textContent = "ClinVar ingest model: 18 tables from the ClinVar XML";
+    document.getElementById("ex-src").textContent = "clinvar-ingest · BigQuery";
+    document.getElementById("ex-cap").innerHTML = 'Green: submitter data · blue: ClinVar-produced data · dashed: not read by the GKM pipeline yet. Also on the <a href="https://clinvar-gkm.org/1.3/pipeline/" target="_blank" rel="noopener">Pipeline overview</a>.';
+    document.getElementById("ex-cap").hidden = false;
+    if (!frame.getAttribute("src")) {
+      frame.addEventListener("load", function () { try { frame.contentDocument.documentElement.setAttribute("data-theme", "light"); } catch (e) {} });
+      frame.setAttribute("src", "../diagrams/clinvar-ingest-erd.html");
+    }
+    ex.classList.add("open");
+  }
+  function closeEx() { ex.classList.remove("open"); }
+  function exOpen() { return ex.classList.contains("open"); }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-ex], [data-erd]");
+    if (!b) return;
+    e.stopPropagation();
+    if (b.hasAttribute("data-erd")) openErd(); else openEx(b.getAttribute("data-ex"));
+  }, true);
+  ex.addEventListener("click", function (e) { if (e.target === ex) closeEx(); });
+  document.getElementById("ex-close").addEventListener("click", closeEx);
+  function firstEx() {
+    var b = slides[i].querySelector("[data-ex], [data-erd]"); if (!b) return;
+    if (b.hasAttribute("data-erd")) openErd(); else openEx(b.getAttribute("data-ex"));
+  }
+
+  // ---- Presenter view: a separate window with the notes, the next slide and a clock ----
+  var pres = null, t0 = 0, tick = null;
+  var PRES_HTML = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Presenter view</title>' +
+    '<style>' +
+    'html,body{margin:0;height:100%;background:#fff;color:#1b2430;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif}' +
+    'body{display:flex;flex-direction:column}' +
+    'header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#19448d;color:#fff;border-bottom:4px solid #0fadb0}' +
+    'header b{font-size:15px;letter-spacing:.04em}#p-time{margin-left:auto;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}' +
+    'button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:999px;padding:7px 16px;cursor:pointer;background:#fff;color:#19448d}' +
+    '#p-cur{margin:0;padding:16px 24px 6px;font-size:24px;line-height:1.25;color:#19448d}' +
+    '#p-notes{flex:1;overflow:auto;padding:4px 24px 12px;font-size:20px;line-height:1.5}#p-notes p{margin:0 0 12px}#p-notes a{color:#166894}#p-notes i{color:#5b6572}' +
+    '.legend{font-size:13px;opacity:.9}' +
+    'footer{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid #d9e1e8;background:#f3f6f9;font-size:16px}' +
+    'footer button{background:#19448d;color:#fff}#p-next{flex:1;color:#5b6572}' +
+    '</style></head><body>' +
+    '<header><b id="p-pos"></b><button id="p-reset" title="Restart the clock">Reset clock</button><span class="legend"><b>bold</b>: key point · <i>italic</i>: optional detail</span><span id="p-time">0:00</span></header>' +
+    '<h1 id="p-cur"></h1><div id="p-notes"></div>' +
+    '<footer><button id="p-prev" title="Previous (←)">‹ Prev</button><span id="p-next"></span><button id="p-nextbtn" title="Next (→)">Next ›</button></footer>' +
+    '</body></html>';
+  function presOpen() { return pres && !pres.closed; }
+  function slideTitle(n) { var h = slides[n] && slides[n].querySelector("h1, h2"); return h ? h.textContent.replace(/\s+/g, " ").trim() : ""; }
+  function clock() { var s = Math.floor((Date.now() - t0) / 1000); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function updatePresenter() {
+    if (!presOpen()) return;
+    var d = pres.document, src = slides[i].querySelector(".snotes"), pn = d.getElementById("p-notes");
+    if (!pn) return;
+    d.getElementById("p-pos").textContent = "Slide " + (i + 1) + " / " + total;
+    d.getElementById("p-cur").textContent = slideTitle(i);
+    pn.innerHTML = src ? src.innerHTML : "<p>(no notes)</p>"; pn.scrollTop = 0;
+    d.getElementById("p-next").textContent = i < total - 1 ? "Next: " + slideTitle(i + 1) : "Last slide";
+  }
+  function openPresenter() {
+    if (presOpen() && pres.document.getElementById("p-notes")) { pres.focus(); return; }
+    pres = window.open("", "gkm-presenter", "width=960,height=720");
+    if (!pres) { console.warn("Allow pop-ups for this page to open the presenter view."); return; }
+    var d = pres.document;
+    d.open(); d.write(PRES_HTML); d.close();
+    d.getElementById("p-prev").addEventListener("click", prev);
+    d.getElementById("p-nextbtn").addEventListener("click", next);
+    d.getElementById("p-reset").addEventListener("click", function () { t0 = Date.now(); d.getElementById("p-time").textContent = clock(); });
+    d.addEventListener("keydown", function (e) {
+      switch (e.key) {
+        case "ArrowRight": case " ": case "PageDown": case "j": next(); e.preventDefault(); break;
+        case "ArrowLeft": case "PageUp": case "k": prev(); e.preventDefault(); break;
+        case "Home": go(0); e.preventDefault(); break;
+        case "End": go(total - 1); e.preventDefault(); break;
+      }
+    });
+    t0 = Date.now(); clearInterval(tick);
+    tick = setInterval(function () {
+      if (!presOpen()) { clearInterval(tick); return; }
+      var el = pres.document.getElementById("p-time"); if (el) el.textContent = clock();
+    }, 500);
+    updatePresenter();
+  }
+
+  function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+
+  function fit() { var pad = 24; stage.style.setProperty("--scale", Math.min((window.innerWidth - pad) / 1920, (window.innerHeight - pad) / 1080)); }
+  window.addEventListener("resize", fit);
+
+  document.getElementById("viewport").addEventListener("click", function (e) {
+    if (e.target.closest("a, button, pre, table, .erdwrap")) return;
+    if (help.classList.contains("open") || exOpen()) return;
+    var x = e.clientX / window.innerWidth;
+    if (x < 0.25) prev(); else if (x > 0.5) next();
+  });
+
+  document.addEventListener("keydown", function (e) {
+    var k = e.key;
+    if (k === "Escape") { if (exOpen()) closeEx(); else if (help.classList.contains("open")) help.classList.remove("open"); else if (notes.classList.contains("open")) notes.classList.remove("open"); return; }
+    if (exOpen()) return;
+    if (k === "?" || (k === "/" && e.shiftKey)) { help.classList.toggle("open"); e.preventDefault(); return; }
+    if (help.classList.contains("open")) return;
+    switch (k) {
+      case "ArrowRight": case " ": case "PageDown": case "j": next(); e.preventDefault(); break;
+      case "ArrowLeft": case "PageUp": case "k": prev(); e.preventDefault(); break;
+      case "Home": go(0); e.preventDefault(); break;
+      case "End": go(total - 1); e.preventDefault(); break;
+      case "s": case "S": case "n": case "N": toggleNotes(); break;
+      case "f": case "F": toggleFull(); break;
+      case "p": case "P": openPresenter(); break;
+      case "e": case "E": firstEx(); break;
+    }
+  });
+
+  document.getElementById("prev").addEventListener("click", prev);
+  document.getElementById("next").addEventListener("click", next);
+  document.getElementById("btn-notes").addEventListener("click", toggleNotes);
+  document.getElementById("btn-full").addEventListener("click", toggleFull);
+  document.getElementById("btn-pres").addEventListener("click", openPresenter);
+  document.getElementById("btn-help").addEventListener("click", function () { help.classList.toggle("open"); });
+  help.addEventListener("click", function (e) { if (e.target === help) help.classList.remove("open"); });
+  window.addEventListener("hashchange", function () { var n = fromHash(); if (n !== i) go(n); });
+
+  i = fromHash(); fit(); render();
+})();
+</script>
+</body>
+</html>
