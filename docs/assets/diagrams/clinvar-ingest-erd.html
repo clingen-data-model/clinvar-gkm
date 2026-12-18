@@ -147,26 +147,27 @@
 <text class="ntx" x="759" y="840">xref) to a MedGen concept; the ingest</text>
 <text class="ntx" x="759" y="853">uses it to set</text>
 <text class="ntx" x="759" y="866">clinical_assertion_trait.trait_id.</text>
-<path class="nl" d="M1370.0,1048.0 L1340.0,940.0"/>
-<path class="nt" d="M1370,1042 H1692 L1700,1050 V1078 H1370 Z"/>
-<path class="nf" d="M1692,1042 V1050 H1700"/>
-<text class="ntx" x="1377" y="1057">ID = TraitSetID. Only the record&#x27;s</text>
-<text class="ntx" x="1377" y="1070">ConditionList TraitSets.</text>
-<path class="nl" d="M1370.0,1102.0 L1340.0,1080.0"/>
-<path class="nt" d="M1370,1096 H1692 L1700,1104 V1132 H1370 Z"/>
-<path class="nf" d="M1692,1096 V1104 H1700"/>
-<text class="ntx" x="1377" y="1111">ID = TraitID; medgen_id is the MedGen</text>
-<text class="ntx" x="1377" y="1124">CUI from the ConditionList.</text>
-<path class="nt" d="M1400,914 H1692 L1700,922 V1028 H1400 Z"/>
+<path class="nl" d="M1370.0,1058.0 L1340.0,940.0"/>
+<path class="nt" d="M1370,1052 H1692 L1700,1060 V1088 H1370 Z"/>
+<path class="nf" d="M1692,1052 V1060 H1700"/>
+<text class="ntx" x="1377" y="1067">ID = TraitSetID. Only the record&#x27;s</text>
+<text class="ntx" x="1377" y="1080">ConditionList TraitSets.</text>
+<path class="nl" d="M1370.0,1110.0 L1340.0,1080.0"/>
+<path class="nt" d="M1370,1104 H1692 L1700,1112 V1140 H1370 Z"/>
+<path class="nf" d="M1692,1104 V1112 H1700"/>
+<text class="ntx" x="1377" y="1119">ID = TraitID; medgen_id is the MedGen</text>
+<text class="ntx" x="1377" y="1132">CUI from the ConditionList.</text>
+<path class="nt" d="M1400,914 H1692 L1700,922 V1041 H1400 Z"/>
 <path class="nf" d="M1692,914 V922 H1700"/>
-<text class="ntx" x="1407" y="929">The two *_classification tables hold one row</text>
-<text class="ntx" x="1407" y="942">per VCV or RCV and statement type (germline,</text>
-<text class="ntx" x="1407" y="955">somatic clinical impact, oncogenicity). An SCV</text>
-<text class="ntx" x="1407" y="968">joins the one for its own statement_type; an</text>
-<text class="ntx" x="1407" y="981">SCV with no classification provided has no</text>
-<text class="ntx" x="1407" y="994">statement_type and joins neither. GKM derives</text>
-<text class="ntx" x="1407" y="1007">VCV and RCV classifications from the SCVs, so</text>
-<text class="ntx" x="1407" y="1020">it does not read these tables.</text>
+<text class="ntx" x="1407" y="929">The *_classification tables: one row per VCV</text>
+<text class="ntx" x="1407" y="942">or RCV and statement type (germline, somatic</text>
+<text class="ntx" x="1407" y="955">clinical impact, oncogenicity), added to the</text>
+<text class="ntx" x="1407" y="968">ingest when ClinVar added them to the XML. An</text>
+<text class="ntx" x="1407" y="981">SCV joins the one for its own statement_type</text>
+<text class="ntx" x="1407" y="994">(none if it provides no classification). GKM</text>
+<text class="ntx" x="1407" y="1007">derives VCV and RCV classifications from the</text>
+<text class="ntx" x="1407" y="1020">SCVs and reads these tables only for each</text>
+<text class="ntx" x="1407" y="1033">record&#x27;s date last evaluated.</text>
 <path class="nt" d="M1370,1160 H1692 L1700,1168 V1209 H1370 Z"/>
 <path class="nf" d="M1692,1160 V1168 H1700"/>
 <text class="ntx" x="1377" y="1175">rcv_mapping comes from the RCV release</text>
@@ -352,7 +353,7 @@
 <text class="cl" x="1408" y="170.5">num_submissions<tspan class="ty"> : int</tspan></text>
 <text class="cl" x="1408" y="184.5">content<tspan class="ty"> : json</tspan></text>
 </g>
-<g class="tbl cv unread" id="t-variation_archive_classification">
+<g class="tbl cv" id="t-variation_archive_classification">
 <rect class="bx" x="1400" y="230" width="300" height="210"/>
 <rect class="hd" x="1400" y="230" width="300" height="20"/>
 <text class="tn" x="1550.0" y="244" text-anchor="middle">variation_archive_classification</text>
@@ -526,7 +527,7 @@
 <text class="cl" x="1408" y="638.5">independent_observations<tspan class="ty"> : int</tspan></text>
 <text class="cl" x="1408" y="652.5">content<tspan class="ty"> : json</tspan></text>
 </g>
-<g class="tbl cv unread" id="t-rcv_accession_classification">
+<g class="tbl cv" id="t-rcv_accession_classification">
 <rect class="bx" x="1400" y="700" width="300" height="163"/>
 <rect class="hd" x="1400" y="700" width="300" height="20"/>
 <text class="tn" x="1550.0" y="714" text-anchor="middle">rcv_accession_classification</text>

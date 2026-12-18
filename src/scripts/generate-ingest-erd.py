@@ -61,7 +61,7 @@ table("variation_archive_classification", "variation_archive_classification", "c
       ["vcv_id", "statement_type", "review_status", "interp_description", "interp_explanation",
        "num_submitters", "num_submissions", "date_created", "date_last_evaluated", "most_recent_submission",
        "clinical_impact_assertion_type", "clinical_impact_clinical_significance", "content"],
-      {"vcv_id": "pk, fk", "statement_type": "pk"}, unread=True)
+      {"vcv_id": "pk, fk", "statement_type": "pk"})
 table("gene_association", "gene_association", "cv", 905, 260, 200,
       ["variation_id", "gene_id", "relationship_type", "source", "content"],
       {"variation_id": "pk, fk", "gene_id": "pk, fk"})
@@ -101,7 +101,7 @@ table("rcv_accession", "rcv_accession (RCV)", "cv", 1400, 520, 300,
       {"id": "pk", "variation_archive_id": "fk", "variation_id": "fk", "trait_set_id": "fk"})
 table("rcv_accession_classification", "rcv_accession_classification", "cv", 1400, 700, 300,
       ["rcv_id", "statement_type", "review_status", "agg_classification", "content"],
-      {"rcv_id": "pk, fk", "statement_type": "pk"}, unread=True)
+      {"rcv_id": "pk, fk", "statement_type": "pk"})
 table("rcv_mapping", "rcv_mapping", "cv", 1080, 640, 220,
       ["rcv_accession", "scv_accessions", "trait_set_id", "trait_set_content"],
       {"rcv_accession": "fk", "scv_accessions": "fk[]", "trait_set_id": "fk"}, rcvfile=True)
@@ -348,17 +348,18 @@ note(752, 250, 140, ["key = variation_id", "+ gene_id"], to=(gx0, gy0 + 30))
 note(752, 420, 140, ["ID = NCBI GeneID.", "One row per gene."], to=(gx0, box("gene")[1] + 40))
 note(752, 812, 238, ["Maps a submitted trait (by name or", "xref) to a MedGen concept; the ingest",
                      "uses it to set", "clinical_assertion_trait.trait_id."], to=(870, mpy1))
-note(1370, 1042, 330, ["ID = TraitSetID. Only the record's",
+note(1370, 1052, 330, ["ID = TraitSetID. Only the record's",
                        "ConditionList TraitSets."], to=(tsx1, tsy0 + 60))
-note(1370, 1096, 330, ["ID = TraitID; medgen_id is the MedGen", "CUI from the ConditionList."], to=(tx1, ty0 + 70))
-note(1400, 914, 300, ["The two *_classification tables hold one row",
-                      "per VCV or RCV and statement type (germline,",
-                      "somatic clinical impact, oncogenicity). An SCV",
-                      "joins the one for its own statement_type; an",
-                      "SCV with no classification provided has no",
-                      "statement_type and joins neither. GKM derives",
-                      "VCV and RCV classifications from the SCVs, so",
-                      "it does not read these tables."], to=None)
+note(1370, 1104, 330, ["ID = TraitID; medgen_id is the MedGen", "CUI from the ConditionList."], to=(tx1, ty0 + 70))
+note(1400, 914, 300, ["The *_classification tables: one row per VCV",
+                      "or RCV and statement type (germline, somatic",
+                      "clinical impact, oncogenicity), added to the",
+                      "ingest when ClinVar added them to the XML. An",
+                      "SCV joins the one for its own statement_type",
+                      "(none if it provides no classification). GKM",
+                      "derives VCV and RCV classifications from the",
+                      "SCVs and reads these tables only for each",
+                      "record's date last evaluated."], to=None)
 note(1370, 1160, 330, ["rcv_mapping comes from the RCV release",
                        "file (ClinVarSet); every other table",
                        "comes from the VCV release file."], to=None)
