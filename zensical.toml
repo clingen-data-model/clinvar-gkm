@@ -145,6 +145,7 @@ nav = [
       { "What It Unlocks" = "reference/presentations/clinvar-gkm-unlocks.md" },
       { "Strict Profiles, Fast Tables" = "reference/presentations/clinvar-gkm-strict-profiles.md" },
       { "GKM for Rare Disease" = "reference/presentations/gkm-for-rare-disease.md" },
+      { "ClinVar in GKM" = "reference/presentations/clinvar-gkm-for-clinvar.md" },
     ] },
   ] },
 ]
